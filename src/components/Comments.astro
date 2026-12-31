@@ -1,0 +1,63 @@
+---
+import { GISCUS } from '../site.config';
+
+interface Props {
+  title?: string;
+}
+
+const { title = '留言评论' } = Astro.props;
+---
+
+<section class="section comments-section" aria-label={title}>
+  <div class="section-head">
+    <h2 class="section-title">{title} · Comments</h2>
+  </div>
+  <div id="giscus-container" class="giscus-wrap"></div>
+</section>
+
+<script
+  is:inline
+  define:vars={{
+    repo: GISCUS.repo,
+    repoId: GISCUS.repoId,
+    category: GISCUS.category,
+    categoryId: GISCUS.categoryId,
+  }}
+>
+  (() => {
+    const container = document.getElementById('giscus-container');
+    if (!container) return;
+
+    const getTheme = () =>
+      document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.setAttribute('data-repo', repo);
+    script.setAttribute('data-repo-id', repoId);
+    script.setAttribute('data-category', category);
+    script.setAttribute('data-category-id', categoryId);
+    script.setAttribute('data-mapping', 'pathname');
+    script.setAttribute('data-strict', '0');
+    script.setAttribute('data-reactions-enabled', '1');
+    script.setAttribute('data-emit-metadata', '0');
+    script.setAttribute('data-input-position', 'top');
+    script.setAttribute('data-theme', getTheme());
+    script.setAttribute('data-lang', 'zh-CN');
+    script.setAttribute('data-loading', 'lazy');
+    container.appendChild(script);
+
+    window.addEventListener('theme-change', (e) => {
+      const theme = e?.detail === 'dark' ? 'dark' : 'light';
+      const iframe = document.querySelector('iframe.giscus-frame');
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage(
+          { giscus: { setConfig: { theme } } },
+          'https://giscus.app'
+        );
+      }
+    });
+  })();
+</script>

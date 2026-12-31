@@ -1,9 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Comments from '../components/Comments.astro';
 import { SITE, PROJECTS } from '../site.config';
 
-const posts = (await getCollection('posts', ({ data }) => !data.draft))
+const allPosts = await getCollection('posts', ({ data }) => !data.draft);
+const posts = allPosts
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 5);
 
@@ -14,15 +16,18 @@ const formatDate = (d: Date) =>
 ---
 
 <BaseLayout>
-  <section class="hero">
-    <h1 class="hero-title">你好，我是 {SITE.author}</h1>
-    <p class="hero-desc">
-      这里是我的极简个人主页与创作档案馆。偶尔写一点技术笔记，做一些有趣的互动小游戏与 Web 应用。
-    </p>
-    <div class="hero-links">
-      <a class="btn btn-primary" href="/projects/">浏览作品集 →</a>
-      <a class="btn" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a class="btn btn-subtle" href="/posts/">阅读文章</a>
+  <section class="hero-split">
+    <div class="hero-copy">
+      <h1 class="hero-title">你好，我是 {SITE.author}</h1>
+      <p class="hero-desc">{SITE.tagline}</p>
+      <div class="hero-links">
+        <a class="btn btn-primary" href="/projects/">浏览作品集 →</a>
+        <a class="btn" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn btn-subtle" href="#giscus-container">去留言 ↓</a>
+      </div>
+    </div>
+    <div class="polaroid-card">
+      <img src={SITE.avatarPolaroid} alt="天奇与小黛的拍立得合照" />
     </div>
   </section>
 
@@ -50,16 +55,12 @@ const formatDate = (d: Date) =>
                 <p class="project-subtitle">{p.subtitle}</p>
               </div>
             </div>
-            <p class="project-desc">{p.description}</p>
-            <div class="tag-row">
+            <div class="tag-row" style="margin-top:14px;">
               {p.tags.map((t) => <span class="tag">{t}</span>)}
             </div>
             <div class="project-actions">
               <a class="btn btn-primary" href={p.playUrl} target="_blank" rel="noopener noreferrer">▶ 在线试玩</a>
               <a class="btn" href={p.repoUrl} target="_blank" rel="noopener noreferrer">GitHub 源码</a>
-              {p.postSlug && (
-                <a class="btn btn-subtle" href={`/posts/${p.postSlug}/`}>开发复盘 →</a>
-              )}
             </div>
           </div>
         </article>
@@ -67,23 +68,27 @@ const formatDate = (d: Date) =>
     </section>
   )}
 
-  <section class="section">
-    <div class="section-head">
-      <h2 class="section-title">最新文章 · Writing</h2>
-      <a class="section-more" href="/posts/">全部文章 →</a>
-    </div>
-    <ul class="post-list">
-      {posts.map((post) => (
-        <li class="post-item">
-          <a class="post-link" href={`/posts/${post.id}/`}>
-            <time class="post-date" datetime={post.data.pubDate.toISOString()}>
-              {formatDate(post.data.pubDate)}
-            </time>
-            <h3 class="post-item-title">{post.data.title}</h3>
-            <p class="post-item-desc">{post.data.description}</p>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
+  {posts.length > 0 && (
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">最新文章 · Writing</h2>
+        <a class="section-more" href="/posts/">全部文章 →</a>
+      </div>
+      <ul class="post-list">
+        {posts.map((post) => (
+          <li class="post-item">
+            <a class="post-link" href={`/posts/${post.id}/`}>
+              <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+                {formatDate(post.data.pubDate)}
+              </time>
+              <h3 class="post-item-title">{post.data.title}</h3>
+              <p class="post-item-desc">{post.data.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <Comments title="留言板" />
 </BaseLayout>

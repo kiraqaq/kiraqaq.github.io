@@ -9,25 +9,29 @@ const formatDate = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 ---
 
-<BaseLayout title="文章" description="全部文章归档，记录技术笔记、开发复盘与日常思考。">
+<BaseLayout title="文章" description="文章归档">
   <section class="hero">
     <h1 class="hero-title">文章</h1>
-    <p class="hero-desc">共 {posts.length} 篇文章，按发布时间倒序排列。</p>
+    <p class="hero-desc">{posts.length > 0 ? `共 ${posts.length} 篇文章，按发布时间倒序排列。` : '后续会在这里记录日常与故事。'}</p>
   </section>
 
   <section class="section" style="margin-top:28px;">
-    <ul class="post-list">
-      {posts.map((post) => (
-        <li class="post-item">
-          <a class="post-link" href={`/posts/${post.id}/`}>
-            <time class="post-date" datetime={post.data.pubDate.toISOString()}>
-              {formatDate(post.data.pubDate)}
-            </time>
-            <h2 class="post-item-title">{post.data.title}</h2>
-            <p class="post-item-desc">{post.data.description}</p>
-          </a>
-        </li>
-      ))}
-    </ul>
+    {posts.length === 0 ? (
+      <div class="empty-state">暂无文章，敬请期待 ✨</div>
+    ) : (
+      <ul class="post-list">
+        {posts.map((post) => (
+          <li class="post-item">
+            <a class="post-link" href={`/posts/${post.id}/`}>
+              <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+                {formatDate(post.data.pubDate)}
+              </time>
+              <h2 class="post-item-title">{post.data.title}</h2>
+              <p class="post-item-desc">{post.data.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
   </section>
 </BaseLayout>
