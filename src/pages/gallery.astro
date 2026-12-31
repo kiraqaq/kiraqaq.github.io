@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { GALLERY_ITEMS } from '../site.config';
-import { LQIP } from '../data/lqip';
+import { IMG_META } from '../data/lqip';
 
 const filters = [
   { key: 'all', label: `全部 (${GALLERY_ITEMS.length})` },
@@ -32,32 +32,37 @@ const filters = [
   </div>
 
   <div class="gallery-grid" id="gallery-grid">
-    {GALLERY_ITEMS.map((item, idx) => (
-      <figure
-        class="gallery-item zoomable"
-        role="button"
-        tabindex="0"
-        aria-label={`放大查看：${item.caption}`}
-        data-category={item.category}
-        data-full={item.webp}
-        data-caption={item.caption}
-      >
-        <picture>
-          <source srcset={item.gridWebp} type="image/webp" />
-          <img
-            src={item.gridWebp}
-            alt={item.caption}
-            loading={idx < 6 ? 'eager' : 'lazy'}
-            decoding="async"
-            style={LQIP[item.src] ? `background-image:url(${LQIP[item.src]})` : undefined}
-          />
-        </picture>
-        <figcaption>
-          <span class="gallery-date">{item.date}</span>
-          {item.label}
-        </figcaption>
-      </figure>
-    ))}
+    {GALLERY_ITEMS.map((item, idx) => {
+      const meta = IMG_META[item.src];
+      return (
+        <figure
+          class="gallery-item zoomable"
+          role="button"
+          tabindex="0"
+          aria-label={`放大查看：${item.caption}`}
+          data-category={item.category}
+          data-full={item.webp}
+          data-caption={item.caption}
+        >
+          <picture>
+            <source srcset={item.gridWebp} type="image/webp" />
+            <img
+              src={item.gridWebp}
+              alt={item.caption}
+              width={meta?.w}
+              height={meta?.h}
+              loading={idx < 18 ? 'eager' : 'lazy'}
+              decoding="async"
+              style={meta ? `aspect-ratio:${meta.w}/${meta.h};background-image:url(${meta.lqip})` : undefined}
+            />
+          </picture>
+          <figcaption>
+            <span class="gallery-date">{item.date}</span>
+            {item.label}
+          </figcaption>
+        </figure>
+      );
+    })}
   </div>
 
   <script is:inline>

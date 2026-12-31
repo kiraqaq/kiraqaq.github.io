@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Comments from '../components/Comments.astro';
 import { SITE, PROJECTS, HERO_POLAROIDS, RECENT_CHEKI } from '../site.config';
-import { LQIP } from '../data/lqip';
+import { IMG_META } from '../data/lqip';
 
 const featuredProjects = PROJECTS.filter((p) => p.featured);
 const latestPosts = (await getCollection('posts', ({ data }) => !data.draft))
@@ -27,6 +27,8 @@ const frontPolaroid = HERO_POLAROIDS.find((p) => p.role === 'front')!;
         src="/images/cover-xiaodai.jpg"
         alt="闪闪发光的小黛"
         class="splash-img"
+        width="1920"
+        height="1281"
         loading="eager"
         fetchpriority="high"
         decoding="async"
@@ -169,28 +171,33 @@ const frontPolaroid = HERO_POLAROIDS.find((p) => p.role === 'front')!;
 
     <div class="filmstrip-wrap">
       <div class="filmstrip" role="list" aria-label="最近的切">
-        {RECENT_CHEKI.map((item) => (
-          <figure
-            class:list={['film-card', 'zoomable', { 'is-landscape': item.landscape }]}
-            role="button"
-            tabindex="0"
-            aria-label={`放大查看：${item.caption}`}
-            data-full={item.webp}
-            data-caption={item.caption}
-          >
-            <picture>
-              <source srcset={item.gridWebp} type="image/webp" />
-              <img
-                src={item.gridWebp}
-                alt={item.caption}
-                loading="lazy"
-                decoding="async"
-                style={LQIP[item.src] ? `background-image:url(${LQIP[item.src]})` : undefined}
-              />
-            </picture>
-            <figcaption>{item.date}</figcaption>
-          </figure>
-        ))}
+        {RECENT_CHEKI.map((item) => {
+          const meta = IMG_META[item.src];
+          return (
+            <figure
+              class:list={['film-card', 'zoomable', { 'is-landscape': item.landscape }]}
+              role="button"
+              tabindex="0"
+              aria-label={`放大查看：${item.caption}`}
+              data-full={item.webp}
+              data-caption={item.caption}
+            >
+              <picture>
+                <source srcset={item.gridWebp} type="image/webp" />
+                <img
+                  src={item.gridWebp}
+                  alt={item.caption}
+                  width={meta?.w}
+                  height={meta?.h}
+                  loading="lazy"
+                  decoding="async"
+                  style={meta ? `background-image:url(${meta.lqip})` : undefined}
+                />
+              </picture>
+              <figcaption>{item.date}</figcaption>
+            </figure>
+          );
+        })}
       </div>
     </div>
   </section>

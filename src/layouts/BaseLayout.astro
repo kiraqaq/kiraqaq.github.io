@@ -1,6 +1,12 @@
 ---
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import path from 'node:path';
 import { ClientRouter } from 'astro:transitions';
 import { SITE } from '../site.config';
+
+const cssFile = path.resolve(process.cwd(), 'public', 'styles', 'global.css');
+const cssHash = crypto.createHash('sha256').update(fs.readFileSync(cssFile)).digest('hex').slice(0, 8);
 
 interface Props {
   title?: string;
@@ -52,7 +58,7 @@ const isActive = (href: string) =>
     <noscript>
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css" />
     </noscript>
-    <link rel="stylesheet" href="/styles/global.css" />
+    <link rel="stylesheet" href={`/styles/global.css?v=${cssHash}`} />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
