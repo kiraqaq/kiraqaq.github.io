@@ -45,4 +45,28 @@ const formatDate = (d: Date) =>
   </article>
 
   <Comments title="文章评论" />
+
+  <div id="photo-lightbox" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="图片放大预览">
+    <img id="photo-lightbox-img" src="" alt="" />
+  </div>
+
+  <script is:inline>
+    (() => {
+      const box = document.getElementById('photo-lightbox');
+      const imgEl = document.getElementById('photo-lightbox-img');
+      if (!box || !imgEl) return;
+      document.querySelectorAll('.prose img').forEach((img) => {
+        img.addEventListener('click', () => {
+          imgEl.src = img.currentSrc || img.src;
+          imgEl.alt = img.alt || '';
+          box.classList.add('open');
+        });
+      });
+      const close = () => box.classList.remove('open');
+      box.addEventListener('click', close);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') close();
+      });
+    })();
+  </script>
 </BaseLayout>
