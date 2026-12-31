@@ -19,6 +19,30 @@ const frontPolaroid = HERO_POLAROIDS.find((p) => p.role === 'front')!;
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description}>
+  <section slot="cover" class="splash-cover" aria-label="闪闪发光的小黛">
+    <picture class="splash-picture">
+      <source media="(max-width: 768px)" srcset="/images/cover-xiaodai-mobile.webp" type="image/webp" />
+      <source srcset="/images/cover-xiaodai.webp" type="image/webp" />
+      <img
+        src="/images/cover-xiaodai.jpg"
+        alt="闪闪发光的小黛"
+        class="splash-img"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
+    <div class="splash-scrim" aria-hidden="true"></div>
+    <div class="splash-content">
+      <p class="splash-title">闪闪发光的小黛</p>
+      <a href="#site-top" class="splash-scroll-btn" aria-label="向下滚动进入主页">
+        <svg class="splash-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 5v14m0 0l-6-6m6 6l6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </div>
+  </section>
+
   <!-- Hero -->
   <section class="hero">
     <div class="hero-copy">

@@ -78,7 +78,8 @@ const isActive = (href: string) =>
     </script>
   </head>
   <body>
-    <header class="site-header">
+    <slot name="cover" />
+    <header class="site-header" id="site-top">
       <div class="header-inner">
         <a href="/" class="brand">
           <img src={SITE.avatarSquare} alt={SITE.title} class="brand-avatar" width="28" height="28" />
@@ -374,6 +375,19 @@ const isActive = (href: string) =>
           });
         };
 
+        const initSplashScroll = () => {
+          document.querySelectorAll('.splash-scroll-btn').forEach((btn) => {
+            if (btn.dataset.bound) return;
+            btn.dataset.bound = '1';
+            btn.addEventListener('click', (e) => {
+              const target = document.getElementById('site-top');
+              if (!target) return;
+              e.preventDefault();
+              target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+          });
+        };
+
         const boot = () => {
           initThemeButton();
           initDaysCounters();
@@ -381,6 +395,7 @@ const isActive = (href: string) =>
           bindLightboxControls();
           initLightboxTargets();
           initClickHearts();
+          initSplashScroll();
         };
 
         boot();
