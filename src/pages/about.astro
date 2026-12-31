@@ -4,11 +4,10 @@ import Comments from '../components/Comments.astro';
 import { SITE } from '../site.config';
 ---
 
-<BaseLayout title="关于" description={SITE.tagline}>
+<BaseLayout title="关于" description="这里是我和小黛的二人世界">
   <article class="prose">
     <header class="article-header">
       <h1 class="article-title">关于</h1>
-      <p class="article-desc">{SITE.tagline}</p>
     </header>
 
     <div style="display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-bottom:24px;">
@@ -16,14 +15,8 @@ import { SITE } from '../site.config';
         <img src={SITE.avatarPolaroid} alt="天奇与小黛的拍立得合照" />
       </div>
       <div style="flex:1;min-width:220px;">
-        <p style="margin-top:0;">
-          <strong>{SITE.tagline}</strong>。
-        </p>
-        <p>
-          欢迎在 <a href="/projects/">作品集</a> 里体验《小黛动画工作室》，或者在下方留言板留下你的足迹。
-        </p>
-        <p style="margin-bottom:0;">
-          GitHub：<a href={SITE.github} target="_blank" rel="noopener noreferrer">{SITE.github}</a>
+        <p style="margin:0;font-size:17px;font-weight:500;">
+          这里是我和小黛的二人世界
         </p>
       </div>
     </div>
