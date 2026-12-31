@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, PROJECTS } from '../site.config';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 5);
+
+const featured = PROJECTS.filter((p) => p.featured);
+
+const formatDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+---
+
+<BaseLayout>
+  <section class="hero">
+    <h1 class="hero-title">你好，我是 {SITE.author}</h1>
+    <p class="hero-desc">
+      这里是我的极简个人主页与创作档案馆。偶尔写一点技术笔记，做一些有趣的互动小游戏与 Web 应用。
+    </p>
+    <div class="hero-links">
+      <a class="btn btn-primary" href="/projects/">浏览作品集 →</a>
+      <a class="btn" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="btn btn-subtle" href="/posts/">阅读文章</a>
+    </div>
+  </section>
+
+  {featured.length > 0 && (
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">精选作品 · Featured Work</h2>
+        <a class="section-more" href="/projects/">全部作品 →</a>
+      </div>
+
+      {featured.map((p) => (
+        <article class="project-card">
+          <a href={p.playUrl} target="_blank" rel="noopener noreferrer" class="project-cover-wrap" style="display:block;">
+            <img src={p.cover} alt={p.title} class="project-cover" loading="eager" />
+            <span class="project-status">
+              <span class="status-dot" aria-hidden="true"></span>
+              {p.status}
+            </span>
+          </a>
+          <div class="project-body">
+            <div class="project-head">
+              <img src={p.icon} alt="" class="project-icon" width="44" height="44" />
+              <div>
+                <h3 class="project-title">{p.title}</h3>
+                <p class="project-subtitle">{p.subtitle}</p>
+              </div>
+            </div>
+            <p class="project-desc">{p.description}</p>
+            <div class="tag-row">
+              {p.tags.map((t) => <span class="tag">{t}</span>)}
+            </div>
+            <div class="project-actions">
+              <a class="btn btn-primary" href={p.playUrl} target="_blank" rel="noopener noreferrer">▶ 在线试玩</a>
+              <a class="btn" href={p.repoUrl} target="_blank" rel="noopener noreferrer">GitHub 源码</a>
+              {p.postSlug && (
+                <a class="btn btn-subtle" href={`/posts/${p.postSlug}/`}>开发复盘 →</a>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </section>
+  )}
+
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">最新文章 · Writing</h2>
+      <a class="section-more" href="/posts/">全部文章 →</a>
+    </div>
+    <ul class="post-list">
+      {posts.map((post) => (
+        <li class="post-item">
+          <a class="post-link" href={`/posts/${post.id}/`}>
+            <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+              {formatDate(post.data.pubDate)}
+            </time>
+            <h3 class="post-item-title">{post.data.title}</h3>
+            <p class="post-item-desc">{post.data.description}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

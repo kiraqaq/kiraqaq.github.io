@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+---
+
+<BaseLayout title="关于" description={`关于 ${SITE.author} 以及本站的构建方式。`}>
+  <article class="prose">
+    <header class="article-header">
+      <h1 class="article-title">关于</h1>
+      <p class="article-desc">简单介绍一下自己与这个小站。</p>
+    </header>
+
+    <p>
+      你好，我是 <strong>{SITE.author}</strong>。这里用来整理我做的独立项目、开发笔记以及一些零散的想法。
+    </p>
+
+    <h2>我在做什么</h2>
+    <ul>
+      <li>探索轻量有趣的 Web 小游戏与交互体验，比如 <a href="/projects/">《小黛动画工作室》</a>。</li>
+      <li>记录实际踩坑与工程复盘，尽量把复杂问题写得简洁清晰。</li>
+    </ul>
+
+    <h2>关于本站</h2>
+    <p>
+      本站基于 <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> 构建，托管在 GitHub Pages，
+      追求无多余依赖、低视觉干扰的极简阅读体验，支持跟随系统自动切换明暗主题与 RSS 订阅。
+    </p>
+
+    <h2>找到我</h2>
+    <ul>
+      <li>GitHub：<a href={SITE.github} target="_blank" rel="noopener noreferrer">{SITE.github}</a></li>
+      {SITE.email && <li>Email：<a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>}
+      <li>RSS：<a href="/rss.xml">/rss.xml</a></li>
+    </ul>
+  </article>
+</BaseLayout>

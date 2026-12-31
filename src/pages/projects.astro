@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROJECTS } from '../site.config';
+---
+
+<BaseLayout title="作品集" description="独立开发的 Web 应用、像素小游戏与前端实验作品集。">
+  <section class="hero">
+    <h1 class="hero-title">作品集</h1>
+    <p class="hero-desc">
+      这里收录了我制作并上线的独立作品与实验项目，均支持在浏览器中直接体验。
+    </p>
+  </section>
+
+  <section class="section" style="margin-top:32px;display:flex;flex-direction:column;gap:28px;">
+    {PROJECTS.map((p) => (
+      <article class="project-card">
+        <a href={p.playUrl} target="_blank" rel="noopener noreferrer" class="project-cover-wrap" style="display:block;">
+          <img src={p.cover} alt={p.title} class="project-cover" />
+          <span class="project-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            {p.status} · {p.year}
+          </span>
+        </a>
+        <div class="project-body">
+          <div class="project-head">
+            <img src={p.icon} alt="" class="project-icon" width="44" height="44" />
+            <div>
+              <h2 class="project-title">{p.title}</h2>
+              <p class="project-subtitle">{p.subtitle}</p>
+            </div>
+          </div>
+
+          <p class="project-desc">{p.description}</p>
+
+          {p.highlights && (
+            <ul class="project-highlights">
+              {p.highlights.map((h) => <li>{h}</li>)}
+            </ul>
+          )}
+
+          <div class="tag-row">
+            {p.tags.map((t) => <span class="tag">{t}</span>)}
+          </div>
+
+          <div class="project-actions">
+            <a class="btn btn-primary" href={p.playUrl} target="_blank" rel="noopener noreferrer">▶ 在线试玩（PWA）</a>
+            <a class="btn" href={p.repoUrl} target="_blank" rel="noopener noreferrer">GitHub 源码</a>
+            {p.postSlug && (
+              <a class="btn btn-subtle" href={`/posts/${p.postSlug}/`}>阅读开发日志 →</a>
+            )}
+          </div>
+        </div>
+      </article>
+    ))}
+  </section>
+</BaseLayout>
