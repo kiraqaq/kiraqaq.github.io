@@ -3,41 +3,43 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { PROJECTS } from '../site.config';
 ---
 
-<BaseLayout title="作品集" description="小黛的动画梦 — 作品集与在线试玩。">
-  <section class="hero">
-    <h1 class="hero-title">作品集</h1>
-    <p class="hero-desc">天奇与小黛的小作品展示，均支持在浏览器中直接体验。</p>
-  </section>
+<BaseLayout title="作品集" description="小黛动画工作室等独立作品">
+  <header class="page-header">
+    <h1 class="page-title">♡ 作品集</h1>
+    <p class="page-desc">把脑海里的画面做成可以打开试玩的作品。</p>
+  </header>
 
-  <section class="section" style="margin-top:32px;display:flex;flex-direction:column;gap:28px;">
-    {PROJECTS.map((p) => (
-      <article class="project-card">
-        <a href={p.playUrl} target="_blank" rel="noopener noreferrer" class="project-cover-wrap" style="display:block;">
-          <img src={p.cover} alt={p.title} class="project-cover" />
-          <span class="project-status">
-            <span class="status-dot" aria-hidden="true"></span>
-            {p.status} · {p.year}
-          </span>
+  <div class:list={['projects-grid', { multi: PROJECTS.length > 1 }]}>
+    {PROJECTS.map((project) => (
+      <article class="project-card reveal">
+        <a href={project.playUrl} target="_blank" rel="noopener noreferrer" class="project-cover-wrap">
+          <img src={project.cover} alt={project.title} class="project-cover" loading="eager" />
         </a>
         <div class="project-body">
-          <div class="project-head">
-            <img src={p.icon} alt="" class="project-icon" width="44" height="44" />
+          <div class="project-top">
+            <img src={project.icon} alt="" class="project-icon" width="42" height="42" />
             <div>
-              <h2 class="project-title">{p.title}</h2>
-              <p class="project-subtitle">{p.subtitle}</p>
+              <h2 class="project-title">{project.title}</h2>
+              <p class="project-sub">{project.subtitle} · {project.year}</p>
             </div>
           </div>
-
-          <div class="tag-row" style="margin-top:14px;">
-            {p.tags.map((t) => <span class="tag">{t}</span>)}
+          <p class="project-desc">{project.description}</p>
+          <div class="tag-row">
+            <span class="tag tag-status">{project.status}</span>
+            {project.tags.map((t) => (
+              <span class="tag">{t}</span>
+            ))}
           </div>
-
-          <div class="project-actions">
-            <a class="btn btn-primary" href={p.playUrl} target="_blank" rel="noopener noreferrer">▶ 在线试玩</a>
-            <a class="btn" href={p.repoUrl} target="_blank" rel="noopener noreferrer">GitHub 源码</a>
+          <div class="project-links">
+            <a class="btn btn-primary btn-sm" href={project.playUrl} target="_blank" rel="noopener noreferrer">
+              在线试玩 ↗
+            </a>
+            <a class="btn btn-subtle btn-sm" href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+              源码仓库
+            </a>
           </div>
         </div>
       </article>
     ))}
-  </section>
+  </div>
 </BaseLayout>

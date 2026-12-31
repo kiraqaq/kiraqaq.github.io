@@ -1,26 +1,131 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Comments from '../components/Comments.astro';
-import { SITE } from '../site.config';
+import { SITE, COUPLE, STATS_META, TIMELINE, PROJECTS, GALLERY_ITEMS } from '../site.config';
+
+const wallItems = GALLERY_ITEMS.filter((i) => i.category === 'cheki').slice(0, 8);
 ---
 
 <BaseLayout title="关于" description="这里是我和小黛的二人世界">
-  <article class="prose">
-    <header class="article-header">
-      <h1 class="article-title">关于</h1>
-    </header>
+  <header class="page-header">
+    <h1 class="page-title">关于我们</h1>
+    <p class="page-desc">这里是我和小黛的二人世界</p>
+  </header>
 
-    <div style="display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-bottom:24px;">
-      <div class="polaroid-card" style="width:180px;">
-        <img src={SITE.avatarPolaroid} alt="天奇与小黛的拍立得合照" />
+  <section class="about-hero reveal">
+    <figure class="polaroid-card polaroid-single polaroid-tape zoomable" data-full={SITE.avatarPolaroid} data-caption="To 天奇宝宝 ♥" transition:name="polaroid">
+      <picture>
+        <source srcset={SITE.avatarPolaroidWebp} type="image/webp" />
+        <img src={SITE.avatarPolaroid} alt="To 天奇宝宝" class="polaroid-img" />
+      </picture>
+      <figcaption class="polaroid-caption">To 天奇宝宝 ♥</figcaption>
+    </figure>
+    <div class="about-intro">
+      <p>这里是我和小黛的二人世界。</p>
+      <p>每一张拍立得、每一场 Livehouse、每一束白桔梗，还有为小黛做的动画工作室，都想好好留在这里。</p>
+    </div>
+  </section>
+
+  <!-- Dual Couple Cards -->
+  <section class="section reveal">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="section-heart" aria-hidden="true">♡</span>
+        两个人
+        <span class="section-en">Two of Us</span>
+      </h2>
+    </div>
+    <div class="couple-grid">
+      <article class="couple-card">
+        <img src={COUPLE[0].avatar} alt={COUPLE[0].name} class="couple-avatar" width="96" height="96" />
+        <h3 class="couple-name">{COUPLE[0].name}</h3>
+        <p class="couple-handle">{COUPLE[0].handle} · {COUPLE[0].tag}</p>
+        <p class="couple-bio">{COUPLE[0].bio}</p>
+      </article>
+      <div class="couple-heart" aria-hidden="true">♥</div>
+      <article class="couple-card">
+        <img src={COUPLE[1].avatar} alt={COUPLE[1].name} class="couple-avatar" width="96" height="96" />
+        <h3 class="couple-name">{COUPLE[1].name}</h3>
+        <p class="couple-handle">{COUPLE[1].handle} · {COUPLE[1].tag}</p>
+        <p class="couple-bio">{COUPLE[1].bio}</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Stat Cards -->
+  <section class="section reveal">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="section-heart" aria-hidden="true">♡</span>
+        纪念数字
+        <span class="section-en">Stats</span>
+      </h2>
+    </div>
+    <div class="about-stats">
+      <div class="stat-card">
+        <span class="stat-num" data-days-since={SITE.firstMetDate}>--</span>
+        <span class="stat-label">初遇天数</span>
       </div>
-      <div style="flex:1;min-width:220px;">
-        <p style="margin:0;font-size:17px;font-weight:500;">
-          这里是我和小黛的二人世界
-        </p>
+      <div class="stat-card">
+        <span class="stat-num">{SITE.chekiCount}</span>
+        <span class="stat-label">目前切数</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">{STATS_META.meetingsCount}</span>
+        <span class="stat-label">见面次数</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">{PROJECTS.length}</span>
+        <span class="stat-label">专属作品</span>
       </div>
     </div>
-  </article>
+  </section>
+
+  <!-- Vertical Timeline -->
+  <section class="section reveal">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="section-heart" aria-hidden="true">♡</span>
+        我们的时间线
+        <span class="section-en">Timeline</span>
+      </h2>
+    </div>
+    <ol class="timeline">
+      {TIMELINE.map((ev) => (
+        <li class="timeline-item">
+          <div>
+            <span class="timeline-date">{ev.date}</span>
+            <span class="timeline-place">· {ev.place}</span>
+          </div>
+          <h3 class="timeline-title">{ev.title}</h3>
+          <p class="timeline-note">{ev.note}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- Scattered Cheki Wall -->
+  <section class="section reveal">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="section-heart" aria-hidden="true">♡</span>
+        切奇墙
+        <span class="section-en">Cheki Wall</span>
+      </h2>
+      <a href="/gallery/" class="section-more">打开完整相册 →</a>
+    </div>
+    <div class="cheki-wall">
+      {wallItems.map((item) => (
+        <figure class="wall-polaroid zoomable" data-full={item.src} data-caption={item.caption}>
+          <picture>
+            <source srcset={item.webp} type="image/webp" />
+            <img src={item.src} alt={item.caption} loading="lazy" />
+          </picture>
+          <figcaption>{item.date}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
 
   <Comments title="留言板" />
 </BaseLayout>

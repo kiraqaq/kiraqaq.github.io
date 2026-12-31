@@ -8,11 +8,22 @@ interface Props {
 const { title = '留言评论' } = Astro.props;
 ---
 
-<section class="section comments-section" aria-label={title}>
+<section class="section comments-section reveal" id="comments" aria-label={title}>
   <div class="section-head">
-    <h2 class="section-title">{title} · Comments</h2>
+    <h2 class="section-title">
+      <span class="section-heart" aria-hidden="true">♡</span>
+      {title}
+      <span class="section-en">Comments</span>
+    </h2>
   </div>
-  <div id="giscus-container" class="giscus-wrap"></div>
+  <div class="giscus-shell">
+    <div id="giscus-skeleton" class="giscus-skeleton" aria-hidden="true">
+      <div class="skeleton-line w-40"></div>
+      <div class="skeleton-line w-90"></div>
+      <div class="skeleton-line w-65"></div>
+    </div>
+    <div id="giscus-container" class="giscus-wrap"></div>
+  </div>
 </section>
 
 <script
@@ -25,39 +36,61 @@ const { title = '留言评论' } = Astro.props;
   }}
 >
   (() => {
-    const container = document.getElementById('giscus-container');
-    if (!container) return;
-
     const getTheme = () =>
       document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 
-    const script = document.createElement('script');
-    script.src = 'https://giscus.app/client.js';
-    script.async = true;
-    script.crossOrigin = 'anonymous';
-    script.setAttribute('data-repo', repo);
-    script.setAttribute('data-repo-id', repoId);
-    script.setAttribute('data-category', category);
-    script.setAttribute('data-category-id', categoryId);
-    script.setAttribute('data-mapping', 'pathname');
-    script.setAttribute('data-strict', '0');
-    script.setAttribute('data-reactions-enabled', '1');
-    script.setAttribute('data-emit-metadata', '0');
-    script.setAttribute('data-input-position', 'top');
-    script.setAttribute('data-theme', getTheme());
-    script.setAttribute('data-lang', 'zh-CN');
-    script.setAttribute('data-loading', 'lazy');
-    container.appendChild(script);
+    const mountGiscus = () => {
+      const container = document.getElementById('giscus-container');
+      const skeleton = document.getElementById('giscus-skeleton');
+      if (!container) return;
 
-    window.addEventListener('theme-change', (e) => {
-      const theme = e?.detail === 'dark' ? 'dark' : 'light';
-      const iframe = document.querySelector('iframe.giscus-frame');
-      if (iframe && iframe.contentWindow) {
-        iframe.contentWindow.postMessage(
-          { giscus: { setConfig: { theme } } },
-          'https://giscus.app'
-        );
-      }
-    });
+      container.innerHTML = '';
+      if (skeleton) skeleton.classList.remove('is-hidden');
+
+      const script = document.createElement('script');
+      script.src = 'https://giscus.app/client.js';
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      script.setAttribute('data-repo', repo);
+      script.setAttribute('data-repo-id', repoId);
+      script.setAttribute('data-category', category);
+      script.setAttribute('data-category-id', categoryId);
+      script.setAttribute('data-mapping', 'pathname');
+      script.setAttribute('data-strict', '0');
+      script.setAttribute('data-reactions-enabled', '1');
+      script.setAttribute('data-emit-metadata', '0');
+      script.setAttribute('data-input-position', 'top');
+      script.setAttribute('data-theme', getTheme());
+      script.setAttribute('data-lang', 'zh-CN');
+      script.setAttribute('data-loading', 'lazy');
+      container.appendChild(script);
+
+      // Hide skeleton once Giscus reports ready or after fallback timeout
+      setTimeout(() => {
+        if (skeleton) skeleton.classList.add('is-hidden');
+      }, 4500);
+    };
+
+    if (!window.__giscusMessageBound) {
+      window.__giscusMessageBound = true;
+      window.addEventListener('message', (event) => {
+        if (event.origin !== 'https://giscus.app') return;
+        const skeleton = document.getElementById('giscus-skeleton');
+        if (skeleton) skeleton.classList.add('is-hidden');
+      });
+      window.addEventListener('theme-change', (e) => {
+        const theme = e?.detail === 'dark' ? 'dark' : 'light';
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage(
+            { giscus: { setConfig: { theme } } },
+            'https://giscus.app'
+          );
+        }
+      });
+      document.addEventListener('astro:page-load', mountGiscus);
+    } else {
+      mountGiscus();
+    }
   })();
 </script>

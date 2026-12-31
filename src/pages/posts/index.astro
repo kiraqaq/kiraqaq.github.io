@@ -6,32 +6,40 @@ const posts = (await getCollection('posts', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
 const formatDate = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 ---
 
-<BaseLayout title="文章" description="文章归档">
-  <section class="hero">
-    <h1 class="hero-title">文章</h1>
-    <p class="hero-desc">{posts.length > 0 ? `共 ${posts.length} 篇文章，按发布时间倒序排列。` : '后续会在这里记录日常与故事。'}</p>
-  </section>
+<BaseLayout title="文章" description="和小黛的见面记录、舞台摄影与日常回忆">
+  <header class="page-header">
+    <h1 class="page-title">♡ 文章</h1>
+    <p class="page-desc">一共归档了 {posts.length} 篇和小黛有关的记录。</p>
+  </header>
 
-  <section class="section" style="margin-top:28px;">
-    {posts.length === 0 ? (
-      <div class="empty-state">暂无文章，敬请期待 ✨</div>
-    ) : (
-      <ul class="post-list">
-        {posts.map((post) => (
-          <li class="post-item">
-            <a class="post-link" href={`/posts/${post.id}/`}>
+  <ul class="post-list">
+    {posts.map((post) => (
+      <li class="reveal">
+        <a href={`/posts/${post.id}/`} class="post-item">
+          {post.data.cover && (
+            <img src={post.data.cover} alt={post.data.title} class="post-thumb" width="76" height="76" loading="lazy" />
+          )}
+          <div class="post-info">
+            <div class="post-title-row">
+              <h2 class="post-title">{post.data.title}</h2>
               <time class="post-date" datetime={post.data.pubDate.toISOString()}>
                 {formatDate(post.data.pubDate)}
               </time>
-              <h2 class="post-item-title">{post.data.title}</h2>
-              <p class="post-item-desc">{post.data.description}</p>
-            </a>
-          </li>
-        ))}
-      </ul>
-    )}
-  </section>
+            </div>
+            <p class="post-desc">{post.data.description}</p>
+            {post.data.tags.length > 0 && (
+              <div class="post-tags">
+                {post.data.tags.map((t) => (
+                  <span class="post-tag">#{t}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        </a>
+      </li>
+    ))}
+  </ul>
 </BaseLayout>

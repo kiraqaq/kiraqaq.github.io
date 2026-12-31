@@ -2,98 +2,195 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Comments from '../components/Comments.astro';
-import { SITE, PROJECTS } from '../site.config';
+import { SITE, PROJECTS, HERO_POLAROIDS, RECENT_CHEKI } from '../site.config';
 
-const allPosts = await getCollection('posts', ({ data }) => !data.draft);
-const posts = allPosts
+const featuredProjects = PROJECTS.filter((p) => p.featured);
+const latestPosts = (await getCollection('posts', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 5);
-
-const featured = PROJECTS.filter((p) => p.featured);
+  .slice(0, 4);
 
 const formatDate = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+
+const leftPolaroid = HERO_POLAROIDS.find((p) => p.role === 'left')!;
+const rightPolaroid = HERO_POLAROIDS.find((p) => p.role === 'right')!;
+const frontPolaroid = HERO_POLAROIDS.find((p) => p.role === 'front')!;
 ---
 
-<BaseLayout>
-  <section class="hero-split">
+<BaseLayout title={SITE.title} description={SITE.description}>
+  <!-- Hero -->
+  <section class="hero">
     <div class="hero-copy">
-      <h1 class="hero-title">你好，我是 {SITE.author}</h1>
-      <p class="hero-desc">{SITE.tagline}</p>
-      <div class="cheki-badge">
-        <span class="cheki-dot" aria-hidden="true"></span>
-        <span>目前切数：</span>
-        <strong>{SITE.chekiCount}</strong>
+      <div class="hero-eyebrow">
+        <img
+          src={SITE.avatarXiaodai}
+          alt="像素小黛"
+          class="pixel-charm"
+          width="34"
+          height="34"
+        />
+        <span class="hero-kicker">天奇 ♥ 小黛 · 专属手账</span>
       </div>
-      <div class="hero-links">
+      <h1 class="hero-title">
+        {SITE.title}<span class="dot">.</span>
+      </h1>
+      <p class="hero-tagline">{SITE.tagline}</p>
+
+      <div class="hero-stats" aria-label="纪念数据">
+        <div class="hero-stat-card">
+          <span class="hero-stat-value">{SITE.chekiCount}</span>
+          <span class="hero-stat-label">目前切数</span>
+        </div>
+        <div class="hero-stat-card">
+          <span class="hero-stat-value" data-days-since={SITE.firstMetDate}>--</span>
+          <span class="hero-stat-label">初遇至今 · 天</span>
+        </div>
+      </div>
+
+      <div class="hero-actions">
         <a class="btn btn-primary" href="/projects/">浏览作品集 →</a>
-        <a class="btn" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="btn btn-subtle" href="#giscus-container">去留言 ↓</a>
+        <a class="btn" href="#comments">去留言 ↓</a>
       </div>
     </div>
-    <div class="polaroid-card">
-      <img src={SITE.avatarPolaroid} alt="天奇与小黛的拍立得合照" />
+
+    <div class="hero-media">
+      <a href="/about/" class="polaroid-stack" aria-label="查看关于页">
+        <figure class="polaroid-card polaroid-back-left">
+          <picture>
+            <source srcset={leftPolaroid.webp} type="image/webp" />
+            <img src={leftPolaroid.jpg} alt={leftPolaroid.caption} class="polaroid-img" />
+          </picture>
+          <figcaption class="polaroid-caption">{leftPolaroid.caption}</figcaption>
+        </figure>
+        <figure class="polaroid-card polaroid-back-right">
+          <picture>
+            <source srcset={rightPolaroid.webp} type="image/webp" />
+            <img src={rightPolaroid.jpg} alt={rightPolaroid.caption} class="polaroid-img" />
+          </picture>
+          <figcaption class="polaroid-caption">{rightPolaroid.caption}</figcaption>
+        </figure>
+        <figure class="polaroid-card polaroid-front polaroid-tape" transition:name="polaroid">
+          <picture>
+            <source srcset={frontPolaroid.webp} type="image/webp" />
+            <img src={frontPolaroid.jpg} alt={frontPolaroid.caption} class="polaroid-img" />
+          </picture>
+          <figcaption class="polaroid-caption">{frontPolaroid.caption}</figcaption>
+        </figure>
+      </a>
     </div>
   </section>
 
-  {featured.length > 0 && (
-    <section class="section">
-      <div class="section-head">
-        <h2 class="section-title">精选作品 · Featured Work</h2>
-        <a class="section-more" href="/projects/">全部作品 →</a>
-      </div>
+  <!-- Featured Work -->
+  <section class="section reveal">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="section-heart" aria-hidden="true">♡</span>
+        精选作品
+        <span class="section-en">Featured Work</span>
+      </h2>
+      <a href="/projects/" class="section-more">全部作品 →</a>
+    </div>
 
-      {featured.map((p) => (
+    <div class="projects-grid">
+      {featuredProjects.map((project) => (
         <article class="project-card">
-          <a href={p.playUrl} target="_blank" rel="noopener noreferrer" class="project-cover-wrap" style="display:block;">
-            <img src={p.cover} alt={p.title} class="project-cover" loading="eager" />
-            <span class="project-status">
-              <span class="status-dot" aria-hidden="true"></span>
-              {p.status}
-            </span>
+          <a href={project.playUrl} target="_blank" rel="noopener noreferrer" class="project-cover-wrap">
+            <img src={project.cover} alt={project.title} class="project-cover" loading="lazy" />
           </a>
           <div class="project-body">
-            <div class="project-head">
-              <img src={p.icon} alt="" class="project-icon" width="44" height="44" />
+            <div class="project-top">
+              <img src={project.icon} alt="" class="project-icon" width="42" height="42" />
               <div>
-                <h3 class="project-title">{p.title}</h3>
-                <p class="project-subtitle">{p.subtitle}</p>
+                <h3 class="project-title">{project.title}</h3>
+                <p class="project-sub">{project.subtitle}</p>
               </div>
             </div>
-            <div class="tag-row" style="margin-top:14px;">
-              {p.tags.map((t) => <span class="tag">{t}</span>)}
+            <p class="project-desc">{project.description}</p>
+            <div class="tag-row">
+              <span class="tag tag-status">{project.status}</span>
+              {project.tags.map((t) => (
+                <span class="tag">{t}</span>
+              ))}
             </div>
-            <div class="project-actions">
-              <a class="btn btn-primary" href={p.playUrl} target="_blank" rel="noopener noreferrer">▶ 在线试玩</a>
-              <a class="btn" href={p.repoUrl} target="_blank" rel="noopener noreferrer">GitHub 源码</a>
+            <div class="project-links">
+              <a class="btn btn-primary btn-sm" href={project.playUrl} target="_blank" rel="noopener noreferrer">
+                在线试玩 ↗
+              </a>
+              <a class="btn btn-subtle btn-sm" href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                源码仓库
+              </a>
             </div>
           </div>
         </article>
       ))}
-    </section>
-  )}
+    </div>
+  </section>
 
-  {posts.length > 0 && (
-    <section class="section">
-      <div class="section-head">
-        <h2 class="section-title">最新文章 · Writing</h2>
-        <a class="section-more" href="/posts/">全部文章 →</a>
-      </div>
-      <ul class="post-list">
-        {posts.map((post) => (
-          <li class="post-item">
-            <a class="post-link" href={`/posts/${post.id}/`}>
-              <time class="post-date" datetime={post.data.pubDate.toISOString()}>
-                {formatDate(post.data.pubDate)}
-              </time>
-              <h3 class="post-item-title">{post.data.title}</h3>
-              <p class="post-item-desc">{post.data.description}</p>
-            </a>
-          </li>
+  <!-- Recent Cheki Filmstrip -->
+  <section class="section reveal">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="section-heart" aria-hidden="true">♡</span>
+        最近的切
+        <span class="section-en">Recent Cheki</span>
+      </h2>
+      <a href="/gallery/" class="section-more">查看相册 →</a>
+    </div>
+
+    <div class="filmstrip-wrap">
+      <div class="filmstrip" role="list" aria-label="最近的切">
+        {RECENT_CHEKI.map((item) => (
+          <figure class="film-card zoomable" role="listitem" data-full={item.src} data-caption={item.caption}>
+            <picture>
+              <source srcset={item.webp} type="image/webp" />
+              <img src={item.src} alt={item.caption} loading="lazy" />
+            </picture>
+            <figcaption>{item.date}</figcaption>
+          </figure>
         ))}
-      </ul>
-    </section>
-  )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest Posts -->
+  <section class="section reveal">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="section-heart" aria-hidden="true">♡</span>
+        最新文章
+        <span class="section-en">Latest Posts</span>
+      </h2>
+      <a href="/posts/" class="section-more">全部文章 →</a>
+    </div>
+
+    <ul class="post-list">
+      {latestPosts.map((post) => (
+        <li>
+          <a href={`/posts/${post.id}/`} class="post-item">
+            {post.data.cover && (
+              <img src={post.data.cover} alt={post.data.title} class="post-thumb" width="76" height="76" loading="lazy" />
+            )}
+            <div class="post-info">
+              <div class="post-title-row">
+                <h3 class="post-title">{post.data.title}</h3>
+                <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate)}
+                </time>
+              </div>
+              <p class="post-desc">{post.data.description}</p>
+              {post.data.tags.length > 0 && (
+                <div class="post-tags">
+                  {post.data.tags.map((t) => (
+                    <span class="post-tag">#{t}</span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 
   <Comments title="留言板" />
 </BaseLayout>

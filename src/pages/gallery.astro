@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { GALLERY_ITEMS } from '../site.config';
+
+const filters = [
+  { key: 'all', label: `全部 (${GALLERY_ITEMS.length})` },
+  { key: 'cheki', label: `见面拍立得 (${GALLERY_ITEMS.filter((i) => i.category === 'cheki').length})` },
+  { key: 'stage', label: `Livehouse 舞台 (${GALLERY_ITEMS.filter((i) => i.category === 'stage').length})` },
+  { key: 'memory', label: `日常回忆 (${GALLERY_ITEMS.filter((i) => i.category === 'memory').length})` },
+];
+---
+
+<BaseLayout title="相册" description="天奇与小黛的拍立得、Livehouse 舞台与日常回忆相册">
+  <header class="page-header">
+    <h1 class="page-title">♡ 我们的相册</h1>
+    <p class="page-desc">收录每一次见面的拍立得、Livehouse 舞台光影与日常回忆，点击任意照片可放大翻看。</p>
+  </header>
+
+  <div class="filter-bar" role="tablist" aria-label="相册分类筛选">
+    {filters.map((f, idx) => (
+      <button
+        type="button"
+        class:list={['filter-pill', { active: idx === 0 }]}
+        data-filter={f.key}
+        role="tab"
+        aria-selected={idx === 0 ? 'true' : 'false'}
+      >
+        {f.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="gallery-grid" id="gallery-grid">
+    {GALLERY_ITEMS.map((item) => (
+      <figure
+        class="gallery-item zoomable"
+        data-category={item.category}
+        data-full={item.src}
+        data-caption={item.caption}
+      >
+        <picture>
+          <source srcset={item.webp} type="image/webp" />
+          <img src={item.src} alt={item.caption} loading="lazy" />
+        </picture>
+        <figcaption>
+          <span class="gallery-date">{item.date}</span>
+          {item.caption}
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <script is:inline>
+    (() => {
+      const initFilters = () => {
+        const pills = document.querySelectorAll('.filter-pill');
+        const cards = document.querySelectorAll('#gallery-grid .gallery-item');
+        if (!pills.length || !cards.length) return;
+        pills.forEach((pill) => {
+          if (pill.dataset.bound) return;
+          pill.dataset.bound = '1';
+          pill.addEventListener('click', () => {
+            const key = pill.getAttribute('data-filter');
+            pills.forEach((p) => {
+              p.classList.remove('active');
+              p.setAttribute('aria-selected', 'false');
+            });
+            pill.classList.add('active');
+            pill.setAttribute('aria-selected', 'true');
+            cards.forEach((card) => {
+              const show = key === 'all' || card.getAttribute('data-category') === key;
+              card.classList.toggle('is-hidden', !show);
+            });
+          });
+        });
+      };
+      initFilters();
+      document.addEventListener('astro:page-load', initFilters);
+    })();
+  </script>
+</BaseLayout>
