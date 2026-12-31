@@ -20,6 +20,11 @@ const formatDate = (d: Date) =>
     <div class="hero-copy">
       <h1 class="hero-title">你好，我是 {SITE.author}</h1>
       <p class="hero-desc">{SITE.tagline}</p>
+      <div class="cheki-badge">
+        <span class="cheki-dot" aria-hidden="true"></span>
+        <span>目前切数：</span>
+        <strong>{SITE.chekiCount}</strong>
+      </div>
       <div class="hero-links">
         <a class="btn btn-primary" href="/projects/">浏览作品集 →</a>
         <a class="btn" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>

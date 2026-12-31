@@ -2,6 +2,7 @@
 export const SITE = {
   title: 'kiraqaq',
   tagline: '这里是天奇与小黛的二人世界',
+  chekiCount: 148, // 目前切数：以后直接改这个数字并保存提交即可自动更新
   description: '这里是天奇与小黛的二人世界',
   author: 'kiraqaq',
   avatarPolaroid: '/images/avatar-polaroid.jpg',
