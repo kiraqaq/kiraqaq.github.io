@@ -18,7 +18,7 @@ const formatDate = (d: Date) =>
   `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
 ---
 
-<BaseLayout title={post.data.title} description={post.data.description}>
+<BaseLayout title={post.data.title} description={post.data.description} ogImage={post.data.cover}>
   <article>
     <header class="article-header">
       <div class="article-meta">

@@ -19,8 +19,16 @@ const formatDate = (d: Date) =>
     {posts.map((post) => (
       <li class="reveal">
         <a href={`/posts/${post.id}/`} class="post-item">
-          {post.data.cover && (
-            <img src={post.data.cover} alt={post.data.title} class="post-thumb" width="76" height="76" loading="lazy" />
+          {(post.data.coverThumb || post.data.cover) && (
+            <img
+              src={post.data.coverThumb || post.data.cover}
+              alt={post.data.title}
+              class="post-thumb"
+              width="76"
+              height="76"
+              loading="lazy"
+              decoding="async"
+            />
           )}
           <div class="post-info">
             <div class="post-title-row">

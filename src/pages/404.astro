@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+---
+
+<BaseLayout title="找不到页面" description="这张切还没拍呢">
+  <section class="not-found">
+    <img
+      src={SITE.avatarXiaodai}
+      alt="像素小黛"
+      class="not-found-charm"
+      width="120"
+      height="120"
+    />
+    <p class="not-found-code">ERROR 404</p>
+    <h1 class="not-found-title">这张切还没拍呢 ♡</h1>
+    <p class="not-found-desc">你要找的页面好像走丢了，或者它还在下次见面的胶片里。</p>
+    <div class="not-found-actions">
+      <a class="btn btn-primary" href="/">回到首页</a>
+      <a class="btn" href="/gallery/">去相册看看</a>
+    </div>
+  </section>
+</BaseLayout>

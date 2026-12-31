@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Comments from '../components/Comments.astro';
 import { SITE, PROJECTS, HERO_POLAROIDS, RECENT_CHEKI } from '../site.config';
+import { LQIP } from '../data/lqip';
 
 const featuredProjects = PROJECTS.filter((p) => p.featured);
 const latestPosts = (await getCollection('posts', ({ data }) => !data.draft))
@@ -57,24 +58,23 @@ const frontPolaroid = HERO_POLAROIDS.find((p) => p.role === 'front')!;
       <a href="/about/" class="polaroid-stack" aria-label="查看关于页">
         <figure class="polaroid-card polaroid-back-left">
           <picture>
-            <source srcset={leftPolaroid.webp} type="image/webp" />
-            <img src={leftPolaroid.jpg} alt={leftPolaroid.caption} class="polaroid-img" />
+            <source srcset={leftPolaroid.gridWebp} type="image/webp" />
+            <img src={leftPolaroid.jpg} alt={leftPolaroid.caption} class="polaroid-img" decoding="async" />
           </picture>
           <figcaption class="polaroid-caption">{leftPolaroid.caption}</figcaption>
         </figure>
         <figure class="polaroid-card polaroid-back-right">
           <picture>
-            <source srcset={rightPolaroid.webp} type="image/webp" />
-            <img src={rightPolaroid.jpg} alt={rightPolaroid.caption} class="polaroid-img" />
+            <source srcset={rightPolaroid.gridWebp} type="image/webp" />
+            <img src={rightPolaroid.jpg} alt={rightPolaroid.caption} class="polaroid-img" decoding="async" />
           </picture>
           <figcaption class="polaroid-caption">{rightPolaroid.caption}</figcaption>
         </figure>
-        <figure class="polaroid-card polaroid-front polaroid-tape" transition:name="polaroid">
+        <figure class="polaroid-card polaroid-front polaroid-raw polaroid-tape" transition:name="polaroid">
           <picture>
-            <source srcset={frontPolaroid.webp} type="image/webp" />
-            <img src={frontPolaroid.jpg} alt={frontPolaroid.caption} class="polaroid-img" />
+            <source srcset={frontPolaroid.gridWebp} type="image/webp" />
+            <img src={frontPolaroid.jpg} alt="To 天奇宝宝 拍立得" class="polaroid-img" loading="eager" decoding="async" />
           </picture>
-          <figcaption class="polaroid-caption">{frontPolaroid.caption}</figcaption>
         </figure>
       </a>
     </div>
@@ -95,11 +95,17 @@ const frontPolaroid = HERO_POLAROIDS.find((p) => p.role === 'front')!;
       {featuredProjects.map((project) => (
         <article class="project-card">
           <a href={project.playUrl} target="_blank" rel="noopener noreferrer" class="project-cover-wrap">
-            <img src={project.cover} alt={project.title} class="project-cover" loading="lazy" />
+            <picture>
+              <source srcset={project.coverWebp} type="image/webp" />
+              <img src={project.cover} alt={project.title} class="project-cover" loading="lazy" decoding="async" />
+            </picture>
           </a>
           <div class="project-body">
             <div class="project-top">
-              <img src={project.icon} alt="" class="project-icon" width="42" height="42" />
+              <picture>
+                <source srcset={project.iconWebp} type="image/webp" />
+                <img src={project.icon} alt="" class="project-icon" width="42" height="42" decoding="async" />
+              </picture>
               <div>
                 <h3 class="project-title">{project.title}</h3>
                 <p class="project-sub">{project.subtitle}</p>
@@ -140,10 +146,23 @@ const frontPolaroid = HERO_POLAROIDS.find((p) => p.role === 'front')!;
     <div class="filmstrip-wrap">
       <div class="filmstrip" role="list" aria-label="最近的切">
         {RECENT_CHEKI.map((item) => (
-          <figure class="film-card zoomable" role="listitem" data-full={item.src} data-caption={item.caption}>
+          <figure
+            class:list={['film-card', 'zoomable', { 'is-landscape': item.landscape }]}
+            role="button"
+            tabindex="0"
+            aria-label={`放大查看：${item.caption}`}
+            data-full={item.webp}
+            data-caption={item.caption}
+          >
             <picture>
-              <source srcset={item.webp} type="image/webp" />
-              <img src={item.src} alt={item.caption} loading="lazy" />
+              <source srcset={item.gridWebp} type="image/webp" />
+              <img
+                src={item.gridWebp}
+                alt={item.caption}
+                loading="lazy"
+                decoding="async"
+                style={LQIP[item.src] ? `background-image:url(${LQIP[item.src]})` : undefined}
+              />
             </picture>
             <figcaption>{item.date}</figcaption>
           </figure>
@@ -167,8 +186,16 @@ const frontPolaroid = HERO_POLAROIDS.find((p) => p.role === 'front')!;
       {latestPosts.map((post) => (
         <li>
           <a href={`/posts/${post.id}/`} class="post-item">
-            {post.data.cover && (
-              <img src={post.data.cover} alt={post.data.title} class="post-thumb" width="76" height="76" loading="lazy" />
+            {(post.data.coverThumb || post.data.cover) && (
+              <img
+                src={post.data.coverThumb || post.data.cover}
+                alt={post.data.title}
+                class="post-thumb"
+                width="76"
+                height="76"
+                loading="lazy"
+                decoding="async"
+              />
             )}
             <div class="post-info">
               <div class="post-title-row">

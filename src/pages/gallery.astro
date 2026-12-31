@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { GALLERY_ITEMS } from '../site.config';
+import { LQIP } from '../data/lqip';
 
 const filters = [
   { key: 'all', label: `全部 (${GALLERY_ITEMS.length})` },
@@ -31,20 +32,29 @@ const filters = [
   </div>
 
   <div class="gallery-grid" id="gallery-grid">
-    {GALLERY_ITEMS.map((item) => (
+    {GALLERY_ITEMS.map((item, idx) => (
       <figure
         class="gallery-item zoomable"
+        role="button"
+        tabindex="0"
+        aria-label={`放大查看：${item.caption}`}
         data-category={item.category}
-        data-full={item.src}
+        data-full={item.webp}
         data-caption={item.caption}
       >
         <picture>
-          <source srcset={item.webp} type="image/webp" />
-          <img src={item.src} alt={item.caption} loading="lazy" />
+          <source srcset={item.gridWebp} type="image/webp" />
+          <img
+            src={item.gridWebp}
+            alt={item.caption}
+            loading={idx < 6 ? 'eager' : 'lazy'}
+            decoding="async"
+            style={LQIP[item.src] ? `background-image:url(${LQIP[item.src]})` : undefined}
+          />
         </picture>
         <figcaption>
           <span class="gallery-date">{item.date}</span>
-          {item.caption}
+          {item.label}
         </figcaption>
       </figure>
     ))}

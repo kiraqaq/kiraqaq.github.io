@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Comments from '../components/Comments.astro';
 import { SITE, COUPLE, STATS_META, TIMELINE, PROJECTS, GALLERY_ITEMS } from '../site.config';
+import { LQIP } from '../data/lqip';
 
 const wallItems = GALLERY_ITEMS.filter((i) => i.category === 'cheki').slice(0, 8);
 ---
@@ -13,12 +14,19 @@ const wallItems = GALLERY_ITEMS.filter((i) => i.category === 'cheki').slice(0, 8
   </header>
 
   <section class="about-hero reveal">
-    <figure class="polaroid-card polaroid-single polaroid-tape zoomable" data-full={SITE.avatarPolaroid} data-caption="To 天奇宝宝 ♥" transition:name="polaroid">
+    <figure
+      class="polaroid-card polaroid-single polaroid-raw polaroid-tape zoomable"
+      role="button"
+      tabindex="0"
+      aria-label="放大查看拍立得"
+      data-full={SITE.avatarPolaroidWebp}
+      data-caption="To 天奇宝宝 ♥"
+      transition:name="polaroid"
+    >
       <picture>
-        <source srcset={SITE.avatarPolaroidWebp} type="image/webp" />
-        <img src={SITE.avatarPolaroid} alt="To 天奇宝宝" class="polaroid-img" />
+        <source srcset={SITE.avatarPolaroid600} type="image/webp" />
+        <img src={SITE.avatarPolaroid} alt="To 天奇宝宝 拍立得" class="polaroid-img" decoding="async" />
       </picture>
-      <figcaption class="polaroid-caption">To 天奇宝宝 ♥</figcaption>
     </figure>
     <div class="about-intro">
       <p>这里是我和小黛的二人世界。</p>
@@ -37,14 +45,14 @@ const wallItems = GALLERY_ITEMS.filter((i) => i.category === 'cheki').slice(0, 8
     </div>
     <div class="couple-grid">
       <article class="couple-card">
-        <img src={COUPLE[0].avatar} alt={COUPLE[0].name} class="couple-avatar" width="96" height="96" />
+        <img src={COUPLE[0].avatar} alt={COUPLE[0].name} class="couple-avatar" width="96" height="96" decoding="async" />
         <h3 class="couple-name">{COUPLE[0].name}</h3>
         <p class="couple-handle">{COUPLE[0].handle} · {COUPLE[0].tag}</p>
         <p class="couple-bio">{COUPLE[0].bio}</p>
       </article>
       <div class="couple-heart" aria-hidden="true">♥</div>
       <article class="couple-card">
-        <img src={COUPLE[1].avatar} alt={COUPLE[1].name} class="couple-avatar" width="96" height="96" />
+        <img src={COUPLE[1].avatar} alt={COUPLE[1].name} class="couple-avatar" width="96" height="96" decoding="async" />
         <h3 class="couple-name">{COUPLE[1].name}</h3>
         <p class="couple-handle">{COUPLE[1].handle} · {COUPLE[1].tag}</p>
         <p class="couple-bio">{COUPLE[1].bio}</p>
@@ -116,10 +124,23 @@ const wallItems = GALLERY_ITEMS.filter((i) => i.category === 'cheki').slice(0, 8
     </div>
     <div class="cheki-wall">
       {wallItems.map((item) => (
-        <figure class="wall-polaroid zoomable" data-full={item.src} data-caption={item.caption}>
+        <figure
+          class="wall-polaroid zoomable"
+          role="button"
+          tabindex="0"
+          aria-label={`放大查看：${item.caption}`}
+          data-full={item.webp}
+          data-caption={item.caption}
+        >
           <picture>
-            <source srcset={item.webp} type="image/webp" />
-            <img src={item.src} alt={item.caption} loading="lazy" />
+            <source srcset={item.gridWebp} type="image/webp" />
+            <img
+              src={item.gridWebp}
+              alt={item.caption}
+              loading="lazy"
+              decoding="async"
+              style={LQIP[item.src] ? `background-image:url(${LQIP[item.src]})` : undefined}
+            />
           </picture>
           <figcaption>{item.date}</figcaption>
         </figure>

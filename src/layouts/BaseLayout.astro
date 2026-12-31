@@ -5,15 +5,19 @@ import { SITE } from '../site.config';
 interface Props {
   title?: string;
   description?: string;
+  ogImage?: string;
 }
 
 const {
   title = SITE.title,
   description = SITE.description,
+  ogImage = '/og/default.jpg',
 } = Astro.props;
 
 const fullTitle = title === SITE.title ? `${SITE.title} — ${SITE.tagline}` : `${title} · ${SITE.title}`;
 const pathname = Astro.url.pathname;
+const canonicalUrl = new URL(pathname, SITE.url).href;
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, SITE.url).href;
 
 const nav = [
   { href: '/', label: '首页' },
@@ -35,13 +39,30 @@ const isActive = (href: string) =>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css" />
+    </noscript>
     <link rel="stylesheet" href="/styles/global.css" />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <ClientRouter />
     <script is:inline>
       (() => {
@@ -203,6 +224,7 @@ const isActive = (href: string) =>
 
         let lightboxItems = [];
         let lightboxIndex = 0;
+        let lastFocused = null;
 
         const renderLightbox = () => {
           const imgEl = document.getElementById('photo-lightbox-img');
@@ -222,6 +244,10 @@ const isActive = (href: string) =>
         const closeLightbox = () => {
           const box = document.getElementById('photo-lightbox');
           if (box) box.classList.remove('open');
+          if (lastFocused && typeof lastFocused.focus === 'function') {
+            lastFocused.focus();
+            lastFocused = null;
+          }
         };
 
         const bindLightboxControls = () => {
@@ -270,34 +296,59 @@ const isActive = (href: string) =>
           });
         };
 
+        const openLightboxForNode = (node) => {
+          const box = document.getElementById('photo-lightbox');
+          if (!box) return;
+          const visibleNodes = Array.from(document.querySelectorAll('.zoomable, .prose img')).filter((el) => {
+            const parentHidden = el.closest('.is-hidden');
+            return !parentHidden && el.offsetParent !== null;
+          });
+          lightboxItems = visibleNodes.map((el) => {
+            const img = el.tagName === 'IMG' ? el : el.querySelector('img');
+            const cap =
+              el.getAttribute('data-caption') ||
+              el.closest('figure')?.querySelector('figcaption')?.textContent?.trim() ||
+              img?.alt ||
+              '';
+            return {
+              src: el.getAttribute('data-full') || img?.currentSrc || img?.src || '',
+              caption: cap,
+            };
+          });
+          lightboxIndex = Math.max(0, visibleNodes.indexOf(node));
+          lastFocused = document.activeElement;
+          renderLightbox();
+          box.classList.add('open');
+          const closeBtn = document.getElementById('lightbox-close');
+          if (closeBtn) closeBtn.focus();
+        };
+
         const initLightboxTargets = () => {
           const box = document.getElementById('photo-lightbox');
           if (!box) return;
           const nodes = Array.from(document.querySelectorAll('.zoomable, .prose img'));
           nodes.forEach((node) => {
+            if (!node.hasAttribute('tabindex')) node.setAttribute('tabindex', '0');
+            if (!node.hasAttribute('role') && node.tagName !== 'A' && node.tagName !== 'BUTTON') {
+              node.setAttribute('role', 'button');
+            }
+            if (!node.hasAttribute('aria-label')) {
+              const img = node.tagName === 'IMG' ? node : node.querySelector('img');
+              const cap = node.getAttribute('data-caption') || img?.alt || '放大查看图片';
+              node.setAttribute('aria-label', `放大查看：${cap}`);
+            }
             if (node.dataset.zoomBound) return;
             node.dataset.zoomBound = '1';
             node.addEventListener('click', (e) => {
               e.stopPropagation();
-              const visibleNodes = Array.from(document.querySelectorAll('.zoomable, .prose img')).filter((el) => {
-                const parentHidden = el.closest('.is-hidden');
-                return !parentHidden && el.offsetParent !== null;
-              });
-              lightboxItems = visibleNodes.map((el) => {
-                const img = el.tagName === 'IMG' ? el : el.querySelector('img');
-                const cap =
-                  el.getAttribute('data-caption') ||
-                  el.closest('figure')?.querySelector('figcaption')?.textContent?.trim() ||
-                  img?.alt ||
-                  '';
-                return {
-                  src: el.getAttribute('data-full') || img?.currentSrc || img?.src || '',
-                  caption: cap,
-                };
-              });
-              lightboxIndex = Math.max(0, visibleNodes.indexOf(node));
-              renderLightbox();
-              box.classList.add('open');
+              openLightboxForNode(node);
+            });
+            node.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.code === 'Enter' || e.key === ' ' || e.code === 'Space') {
+                e.preventDefault();
+                e.stopPropagation();
+                openLightboxForNode(node);
+              }
             });
           });
         };

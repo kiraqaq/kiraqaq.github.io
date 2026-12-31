@@ -10,6 +10,7 @@ const posts = defineCollection({
     updatedDate: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
     cover: z.string().optional(),
+    coverThumb: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });

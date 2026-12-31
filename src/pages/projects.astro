@@ -13,11 +13,17 @@ import { PROJECTS } from '../site.config';
     {PROJECTS.map((project) => (
       <article class="project-card reveal">
         <a href={project.playUrl} target="_blank" rel="noopener noreferrer" class="project-cover-wrap">
-          <img src={project.cover} alt={project.title} class="project-cover" loading="eager" />
+          <picture>
+            <source srcset={project.coverWebp} type="image/webp" />
+            <img src={project.cover} alt={project.title} class="project-cover" loading="eager" decoding="async" />
+          </picture>
         </a>
         <div class="project-body">
           <div class="project-top">
-            <img src={project.icon} alt="" class="project-icon" width="42" height="42" />
+            <picture>
+              <source srcset={project.iconWebp} type="image/webp" />
+              <img src={project.icon} alt="" class="project-icon" width="42" height="42" decoding="async" />
+            </picture>
             <div>
               <h2 class="project-title">{project.title}</h2>
               <p class="project-sub">{project.subtitle} · {project.year}</p>

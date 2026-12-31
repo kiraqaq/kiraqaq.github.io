@@ -10,6 +10,7 @@ export const SITE = {
   author: '天奇',
   avatarPolaroid: '/images/avatar-polaroid.jpg',
   avatarPolaroidWebp: '/images/avatar-polaroid.webp',
+  avatarPolaroid600: '/images/avatar-polaroid-600.webp',
   avatarSquare: '/images/avatar-square.jpg',
   avatarTenki: '/images/avatar-tenki-bear.png',
   avatarXiaodai: '/images/avatar-xiaodai.png',
@@ -32,20 +33,23 @@ export const STATS_META = {
 
 export const HERO_POLAROIDS = [
   {
-    src: '/images/meetings-fallback',
+    src: '/images/avatar-polaroid.jpg',
     webp: '/images/avatar-polaroid.webp',
+    gridWebp: '/images/avatar-polaroid-600.webp',
     jpg: '/images/avatar-polaroid.jpg',
     caption: 'To 天奇宝宝 ♥',
     role: 'front' as const,
   },
   {
     webp: '/images/posts/meetings-with-xiaodai/05.webp',
+    gridWebp: '/images/posts/meetings-with-xiaodai/05-600.webp',
     jpg: '/images/posts/meetings-with-xiaodai/05.jpg',
     caption: '2026.04.25 · 生日 SP',
     role: 'left' as const,
   },
   {
     webp: '/images/posts/meetings-with-xiaodai/09.webp',
+    gridWebp: '/images/posts/meetings-with-xiaodai/09-600.webp',
     jpg: '/images/posts/meetings-with-xiaodai/09.jpg',
     caption: '2026.06.06 · 沈阳',
     role: 'right' as const,
@@ -120,82 +124,99 @@ export const TIMELINE = [
   },
 ];
 
-export const RECENT_CHEKI = [
+export const RECENT_CHEKI: {
+  src: string;
+  webp: string;
+  gridWebp: string;
+  caption: string;
+  date: string;
+  landscape?: boolean;
+}[] = [
   {
     src: '/images/posts/meetings-with-xiaodai/12.jpg',
     webp: '/images/posts/meetings-with-xiaodai/12.webp',
-    caption: '第十一次 2026.8.23 好崩溃出道 长春',
+    gridWebp: '/images/posts/meetings-with-xiaodai/12-600.webp',
+    caption: '第十二次 2026.8.23 好崩溃出道 长春',
     date: '2026.08.23',
   },
   {
     src: '/images/posts/meetings-with-xiaodai/11.jpg',
     webp: '/images/posts/meetings-with-xiaodai/11.webp',
-    caption: '第十次 2026.8.22 空时纪行&白夜残响2m 长春',
+    gridWebp: '/images/posts/meetings-with-xiaodai/11-600.webp',
+    caption: '第十一次 2026.8.22 空时纪行&白夜残响2m 长春',
     date: '2026.08.22',
   },
   {
     src: '/images/posts/meetings-with-xiaodai/10.jpg',
     webp: '/images/posts/meetings-with-xiaodai/10.webp',
+    gridWebp: '/images/posts/meetings-with-xiaodai/10-600.webp',
     caption: '第十次 2026.6.7 沈阳',
     date: '2026.06.07',
   },
   {
     src: '/images/posts/meetings-with-xiaodai/09.jpg',
     webp: '/images/posts/meetings-with-xiaodai/09.webp',
+    gridWebp: '/images/posts/meetings-with-xiaodai/09-600.webp',
     caption: '第九次 2026.6.6 沈阳',
     date: '2026.06.06',
   },
   {
     src: '/images/posts/meetings-with-xiaodai/05.jpg',
     webp: '/images/posts/meetings-with-xiaodai/05.webp',
+    gridWebp: '/images/posts/meetings-with-xiaodai/05-600.webp',
     caption: '第五次 2026.4.25 小黛生日sp 长春',
     date: '2026.04.25',
   },
   {
     src: '/images/posts/meetings-with-xiaodai/01.jpg',
-    webp: '/images/posts/meetings-with-xiaodai/01.webp',
+    webp: '/images/posts/meetings-with-xiaodai/01.webp?v=2',
+    gridWebp: '/images/posts/meetings-with-xiaodai/01-600.webp?v=2',
     caption: '第一次 2025.10.18 哈尔滨',
     date: '2025.10.18',
+    landscape: true,
   },
 ];
 
 export const GALLERY_ITEMS: {
   src: string;
   webp: string;
+  gridWebp: string;
   caption: string;
+  label: string;
   date: string;
   category: 'cheki' | 'stage' | 'memory';
+  landscape?: boolean;
 }[] = [
   // Livehouse 舞台（6）
-  { src: '/images/posts/xiaodai-in-my-eyes/20260425-1.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260425-1.webp', caption: '2026.04.25 · 长春乐活 Livehouse · 小黛生日 SP', date: '2026.04.25', category: 'stage' },
-  { src: '/images/posts/xiaodai-in-my-eyes/20260425-2.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260425-2.webp', caption: '2026.04.25 · 长春乐活 Livehouse · 小黛生日 SP', date: '2026.04.25', category: 'stage' },
-  { src: '/images/posts/xiaodai-in-my-eyes/20260425-3.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260425-3.webp', caption: '2026.04.25 · 长春乐活 Livehouse · 小黛生日 SP', date: '2026.04.25', category: 'stage' },
-  { src: '/images/posts/xiaodai-in-my-eyes/20260314-1.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260314-1.webp', caption: '2026.03.14 · 长春乐活 Livehouse', date: '2026.03.14', category: 'stage' },
-  { src: '/images/posts/xiaodai-in-my-eyes/20260314-2.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260314-2.webp', caption: '2026.03.14 · 长春乐活 Livehouse', date: '2026.03.14', category: 'stage' },
-  { src: '/images/posts/xiaodai-in-my-eyes/20260314-3.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260314-3.webp', caption: '2026.03.14 · 长春乐活 Livehouse', date: '2026.03.14', category: 'stage' },
+  { src: '/images/posts/xiaodai-in-my-eyes/20260425-1.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260425-1.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260425-1-600.webp', caption: '2026.04.25 · 长春乐活 Livehouse · 小黛生日 SP', label: '长春乐活 Livehouse · 小黛生日 SP', date: '2026.04.25', category: 'stage' },
+  { src: '/images/posts/xiaodai-in-my-eyes/20260425-2.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260425-2.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260425-2-600.webp', caption: '2026.04.25 · 长春乐活 Livehouse · 小黛生日 SP', label: '长春乐活 Livehouse · 小黛生日 SP', date: '2026.04.25', category: 'stage' },
+  { src: '/images/posts/xiaodai-in-my-eyes/20260425-3.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260425-3.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260425-3-600.webp', caption: '2026.04.25 · 长春乐活 Livehouse · 小黛生日 SP', label: '长春乐活 Livehouse · 小黛生日 SP', date: '2026.04.25', category: 'stage' },
+  { src: '/images/posts/xiaodai-in-my-eyes/20260314-1.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260314-1.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260314-1-600.webp', caption: '2026.03.14 · 长春乐活 Livehouse', label: '长春乐活 Livehouse', date: '2026.03.14', category: 'stage' },
+  { src: '/images/posts/xiaodai-in-my-eyes/20260314-2.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260314-2.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260314-2-600.webp', caption: '2026.03.14 · 长春乐活 Livehouse', label: '长春乐活 Livehouse', date: '2026.03.14', category: 'stage' },
+  { src: '/images/posts/xiaodai-in-my-eyes/20260314-3.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260314-3.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260314-3-600.webp', caption: '2026.03.14 · 长春乐活 Livehouse', label: '长春乐活 Livehouse', date: '2026.03.14', category: 'stage', landscape: true },
 
   // 见面拍立得（12）
-  { src: '/images/posts/meetings-with-xiaodai/01.jpg', webp: '/images/posts/meetings-with-xiaodai/01.webp', caption: '第一次 2025.10.18 哈尔滨', date: '2025.10.18', category: 'cheki' },
-  { src: '/images/posts/meetings-with-xiaodai/02.jpg', webp: '/images/posts/meetings-with-xiaodai/02.webp', caption: '第二次 2025.12.25 圣诞节 长春', date: '2025.12.25', category: 'cheki' },
-  { src: '/images/posts/meetings-with-xiaodai/03.jpg', webp: '/images/posts/meetings-with-xiaodai/03.webp', caption: '第三次 2025.12.31-2026.1.1 跨年夜 长春', date: '2025.12.31', category: 'cheki' },
-  { src: '/images/posts/meetings-with-xiaodai/04.jpg', webp: '/images/posts/meetings-with-xiaodai/04.webp', caption: '第四次 2026.3.14 长春', date: '2026.03.14', category: 'cheki' },
-  { src: '/images/posts/meetings-with-xiaodai/05.jpg', webp: '/images/posts/meetings-with-xiaodai/05.webp', caption: '第五次 2026.4.25 小黛生日sp 长春', date: '2026.04.25', category: 'cheki' },
-  { src: '/images/posts/meetings-with-xiaodai/06.jpg', webp: '/images/posts/meetings-with-xiaodai/06.webp', caption: '第六次 2026.5.2 长春', date: '2026.05.02', category: 'cheki' },
-  { src: '/images/posts/meetings-with-xiaodai/07.jpg', webp: '/images/posts/meetings-with-xiaodai/07.webp', caption: '第七次 2026.5.3 运动会 长春', date: '2026.05.03', category: 'cheki' },
-  { src: '/images/posts/meetings-with-xiaodai/08.jpg', webp: '/images/posts/meetings-with-xiaodai/08.webp', caption: '第八次 2026.5.23 长春', date: '2026.05.23', category: 'cheki' },
-  { src: '/images/posts/meetings-with-xiaodai/09.jpg', webp: '/images/posts/meetings-with-xiaodai/09.webp', caption: '第九次 2026.6.6 沈阳', date: '2026.06.06', category: 'cheki' },
-  { src: '/images/posts/meetings-with-xiaodai/10.jpg', webp: '/images/posts/meetings-with-xiaodai/10.webp', caption: '第十次 2026.6.7 沈阳', date: '2026.06.07', category: 'cheki' },
-  { src: '/images/posts/meetings-with-xiaodai/11.jpg', webp: '/images/posts/meetings-with-xiaodai/11.webp', caption: '第十次 2026.8.22 空时纪行&白夜残响2m 长春', date: '2026.08.22', category: 'cheki' },
-  { src: '/images/posts/meetings-with-xiaodai/12.jpg', webp: '/images/posts/meetings-with-xiaodai/12.webp', caption: '第十一次 2026.8.23 好崩溃出道 长春', date: '2026.08.23', category: 'cheki' },
+  { src: '/images/posts/meetings-with-xiaodai/01.jpg', webp: '/images/posts/meetings-with-xiaodai/01.webp?v=2', gridWebp: '/images/posts/meetings-with-xiaodai/01-600.webp?v=2', caption: '第一次 2025.10.18 哈尔滨', label: '第一次 · 哈尔滨', date: '2025.10.18', category: 'cheki', landscape: true },
+  { src: '/images/posts/meetings-with-xiaodai/02.jpg', webp: '/images/posts/meetings-with-xiaodai/02.webp', gridWebp: '/images/posts/meetings-with-xiaodai/02-600.webp', caption: '第二次 2025.12.25 圣诞节 长春', label: '第二次 · 圣诞节 · 长春', date: '2025.12.25', category: 'cheki' },
+  { src: '/images/posts/meetings-with-xiaodai/03.jpg', webp: '/images/posts/meetings-with-xiaodai/03.webp?v=2', gridWebp: '/images/posts/meetings-with-xiaodai/03-600.webp?v=2', caption: '第三次 2025.12.31-2026.1.1 跨年夜 长春', label: '第三次 · 跨年夜 · 长春', date: '2025.12.31', category: 'cheki', landscape: true },
+  { src: '/images/posts/meetings-with-xiaodai/04.jpg', webp: '/images/posts/meetings-with-xiaodai/04.webp', gridWebp: '/images/posts/meetings-with-xiaodai/04-600.webp', caption: '第四次 2026.3.14 长春', label: '第四次 · 长春', date: '2026.03.14', category: 'cheki' },
+  { src: '/images/posts/meetings-with-xiaodai/05.jpg', webp: '/images/posts/meetings-with-xiaodai/05.webp', gridWebp: '/images/posts/meetings-with-xiaodai/05-600.webp', caption: '第五次 2026.4.25 小黛生日sp 长春', label: '第五次 · 小黛生日 SP · 长春', date: '2026.04.25', category: 'cheki' },
+  { src: '/images/posts/meetings-with-xiaodai/06.jpg', webp: '/images/posts/meetings-with-xiaodai/06.webp', gridWebp: '/images/posts/meetings-with-xiaodai/06-600.webp', caption: '第六次 2026.5.2 长春', label: '第六次 · 长春', date: '2026.05.02', category: 'cheki' },
+  { src: '/images/posts/meetings-with-xiaodai/07.jpg', webp: '/images/posts/meetings-with-xiaodai/07.webp', gridWebp: '/images/posts/meetings-with-xiaodai/07-600.webp', caption: '第七次 2026.5.3 运动会 长春', label: '第七次 · 运动会 · 长春', date: '2026.05.03', category: 'cheki' },
+  { src: '/images/posts/meetings-with-xiaodai/08.jpg', webp: '/images/posts/meetings-with-xiaodai/08.webp', gridWebp: '/images/posts/meetings-with-xiaodai/08-600.webp', caption: '第八次 2026.5.23 长春', label: '第八次 · 长春', date: '2026.05.23', category: 'cheki' },
+  { src: '/images/posts/meetings-with-xiaodai/09.jpg', webp: '/images/posts/meetings-with-xiaodai/09.webp', gridWebp: '/images/posts/meetings-with-xiaodai/09-600.webp', caption: '第九次 2026.6.6 沈阳', label: '第九次 · 沈阳', date: '2026.06.06', category: 'cheki' },
+  { src: '/images/posts/meetings-with-xiaodai/10.jpg', webp: '/images/posts/meetings-with-xiaodai/10.webp', gridWebp: '/images/posts/meetings-with-xiaodai/10-600.webp', caption: '第十次 2026.6.7 沈阳', label: '第十次 · 沈阳', date: '2026.06.07', category: 'cheki' },
+  { src: '/images/posts/meetings-with-xiaodai/11.jpg', webp: '/images/posts/meetings-with-xiaodai/11.webp', gridWebp: '/images/posts/meetings-with-xiaodai/11-600.webp', caption: '第十一次 2026.8.22 空时纪行&白夜残响2m 长春', label: '第十一次 · 空时纪行&白夜残响2m · 长春', date: '2026.08.22', category: 'cheki' },
+  { src: '/images/posts/meetings-with-xiaodai/12.jpg', webp: '/images/posts/meetings-with-xiaodai/12.webp', gridWebp: '/images/posts/meetings-with-xiaodai/12-600.webp', caption: '第十二次 2026.8.23 好崩溃出道 长春', label: '第十二次 · 好崩溃出道 · 长春', date: '2026.08.23', category: 'cheki' },
 
   // 日常回忆（7）
-  { src: '/images/posts/memories-with-xiaodai/01.jpg', webp: '/images/posts/memories-with-xiaodai/01.webp', caption: '小黛的第一个易拉宝合影', date: '回忆', category: 'memory' },
-  { src: '/images/posts/memories-with-xiaodai/02.jpg', webp: '/images/posts/memories-with-xiaodai/02.webp', caption: '小黛的第一个易拉宝', date: '回忆', category: 'memory' },
-  { src: '/images/posts/memories-with-xiaodai/04.jpg', webp: '/images/posts/memories-with-xiaodai/04.webp', caption: '4.25小黛生日sp', date: '2026.04.25', category: 'memory' },
-  { src: '/images/posts/memories-with-xiaodai/05.jpg', webp: '/images/posts/memories-with-xiaodai/05.webp', caption: '和小黛的人生四格', date: '回忆', category: 'memory' },
-  { src: '/images/posts/memories-with-xiaodai/07.jpg', webp: '/images/posts/memories-with-xiaodai/07.webp', caption: '送小黛的白桔梗', date: '回忆', category: 'memory' },
-  { src: '/images/posts/memories-with-xiaodai/08.jpg', webp: '/images/posts/memories-with-xiaodai/08.webp', caption: '10.25易拉宝', date: '2026.10.25', category: 'memory' },
-  { src: '/images/posts/memories-with-xiaodai/09.jpg', webp: '/images/posts/memories-with-xiaodai/09.webp', caption: '10.25空绘出道易拉宝合影', date: '2026.10.25', category: 'memory' },
+  { src: '/images/posts/memories-with-xiaodai/01.jpg', webp: '/images/posts/memories-with-xiaodai/01.webp', gridWebp: '/images/posts/memories-with-xiaodai/01-600.webp', caption: '小黛的第一个易拉宝合影', label: '小黛的第一个易拉宝合影', date: '回忆', category: 'memory' },
+  { src: '/images/posts/memories-with-xiaodai/02.jpg', webp: '/images/posts/memories-with-xiaodai/02.webp', gridWebp: '/images/posts/memories-with-xiaodai/02-600.webp', caption: '小黛的第一个易拉宝', label: '小黛的第一个易拉宝', date: '回忆', category: 'memory' },
+  { src: '/images/posts/memories-with-xiaodai/04.jpg', webp: '/images/posts/memories-with-xiaodai/04.webp', gridWebp: '/images/posts/memories-with-xiaodai/04-600.webp', caption: '4.25小黛生日sp', label: '小黛生日 SP', date: '2026.04.25', category: 'memory', landscape: true },
+  { src: '/images/posts/memories-with-xiaodai/05.jpg', webp: '/images/posts/memories-with-xiaodai/05.webp', gridWebp: '/images/posts/memories-with-xiaodai/05-600.webp', caption: '和小黛的人生四格', label: '和小黛的人生四格', date: '回忆', category: 'memory' },
+  { src: '/images/posts/memories-with-xiaodai/07.jpg', webp: '/images/posts/memories-with-xiaodai/07.webp', gridWebp: '/images/posts/memories-with-xiaodai/07-600.webp', caption: '送小黛的白桔梗', label: '送小黛的白桔梗', date: '回忆', category: 'memory' },
+  { src: '/images/posts/memories-with-xiaodai/08.jpg', webp: '/images/posts/memories-with-xiaodai/08.webp', gridWebp: '/images/posts/memories-with-xiaodai/08-600.webp', caption: '10.25易拉宝', label: '空绘出道易拉宝', date: '2026.10.25', category: 'memory' },
+  { src: '/images/posts/memories-with-xiaodai/09.jpg', webp: '/images/posts/memories-with-xiaodai/09.webp', gridWebp: '/images/posts/memories-with-xiaodai/09-600.webp', caption: '10.25空绘出道易拉宝合影', label: '空绘出道易拉宝合影', date: '2026.10.25', category: 'memory', landscape: true },
 ];
 
 export const PROJECTS = [
@@ -203,9 +224,11 @@ export const PROJECTS = [
     id: 'xiaodai-anime-studio',
     title: '小黛动画工作室',
     subtitle: '小黛的动画梦',
-    description: '小黛的动画梦',
+    description: '像素风互动小游戏，帮小黛完成她的第一部动画，支持手机离线游玩。',
     cover: '/images/xiaodai-cover.png',
+    coverWebp: '/images/xiaodai-cover.webp',
     icon: '/images/xiaodai-icon.png',
+    iconWebp: '/images/xiaodai-icon.webp',
     year: '2026',
     status: '可在线试玩',
     featured: true,
