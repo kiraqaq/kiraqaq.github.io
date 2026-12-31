@@ -667,6 +667,16 @@ img {
   box-shadow: var(--shadow-md);
 }
 
+.photo-figure video {
+  width: 100%;
+  max-height: 80vh;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: #0B0B0D;
+  box-shadow: var(--shadow-sm);
+  display: block;
+}
+
 .photo-figure figcaption {
   margin-top: 10px;
   font-size: 12.5px;
