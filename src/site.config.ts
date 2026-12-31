@@ -11,7 +11,7 @@ export const SITE = {
   avatarPolaroid: '/images/avatar-polaroid.jpg',
   avatarPolaroidWebp: '/images/avatar-polaroid.webp',
   avatarSquare: '/images/avatar-square.jpg',
-  avatarTenki: '/images/avatar-tenki.png',
+  avatarTenki: '/images/avatar-tenki-bear.png',
   avatarXiaodai: '/images/avatar-xiaodai.png',
   email: '',
   github: 'https://github.com/kiraqaq',
@@ -56,8 +56,8 @@ export const COUPLE = [
   {
     name: '天奇',
     handle: '@kiraqaq',
-    avatar: '/images/avatar-tenki.png',
-    bio: '记录每一次见面、每一张切、每一束白桔梗，也在为小黛写一个动画工作室。',
+    avatar: '/images/avatar-tenki-bear.png',
+    bio: '记录每一次见面、每一张切、每一束花。',
     tag: '记录者 · 制作人',
   },
   {

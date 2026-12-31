@@ -106,12 +106,16 @@ const isActive = (href: string) =>
 
     <script is:inline>
       (() => {
-        const calcDays = (dateStr) => {
-          const start = new Date(`${dateStr}T00:00:00+08:00`);
-          if (Number.isNaN(start.getTime())) return 0;
-          const now = new Date();
-          const diff = Math.floor((now.getTime() - start.getTime()) / 86400000);
-          return Math.max(1, diff + 1);
+        const CN_OFFSET_MS = 8 * 60 * 60 * 1000;
+        const DAY_MS = 86400000;
+
+        const calcChinaDays = (dateStr, nowMs = Date.now()) => {
+          const parts = dateStr.split('-').map(Number);
+          if (parts.length !== 3 || parts.some(Number.isNaN)) return 0;
+          const [y, m, d] = parts;
+          const startDay = Math.floor(Date.UTC(y, m - 1, d) / DAY_MS);
+          const todayCnDay = Math.floor((nowMs + CN_OFFSET_MS) / DAY_MS);
+          return Math.max(1, todayCnDay - startDay + 1);
         };
 
         const initThemeButton = () => {
@@ -135,11 +139,45 @@ const isActive = (href: string) =>
           }
         };
 
-        const initDaysCounters = () => {
+        const updateDaysCounters = () => {
+          const nowMs = Date.now();
           document.querySelectorAll('[data-days-since]').forEach((el) => {
             const dateStr = el.getAttribute('data-days-since');
-            if (dateStr) el.textContent = String(calcDays(dateStr));
+            if (dateStr) el.textContent = String(calcChinaDays(dateStr, nowMs));
           });
+        };
+
+        const scheduleNextChinaMidnight = () => {
+          if (window.__cnMidnightTimer) {
+            clearTimeout(window.__cnMidnightTimer);
+            window.__cnMidnightTimer = null;
+          }
+          const nowMs = Date.now();
+          const todayCnDay = Math.floor((nowMs + CN_OFFSET_MS) / DAY_MS);
+          const nextMidnightUtcMs = (todayCnDay + 1) * DAY_MS - CN_OFFSET_MS;
+          const delay = Math.max(1000, nextMidnightUtcMs - nowMs + 500);
+          window.__cnMidnightTimer = setTimeout(() => {
+            updateDaysCounters();
+            scheduleNextChinaMidnight();
+          }, delay);
+        };
+
+        const initDaysCounters = () => {
+          updateDaysCounters();
+          scheduleNextChinaMidnight();
+          if (!window.__cnDaysLifecycleBound) {
+            window.__cnDaysLifecycleBound = true;
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState === 'visible') {
+                updateDaysCounters();
+                scheduleNextChinaMidnight();
+              }
+            });
+            window.addEventListener('focus', () => {
+              updateDaysCounters();
+              scheduleNextChinaMidnight();
+            });
+          }
         };
 
         const initReveal = () => {
