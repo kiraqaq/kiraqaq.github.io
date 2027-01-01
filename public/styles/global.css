@@ -856,6 +856,7 @@ body.has-splash-bg .site-footer {
 
 .filmstrip {
   display: flex;
+  align-items: center;
   gap: 16px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -901,21 +902,18 @@ body.has-splash-bg .site-footer {
 }
 
 .film-card.is-landscape {
-  flex: 0 0 218px;
+  flex: 0 0 244px;
 }
 
 .film-card img {
   width: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
   border-radius: 3px;
   background: var(--surface-subtle);
   background-size: cover;
   background-position: center;
-}
-
-.film-card.is-landscape img {
-  aspect-ratio: 4 / 3;
 }
 
 .film-card figcaption {
