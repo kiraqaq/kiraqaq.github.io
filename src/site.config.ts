@@ -2,13 +2,13 @@
 import { MEETINGS } from './data/meetings';
 import { CHEKIS, TOTAL_CHEKI_PIECES } from './data/chekis';
 
-// 若有未扫描入电子切册的实体切，可在此填写补充张数；目前按电子切册实算 133 张
+// 若有未扫描入电子切册的实体切，可在此填写补充张数；目前按电子切册实算 137 张
 const EXTRA_UNSCANNED_CHEKI = 0;
 
 export const SITE = {
   title: 'kiraqaq',
   tagline: '这里是天奇与小黛的二人世界',
-  // 电子切册实算总数（131 条记录，其中三拼计为 3 张 = 133 张）+ 未扫描补充张数
+  // 电子切册实算总数（135 条记录，其中三拼计为 3 张 = 137 张）+ 未扫描补充张数
   extraChekiCount: EXTRA_UNSCANNED_CHEKI,
   chekiCount: TOTAL_CHEKI_PIECES + EXTRA_UNSCANNED_CHEKI,
   // 初遇日期（用于自动计算“初遇第 N 天”、百日里程碑与周年倒计时）
