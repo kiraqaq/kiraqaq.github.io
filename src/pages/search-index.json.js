@@ -10,15 +10,16 @@ export async function GET() {
   const milestoneChekis = CHEKIS.filter((c) => c.milestone);
 
   const seriesEntries = [
-    { title: '2026 情人节宿题（5 张含隐藏）', url: '/gallery/', type: '电子切册', text: '宿题切 情人节 隐藏款' },
-    { title: '2026 夏日祭宿题（5 张）', url: '/gallery/', type: '电子切册', text: '宿题切 夏日祭 横版' },
-    { title: '2025 圣诞宿题（2 张）', url: '/gallery/', type: '电子切册', text: '宿题切 圣诞节' },
-    { title: '2026 小黛生日宿题', url: '/gallery/', type: '电子切册', text: '宿题切 生日 4.28' },
-    { title: '长春 OFF 会电切合集（3 张）', url: '/gallery/', type: '电子切册', text: '长春 OFF会 电切 2026.07.18' },
-    { title: '长春漫展 / 沈阳漫展切', url: '/gallery/', type: '电子切册', text: '漫展 电切 长春 沈阳' },
-    { title: '北京电切合集（3 张）', url: '/gallery/', type: '电子切册', text: '北京 电切 2026.09.25 2026.09.26 2026.09.27' },
-    { title: '哈尔滨北青电切', url: '/gallery/', type: '电子切册', text: '哈尔滨 北青 电切 2026.11.29' },
-    { title: '沈阳银河系电切', url: '/gallery/', type: '电子切册', text: '沈阳 银河系 电切 2026.09.19 2026.10.31' },
+    { title: '2026 情人节宿题（5 张含隐藏）', url: '/gallery/?tab=cheki', type: '电子切册', text: '宿题切 情人节 隐藏款' },
+    { title: '2026 夏日祭宿题（5 张）', url: '/gallery/?tab=cheki', type: '电子切册', text: '宿题切 夏日祭 横版' },
+    { title: '2025 圣诞宿题（2 张）', url: '/gallery/?tab=cheki', type: '电子切册', text: '宿题切 圣诞节' },
+    { title: '2026 小黛生日宿题', url: '/gallery/?tab=cheki', type: '电子切册', text: '宿题切 生日 4.28' },
+    { title: '长春 OFF 会电切合集（3 张）', url: '/gallery/?tab=cheki', type: '电子切册', text: '长春 OFF会 电切 2026.07.18' },
+    { title: '长春漫展 / 沈阳漫展切', url: '/gallery/?tab=cheki', type: '电子切册', text: '漫展 电切 长春 沈阳' },
+    { title: '北京电切合集（3 张）', url: '/gallery/?tab=cheki', type: '电子切册', text: '北京 电切 2026.09.25 2026.09.26 2026.09.27' },
+    { title: '哈尔滨北青电切', url: '/gallery/?tab=cheki', type: '电子切册', text: '哈尔滨 北青 电切 2026.11.29' },
+    { title: '沈阳银河系电切', url: '/gallery/?tab=cheki', type: '电子切册', text: '沈阳 银河系 电切 2026.09.19 2026.10.31' },
+    { title: '2026.06.21 长春乐活电切', url: '/gallery/?tab=cheki&date=2026-06-21', type: '电子切册', text: '长春乐活 电切 2026.06.21' },
   ];
 
   const items = [

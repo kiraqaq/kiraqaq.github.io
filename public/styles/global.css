@@ -3710,3 +3710,84 @@ body.has-splash-bg .quick-banner-sub {
     margin-left: 0;
   }
 }
+
+/* =====================================================================
+   Phase 6: Dedicated Cheki-Only Book Mode Banner & Polaroid Binder Cards
+   ===================================================================== */
+
+.cheki-book-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(214, 63, 100, 0.28);
+  background: linear-gradient(90deg, rgba(214, 63, 100, 0.10), rgba(255, 245, 248, 0.92));
+  box-shadow: var(--shadow-sm);
+}
+
+:root[data-theme='dark'] .cheki-book-banner {
+  border-color: rgba(240, 98, 133, 0.34);
+  background: linear-gradient(90deg, rgba(240, 98, 133, 0.20), rgba(26, 22, 27, 0.90));
+}
+
+.cheki-book-banner[hidden] {
+  display: none !important;
+}
+
+.cheki-book-banner strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--text);
+}
+
+.cheki-book-banner p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.cheki-book-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--tag-text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+}
+
+.gallery-grid.cheki-book-mode .gallery-item {
+  background: var(--polaroid-bg);
+  border-color: var(--polaroid-border);
+  border-radius: 8px;
+  padding: 8px 8px 10px;
+}
+
+.gallery-grid.cheki-book-mode .gallery-item img {
+  border-radius: 4px;
+}
+
+.gallery-grid.cheki-book-mode .gallery-item figcaption {
+  padding: 9px 4px 2px;
+  color: var(--polaroid-ink);
+}
+
+.gallery-grid.cheki-book-mode .gallery-item .gallery-date {
+  color: #BA3052;
+}
+
+.gallery-grid.cheki-book-mode .gallery-item .gallery-badge:not(.milestone) {
+  color: #5C4750;
+  background: rgba(214, 63, 100, 0.08);
+  border-color: rgba(214, 63, 100, 0.18);
+}
+
+.filter-pill[hidden] {
+  display: none !important;
+}

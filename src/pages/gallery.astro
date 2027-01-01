@@ -10,7 +10,13 @@ import {
   getMeetingChekiCount,
 } from '../data/chekis';
 
+const isChekiCat = (cat: string) => cat === 'meeting' || cat === 'solo' || cat === 'shukudai';
+
 const breakdown = getChekiBreakdown();
+const allItemsCount = GALLERY_ITEMS.length;
+const chekiItems = GALLERY_ITEMS.filter((i) => isChekiCat(i.category));
+const chekiCardsCount = chekiItems.length;
+
 const meetingCards = GALLERY_ITEMS.filter((i) => i.category === 'meeting').length;
 const soloCards = GALLERY_ITEMS.filter((i) => i.category === 'solo').length;
 const shukudaiCards = GALLERY_ITEMS.filter((i) => i.category === 'shukudai').length;
@@ -18,69 +24,112 @@ const stageCards = GALLERY_ITEMS.filter((i) => i.category === 'stage').length;
 const memoryCards = GALLERY_ITEMS.filter((i) => i.category === 'memory').length;
 
 const filters = [
-  { key: 'all', label: `全部 (${GALLERY_ITEMS.length})` },
-  { key: 'meeting', label: `见面现场切 (${meetingCards} · ${breakdown.meeting}张)` },
-  { key: 'solo', label: `电切/远程切 (${soloCards})` },
-  { key: 'shukudai', label: `宿题 & 御守 (${shukudaiCards})` },
-  { key: 'stage', label: `Livehouse 舞台 (${stageCards})` },
-  { key: 'memory', label: `日常回忆 (${memoryCards})` },
+  { key: 'all', label: `全部 (${allItemsCount})`, chekiLabel: `全部切奇 (${chekiCardsCount} · ${SITE.chekiCount}张)`, nonChekiOnly: false },
+  { key: 'meeting', label: `见面现场切 (${meetingCards} · ${breakdown.meeting}张)`, chekiLabel: `见面现场切 (${meetingCards} · ${breakdown.meeting}张)`, nonChekiOnly: false },
+  { key: 'solo', label: `电切/远程切 (${soloCards})`, chekiLabel: `电切/远程切 (${soloCards})`, nonChekiOnly: false },
+  { key: 'shukudai', label: `宿题 & 御守 (${shukudaiCards})`, chekiLabel: `宿题 & 御守 (${shukudaiCards})`, nonChekiOnly: false },
+  { key: 'stage', label: `Livehouse 舞台 (${stageCards})`, chekiLabel: `Livehouse 舞台 (${stageCards})`, nonChekiOnly: true },
+  { key: 'memory', label: `日常回忆 (${memoryCards})`, chekiLabel: `日常回忆 (${memoryCards})`, nonChekiOnly: true },
 ];
 
 const orientFilters = [
-  { key: 'all', label: '全部版式' },
-  { key: 'portrait', label: `竖版 (${GALLERY_ITEMS.filter((i) => i.orientation === 'portrait').length})` },
-  { key: 'landscape', label: `横版 (${GALLERY_ITEMS.filter((i) => i.orientation === 'landscape').length})` },
-  { key: 'triptych', label: `三拼合集 (${GALLERY_ITEMS.filter((i) => i.orientation === 'triptych').length})` },
+  {
+    key: 'all',
+    label: '全部版式',
+    chekiLabel: '全部版式',
+  },
+  {
+    key: 'portrait',
+    label: `竖版 (${GALLERY_ITEMS.filter((i) => i.orientation === 'portrait').length})`,
+    chekiLabel: `竖版 (${chekiItems.filter((i) => i.orientation === 'portrait').length})`,
+  },
+  {
+    key: 'landscape',
+    label: `横版 (${GALLERY_ITEMS.filter((i) => i.orientation === 'landscape').length})`,
+    chekiLabel: `横版 (${chekiItems.filter((i) => i.orientation === 'landscape').length})`,
+  },
+  {
+    key: 'triptych',
+    label: `三拼合集 (${GALLERY_ITEMS.filter((i) => i.orientation === 'triptych').length})`,
+    chekiLabel: `三拼合集 (${chekiItems.filter((i) => i.orientation === 'triptych').length})`,
+  },
 ];
 
-// Build date filter metadata (years, months, exact days)
-const yearCountMap = new Map<string, number>();
-const monthCountMap = new Map<string, number>();
-const dayMap = new Map<string, { day: string; ym: string; year: string; count: number; hint: string }>();
+// Build dual date metadata (all vs cheki-only)
+const yearAllMap = new Map<string, number>();
+const yearChekiMap = new Map<string, number>();
+const monthAllMap = new Map<string, number>();
+const monthChekiMap = new Map<string, number>();
+const dayMap = new Map<
+  string,
+  { day: string; ym: string; year: string; allCount: number; chekiCount: number; hint: string; chekiHint: string }
+>();
 let undatedCount = 0;
 
 for (const item of GALLERY_ITEMS) {
+  const isCheki = isChekiCat(item.category);
   if (!item.ym) {
     undatedCount += 1;
     continue;
   }
   const yr = item.ym.slice(0, 4);
-  yearCountMap.set(yr, (yearCountMap.get(yr) ?? 0) + 1);
-  monthCountMap.set(item.ym, (monthCountMap.get(item.ym) ?? 0) + 1);
+  yearAllMap.set(yr, (yearAllMap.get(yr) ?? 0) + 1);
+  monthAllMap.set(item.ym, (monthAllMap.get(item.ym) ?? 0) + 1);
+  if (isCheki) {
+    yearChekiMap.set(yr, (yearChekiMap.get(yr) ?? 0) + 1);
+    monthChekiMap.set(item.ym, (monthChekiMap.get(item.ym) ?? 0) + 1);
+  }
 
   if (item.exactDate && item.isoDate) {
+    const hintParts = item.label.split('·').map((s) => s.trim()).filter(Boolean);
+    const shortHint = item.milestone || (hintParts[0] || '').slice(0, 10);
     const existing = dayMap.get(item.isoDate);
     if (existing) {
-      existing.count += 1;
+      existing.allCount += 1;
+      if (isCheki) {
+        existing.chekiCount += 1;
+        if (!existing.chekiHint || item.milestone) existing.chekiHint = shortHint;
+      }
       if (!existing.hint && item.milestone) existing.hint = item.milestone;
     } else {
-      const hintParts = item.label.split('·').map((s) => s.trim()).filter(Boolean);
-      const shortHint = item.milestone || (hintParts[0] || '').slice(0, 10);
       dayMap.set(item.isoDate, {
         day: item.isoDate,
         ym: item.ym,
         year: yr,
-        count: 1,
+        allCount: 1,
+        chekiCount: isCheki ? 1 : 0,
         hint: shortHint,
+        chekiHint: isCheki ? shortHint : '',
       });
     }
   }
 }
 
-const yearsList = Array.from(yearCountMap.entries())
+const yearsList = Array.from(yearAllMap.entries())
   .sort((a, b) => b[0].localeCompare(a[0]))
-  .map(([year, count]) => ({ year, count }));
+  .map(([year, allCount]) => ({ year, allCount, chekiCount: yearChekiMap.get(year) ?? 0 }));
 
 const monthsByYear = yearsList.map(({ year }) => ({
   year,
-  months: Array.from(monthCountMap.entries())
+  months: Array.from(monthAllMap.entries())
     .filter(([ym]) => ym.startsWith(`${year}-`))
     .sort((a, b) => b[0].localeCompare(a[0]))
-    .map(([ym, count]) => ({
+    .map(([ym, allCount]) => ({
       ym,
-      label: `${year} 年 ${Number(ym.slice(5))} 月 (${count})`,
+      allCount,
+      chekiCount: monthChekiMap.get(ym) ?? 0,
+      allLabel: `${year} 年 ${Number(ym.slice(5))} 月 (${allCount})`,
+      chekiLabel: `${year} 年 ${Number(ym.slice(5))} 月 (${monthChekiMap.get(ym) ?? 0})`,
     })),
 }));
+
+const periodMetaJson = JSON.stringify({
+  allTotal: allItemsCount,
+  chekiTotal: chekiCardsCount,
+  undatedCount,
+  years: yearsList,
+  monthsByYear,
+});
 
 const exactDaysList = Array.from(dayMap.values()).sort((a, b) => b.day.localeCompare(a.day));
 const exactDaysJson = JSON.stringify(exactDaysList);
@@ -116,32 +165,46 @@ const futureSlots = [13, 14, 15, 16];
 const INITIAL_LIMIT = 36;
 ---
 
-<BaseLayout title="相册与电子切册" description={`天奇与小黛的电子切册、拍立得瀑布流相册、切奇图鉴与统计（共 ${SITE.chekiCount} 张切）`}>
+<BaseLayout title="相册与电子切册" description={`天奇与小黛的相册与专属电子切册，共收录 ${SITE.chekiCount} 张拍立得切奇，支持分类、版式与日期筛选`}>
   <header class="page-header">
     <h1 class="page-title">♡ 我们的相册与电子切册</h1>
     <p class="page-desc">
-      收录 {SITE.chekiCount} 张切（见面现场 {breakdown.meeting} · 电切 {breakdown.solo} · 宿题/御守 {breakdown.shukudai}），支持按分类、版式与日期筛选，并可切换至「切奇图鉴 &amp; 统计」。
+      收录 {SITE.chekiCount} 张切（见面现场 {breakdown.meeting} · 电切 {breakdown.solo} · 宿题/御守 {breakdown.shukudai}），可切换至专属「电子切册（仅切奇）」或「切奇图鉴 &amp; 统计」。
     </p>
   </header>
 
-  <!-- View Mode Switcher -->
+  <!-- 3 Top-Level View Tabs -->
   <div class="view-switcher" role="tablist" aria-label="相册视图切换">
     <button type="button" class="filter-pill view-tab active" data-view="masonry" role="tab" aria-selected="true">
-      瀑布流相册
+      全部相册
+    </button>
+    <button type="button" class="filter-pill view-tab" data-view="cheki" role="tab" aria-selected="false">
+      电子切册 ({SITE.chekiCount}张)
     </button>
     <button type="button" class="filter-pill view-tab" data-view="dex" role="tab" aria-selected="false">
       切奇图鉴 &amp; 统计
     </button>
   </div>
 
-  <!-- Masonry View -->
+  <!-- Shared Masonry / Cheki-Book View -->
   <div id="view-masonry">
+    <div class="cheki-book-banner" id="cheki-book-banner" hidden>
+      <div>
+        <strong>♡ 电子切册 · 仅收录拍立得切奇</strong>
+        <p>共 <strong>{SITE.chekiCount}</strong> 张切（{chekiCardsCount} 条卡片记录，含三拼合集计 3 张）· 不含舞台摄影与日常回忆</p>
+      </div>
+      <span class="cheki-book-pill">CHEKIBOOK</span>
+    </div>
+
     <div class="filter-bar" role="tablist" aria-label="相册分类筛选">
       {filters.map((f, idx) => (
         <button
           type="button"
           class:list={['filter-pill', 'gallery-filter-pill', { active: idx === 0 }]}
           data-filter={f.key}
+          data-label-all={f.label}
+          data-label-cheki={f.chekiLabel}
+          data-non-cheki={f.nonChekiOnly ? '1' : '0'}
           role="tab"
           aria-selected={idx === 0 ? 'true' : 'false'}
         >
@@ -156,6 +219,8 @@ const INITIAL_LIMIT = 36;
           type="button"
           class:list={['filter-subpill', 'orient-filter-pill', { active: idx === 0 }]}
           data-orient={f.key}
+          data-label-all={f.label}
+          data-label-cheki={f.chekiLabel}
           role="tab"
           aria-selected={idx === 0 ? 'true' : 'false'}
         >
@@ -168,15 +233,15 @@ const INITIAL_LIMIT = 36;
     <div class="date-filter-bar" aria-label="日期筛选与排序">
       <div class="date-select-group">
         <label for="gallery-period-select" class="date-select-label">时间</label>
-        <select id="gallery-period-select" class="date-select" aria-label="按年份或月份筛选">
-          <option value="all">全部时间 ({GALLERY_ITEMS.length})</option>
+        <select id="gallery-period-select" class="date-select" data-periods={periodMetaJson} aria-label="按年份或月份筛选">
+          <option value="all">全部时间 ({allItemsCount})</option>
           {yearsList.map((y) => (
-            <option value={`y:${y.year}`}>{y.year} 全年 ({y.count})</option>
+            <option value={`y:${y.year}`}>{y.year} 全年 ({y.allCount})</option>
           ))}
           {monthsByYear.map((grp) => (
             <optgroup label={`${grp.year} 年月份`}>
               {grp.months.map((mo) => (
-                <option value={`m:${mo.ym}`}>{mo.label}</option>
+                <option value={`m:${mo.ym}`}>{mo.allLabel}</option>
               ))}
             </optgroup>
           ))}
@@ -187,10 +252,10 @@ const INITIAL_LIMIT = 36;
       <div class="date-select-group">
         <label for="gallery-day-select" class="date-select-label">日期</label>
         <select id="gallery-day-select" class="date-select" data-days={exactDaysJson} aria-label="按具体日期筛选">
-          <option value="all">全部具体日期</option>
+          <option value="all">全部具体日期 ({exactDaysList.length} 天)</option>
           {exactDaysList.map((d) => (
             <option value={d.day}>
-              {d.day.replaceAll('-', '.')}{d.hint ? ` · ${d.hint}` : ''} ({d.count})
+              {d.day.replaceAll('-', '.')}{d.hint ? ` · ${d.hint}` : ''} ({d.allCount})
             </option>
           ))}
         </select>
@@ -201,7 +266,7 @@ const INITIAL_LIMIT = 36;
       </button>
 
       <span id="gallery-match-count" class="date-match-count" aria-live="polite">
-        共 {GALLERY_ITEMS.length} 项
+        共 {allItemsCount} 项
       </span>
 
       <button type="button" id="gallery-reset-btn" class="date-reset-btn" hidden>
@@ -216,6 +281,7 @@ const INITIAL_LIMIT = 36;
         const h = item.h ?? meta?.h;
         const lqip = item.lqip ?? meta?.lqip;
         const isInitialHidden = idx >= INITIAL_LIMIT;
+        const isCheki = isChekiCat(item.category);
         return (
           <figure
             class:list={[
@@ -231,6 +297,7 @@ const INITIAL_LIMIT = 36;
             tabindex="0"
             aria-label={`放大查看：${item.caption}`}
             data-category={item.category}
+            data-is-cheki={isCheki ? '1' : '0'}
             data-orient={item.orientation}
             data-year={item.ym ? item.ym.slice(0, 4) : 'undated'}
             data-ym={item.ym || 'undated'}
@@ -422,26 +489,12 @@ const INITIAL_LIMIT = 36;
     (() => {
       const PAGE_STEP = 36;
       const initGallery = () => {
-        const tabs = document.querySelectorAll('.view-tab');
+        const grid = document.getElementById('gallery-grid');
         const masonry = document.getElementById('view-masonry');
         const dex = document.getElementById('view-dex');
-        tabs.forEach((tab) => {
-          if (tab.dataset.bound) return;
-          tab.dataset.bound = '1';
-          tab.addEventListener('click', () => {
-            const view = tab.getAttribute('data-view');
-            tabs.forEach((t) => {
-              const on = t === tab;
-              t.classList.toggle('active', on);
-              t.setAttribute('aria-selected', String(on));
-            });
-            if (masonry) masonry.hidden = view !== 'masonry';
-            if (dex) dex.hidden = view !== 'dex';
-          });
-        });
-
-        const grid = document.getElementById('gallery-grid');
-        if (!grid) return;
+        const chekiBanner = document.getElementById('cheki-book-banner');
+        const tabs = document.querySelectorAll('.view-tab');
+        if (!grid || !masonry || !dex) return;
 
         const pills = document.querySelectorAll('.gallery-filter-pill');
         const orientPills = document.querySelectorAll('.orient-filter-pill');
@@ -458,7 +511,9 @@ const INITIAL_LIMIT = 36;
 
         const cards = Array.from(grid.querySelectorAll('.gallery-item'));
         const allDays = JSON.parse(daySelect?.getAttribute('data-days') || '[]');
+        const periodMeta = JSON.parse(periodSelect?.getAttribute('data-periods') || '{}');
 
+        let activeView = 'masonry'; // 'masonry' | 'cheki' | 'dex'
         let activeCat = 'all';
         let activeOrient = 'all';
         let activePeriod = 'all';
@@ -466,16 +521,70 @@ const INITIAL_LIMIT = 36;
         let sortOrder = 'desc';
         let visibleLimit = PAGE_STEP;
 
+        const isChekiOnly = () => activeView === 'cheki';
+
+        const rebuildPeriodOptions = () => {
+          if (!periodSelect || !periodMeta.years) return;
+          const prev = activePeriod;
+          const cheki = isChekiOnly();
+
+          periodSelect.innerHTML = '';
+          const optAll = document.createElement('option');
+          optAll.value = 'all';
+          optAll.textContent = `全部时间 (${cheki ? periodMeta.chekiTotal : periodMeta.allTotal})`;
+          periodSelect.appendChild(optAll);
+
+          periodMeta.years.forEach((y) => {
+            const cnt = cheki ? y.chekiCount : y.allCount;
+            if (cnt === 0) return;
+            const opt = document.createElement('option');
+            opt.value = `y:${y.year}`;
+            opt.textContent = `${y.year} 全年 (${cnt})`;
+            periodSelect.appendChild(opt);
+          });
+
+          periodMeta.monthsByYear.forEach((grp) => {
+            const validMonths = grp.months.filter((mo) => (cheki ? mo.chekiCount : mo.allCount) > 0);
+            if (!validMonths.length) return;
+            const og = document.createElement('optgroup');
+            og.label = `${grp.year} 年月份`;
+            validMonths.forEach((mo) => {
+              const opt = document.createElement('option');
+              opt.value = `m:${mo.ym}`;
+              opt.textContent = cheki ? mo.chekiLabel : mo.allLabel;
+              og.appendChild(opt);
+            });
+            periodSelect.appendChild(og);
+          });
+
+          if (!cheki && periodMeta.undatedCount > 0) {
+            const opt = document.createElement('option');
+            opt.value = 'undated';
+            opt.textContent = `未标日期回忆 (${periodMeta.undatedCount})`;
+            periodSelect.appendChild(opt);
+          }
+
+          if (Array.from(periodSelect.options).some((o) => o.value === prev)) {
+            periodSelect.value = prev;
+            activePeriod = prev;
+          } else {
+            periodSelect.value = 'all';
+            activePeriod = 'all';
+          }
+        };
+
         const rebuildDayOptions = () => {
           if (!daySelect) return;
           const prev = activeDay;
-          let filtered = allDays;
+          const cheki = isChekiOnly();
+          let filtered = allDays.filter((d) => (cheki ? d.chekiCount > 0 : d.allCount > 0));
+
           if (activePeriod.startsWith('y:')) {
             const yr = activePeriod.slice(2);
-            filtered = allDays.filter((d) => d.year === yr);
+            filtered = filtered.filter((d) => d.year === yr);
           } else if (activePeriod.startsWith('m:')) {
             const ym = activePeriod.slice(2);
-            filtered = allDays.filter((d) => d.ym === ym);
+            filtered = filtered.filter((d) => d.ym === ym);
           } else if (activePeriod === 'undated') {
             filtered = [];
           }
@@ -487,9 +596,11 @@ const INITIAL_LIMIT = 36;
           daySelect.appendChild(optAll);
 
           filtered.forEach((d) => {
+            const cnt = cheki ? d.chekiCount : d.allCount;
+            const hint = cheki ? d.chekiHint : d.hint;
             const opt = document.createElement('option');
             opt.value = d.day;
-            opt.textContent = `${d.day.replaceAll('-', '.')}${d.hint ? ` · ${d.hint}` : ''} (${d.count})`;
+            opt.textContent = `${d.day.replaceAll('-', '.')}${hint ? ` · ${hint}` : ''} (${cnt})`;
             daySelect.appendChild(opt);
           });
 
@@ -501,6 +612,32 @@ const INITIAL_LIMIT = 36;
             daySelect.value = 'all';
             activeDay = 'all';
           }
+        };
+
+        const syncModeUI = () => {
+          const cheki = isChekiOnly();
+          if (chekiBanner) chekiBanner.hidden = !cheki;
+          grid.classList.toggle('cheki-book-mode', cheki);
+
+          if (cheki && (activeCat === 'stage' || activeCat === 'memory')) {
+            activeCat = 'all';
+          }
+
+          pills.forEach((p) => {
+            const isNonCheki = p.getAttribute('data-non-cheki') === '1';
+            p.hidden = cheki && isNonCheki;
+            p.textContent = cheki ? p.getAttribute('data-label-cheki') : p.getAttribute('data-label-all');
+            const on = (p.getAttribute('data-filter') || 'all') === activeCat;
+            p.classList.toggle('active', on);
+            p.setAttribute('aria-selected', String(on));
+          });
+
+          orientPills.forEach((p) => {
+            p.textContent = cheki ? p.getAttribute('data-label-cheki') : p.getAttribute('data-label-all');
+          });
+
+          rebuildPeriodOptions();
+          rebuildDayOptions();
         };
 
         const sortCards = () => {
@@ -525,9 +662,11 @@ const INITIAL_LIMIT = 36;
 
         const applyFilter = (doSort = false) => {
           const ordered = doSort ? sortCards() : Array.from(grid.querySelectorAll('.gallery-item'));
+          const cheki = isChekiOnly();
           const matched = [];
 
           ordered.forEach((card) => {
+            const modeOk = !cheki || card.getAttribute('data-is-cheki') === '1';
             const catOk = activeCat === 'all' || card.getAttribute('data-category') === activeCat;
             const oriOk = activeOrient === 'all' || card.getAttribute('data-orient') === activeOrient;
             let periodOk = true;
@@ -539,7 +678,7 @@ const INITIAL_LIMIT = 36;
               periodOk = card.getAttribute('data-ym') === 'undated';
             }
             const dayOk = activeDay === 'all' || card.getAttribute('data-day') === activeDay;
-            const ok = catOk && oriOk && periodOk && dayOk;
+            const ok = modeOk && catOk && oriOk && periodOk && dayOk;
             if (ok) matched.push(card);
             card.classList.add('is-hidden');
           });
@@ -566,6 +705,26 @@ const INITIAL_LIMIT = 36;
           document.dispatchEvent(new CustomEvent('lightbox:refresh'));
         };
 
+        const switchView = (view) => {
+          activeView = view;
+          visibleLimit = PAGE_STEP;
+          tabs.forEach((t) => {
+            const on = t.getAttribute('data-view') === view;
+            t.classList.toggle('active', on);
+            t.setAttribute('aria-selected', String(on));
+          });
+          if (view === 'dex') {
+            masonry.hidden = true;
+            dex.hidden = false;
+            document.dispatchEvent(new CustomEvent('lightbox:refresh'));
+          } else {
+            dex.hidden = true;
+            masonry.hidden = false;
+            syncModeUI();
+            applyFilter();
+          }
+        };
+
         const resetAll = () => {
           activeCat = 'all';
           activeOrient = 'all';
@@ -574,19 +733,22 @@ const INITIAL_LIMIT = 36;
           sortOrder = 'desc';
           visibleLimit = PAGE_STEP;
 
-          pills.forEach((p, idx) => {
-            p.classList.toggle('active', idx === 0);
-            p.setAttribute('aria-selected', String(idx === 0));
-          });
           orientPills.forEach((p, idx) => {
             p.classList.toggle('active', idx === 0);
             p.setAttribute('aria-selected', String(idx === 0));
           });
-          if (periodSelect) periodSelect.value = 'all';
           if (sortBtn) sortBtn.textContent = '最新优先 ↓';
-          rebuildDayOptions();
+          syncModeUI();
           applyFilter(true);
         };
+
+        tabs.forEach((tab) => {
+          if (tab.dataset.bound) return;
+          tab.dataset.bound = '1';
+          tab.addEventListener('click', () => {
+            switchView(tab.getAttribute('data-view') || 'masonry');
+          });
+        });
 
         pills.forEach((pill) => {
           if (pill.dataset.bound) return;
@@ -673,11 +835,22 @@ const INITIAL_LIMIT = 36;
           });
         }
 
-        // Apply optional URL query params (?date=YYYY-MM-DD / ?month=YYYY-MM / ?year=YYYY)
+        // Apply optional URL query params (?tab=cheki|dex & ?date=YYYY-MM-DD / ?month=YYYY-MM / ?year=YYYY)
         const params = new URLSearchParams(window.location.search);
-        const qDate = params.get('date');
-        const qMonth = params.get('month');
+        const qTab = params.get('tab');
+        if (qTab === 'cheki' || qTab === 'dex') {
+          activeView = qTab;
+        }
         const qYear = params.get('year');
+        const qMonth = params.get('month');
+        const qDate = params.get('date');
+
+        if (activeView === 'dex') {
+          switchView('dex');
+          return;
+        }
+
+        syncModeUI();
         if (qYear && periodSelect && Array.from(periodSelect.options).some((o) => o.value === `y:${qYear}`)) {
           activePeriod = `y:${qYear}`;
           periodSelect.value = activePeriod;
@@ -692,6 +865,11 @@ const INITIAL_LIMIT = 36;
           daySelect.value = qDate;
         }
 
+        tabs.forEach((t) => {
+          const on = t.getAttribute('data-view') === activeView;
+          t.classList.toggle('active', on);
+          t.setAttribute('aria-selected', String(on));
+        });
         applyFilter();
       };
 
