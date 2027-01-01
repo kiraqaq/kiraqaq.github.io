@@ -3791,3 +3791,380 @@ body.has-splash-bg .quick-banner-sub {
 .filter-pill[hidden] {
   display: none !important;
 }
+
+/* =====================================================================
+   Phase 7: Polaroid & Sticky-Note Comment Wall + Footer Visitor Counter
+   ===================================================================== */
+
+.footer-visitors {
+  color: var(--text-secondary);
+}
+
+.footer-visitors strong {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.note-wall-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--tag-text);
+  white-space: nowrap;
+}
+
+.note-wall-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.note-wall-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.note-wall-toolbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.giscus-drawer {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: 16px 18px 18px;
+  box-shadow: var(--shadow-md);
+}
+
+.giscus-drawer[hidden] {
+  display: none !important;
+}
+
+.giscus-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.giscus-drawer-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.giscus-drawer-close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.note-wall-board {
+  padding: 26px 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background-color: #FFF4F7;
+  background-image: radial-gradient(rgba(214, 63, 100, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), var(--shadow-sm);
+}
+
+:root[data-theme='dark'] .note-wall-board {
+  background-color: #19141A;
+  background-image: radial-gradient(rgba(240, 98, 133, 0.16) 1px, transparent 1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), var(--shadow-sm);
+}
+
+body.has-splash-bg .note-wall-board {
+  background-color: rgba(255, 244, 247, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+:root[data-theme='dark'] body.has-splash-bg .note-wall-board {
+  background-color: rgba(25, 20, 26, 0.82);
+}
+
+.note-wall-loading,
+.note-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 20px;
+  align-items: start;
+}
+
+.note-wall-loading[hidden],
+.note-wall-grid[hidden] {
+  display: none !important;
+}
+
+.wall-note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+
+.wall-note:nth-child(4n+1) { transform: rotate(-1.5deg); }
+.wall-note:nth-child(4n+2) { transform: rotate(1.4deg); }
+.wall-note:nth-child(4n+3) { transform: rotate(0.9deg); }
+.wall-note:nth-child(4n+4) { transform: rotate(-1.1deg); }
+
+.wall-note:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  z-index: 3;
+}
+
+/* Polaroid card variant with washi tape */
+.wall-note.is-polaroid {
+  background: var(--polaroid-bg);
+  color: var(--polaroid-ink);
+  border: 1px solid var(--polaroid-border);
+  border-radius: 6px;
+  padding: 16px 14px 18px;
+  box-shadow: var(--shadow-md);
+}
+
+.wall-note.is-polaroid::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 68px;
+  height: 18px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--washi),
+    var(--washi) 6px,
+    var(--washi-stripe) 6px,
+    var(--washi-stripe) 11px
+  );
+  box-shadow: 0 2px 5px rgba(36, 25, 29, 0.08);
+  pointer-events: none;
+}
+
+/* Sticky note variant with pushpin */
+.wall-note.is-sticky {
+  border-radius: 4px 16px 4px 12px;
+  padding: 20px 16px 14px;
+  border: 1px solid rgba(36, 25, 29, 0.08);
+  box-shadow: 0 8px 20px rgba(80, 36, 56, 0.12);
+  color: #3D2B32;
+}
+
+.wall-note.is-sticky::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff9ab3, #d63f64 70%);
+  box-shadow: 0 3px 6px rgba(36, 25, 29, 0.25);
+  pointer-events: none;
+}
+
+.wall-note.tint-pink { background: #FFE8EF; }
+.wall-note.tint-butter { background: #FFF6D6; }
+.wall-note.tint-lavender { background: #F1EAFF; }
+.wall-note.tint-mint { background: #E7F7F0; }
+
+:root[data-theme='dark'] .wall-note.tint-pink { background: #3B252E; color: #F9EBF0; border-color: #543642; }
+:root[data-theme='dark'] .wall-note.tint-butter { background: #383121; color: #F8F0DA; border-color: #50452E; }
+:root[data-theme='dark'] .wall-note.tint-lavender { background: #2D263B; color: #F0EAFA; border-color: #443957; }
+:root[data-theme='dark'] .wall-note.tint-mint { background: #1F322B; color: #E5F5EE; border-color: #304B41; }
+
+.note-skeleton {
+  min-height: 148px;
+  opacity: 0.72;
+  background: linear-gradient(90deg, var(--surface-subtle) 25%, var(--border) 50%, var(--surface-subtle) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+}
+
+.wall-note-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wall-note-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(214, 63, 100, 0.35);
+  flex-shrink: 0;
+}
+
+.wall-note-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wall-note-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wall-note-author {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: inherit;
+}
+
+.wall-note-owner-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.wall-note-time {
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+.wall-note-body {
+  font-size: 14px;
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+.wall-note-body p {
+  margin: 0 0 8px;
+}
+
+.wall-note-body p:last-child {
+  margin-bottom: 0;
+}
+
+.wall-note-body a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.wall-note-photo {
+  margin-top: 8px;
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 6px;
+  cursor: zoom-in;
+}
+
+.wall-note-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(120, 70, 90, 0.25);
+}
+
+.wall-reply-slip {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+}
+
+:root[data-theme='dark'] .wall-note.is-sticky .wall-reply-slip {
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.wall-reply-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.wall-reply-body p {
+  margin: 0;
+}
+
+.wall-note-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  font-size: 12px;
+  opacity: 0.86;
+}
+
+.wall-note-reacts {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #BA3052;
+  font-weight: 600;
+}
+
+:root[data-theme='dark'] .wall-note.is-sticky .wall-note-reacts {
+  color: #FF9AB3;
+}
+
+.wall-note-reply-btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.wall-note-reply-btn:hover {
+  background: rgba(214, 63, 100, 0.12);
+  color: var(--accent);
+}
+
+.wall-note-welcome {
+  grid-column: 1 / -1;
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 720px) {
+  .note-wall-board {
+    padding: 20px 14px;
+  }
+  .note-wall-loading,
+  .note-wall-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}

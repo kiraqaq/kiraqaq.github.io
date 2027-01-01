@@ -1,11 +1,11 @@
 ---
-import { GISCUS } from '../site.config';
+import { GISCUS, ANALYTICS, SITE } from '../site.config';
 
 interface Props {
   title?: string;
 }
 
-const { title = '留言评论' } = Astro.props;
+const { title = '留言墙' } = Astro.props;
 ---
 
 <section class="section comments-section reveal" id="comments" aria-label={title}>
@@ -13,84 +13,484 @@ const { title = '留言评论' } = Astro.props;
     <h2 class="section-title">
       <span class="section-heart" aria-hidden="true">♡</span>
       {title}
-      <span class="section-en">Comments</span>
+      <span class="section-en">Note Wall</span>
     </h2>
+    <span class="note-wall-badge" id="note-wall-count">正在读取留言…</span>
   </div>
-  <div class="giscus-shell">
-    <div id="giscus-skeleton" class="giscus-skeleton" aria-hidden="true">
-      <div class="skeleton-line w-40"></div>
-      <div class="skeleton-line w-90"></div>
-      <div class="skeleton-line w-65"></div>
+
+  <div
+    class="note-wall-shell"
+    id="note-wall-shell"
+    data-api-base={ANALYTICS.apiBase}
+    data-repo={GISCUS.repo}
+    data-repo-id={GISCUS.repoId}
+    data-category={GISCUS.category}
+    data-category-id={GISCUS.categoryId}
+    data-owner-avatar={SITE.avatarSquare}
+  >
+    <div class="note-wall-toolbar">
+      <div class="note-wall-toolbar-left">
+        <button type="button" class="btn btn-subtle btn-sm" id="note-wall-refresh" title="刷新留言墙">
+          ↻ 刷新
+        </button>
+        <a
+          id="note-wall-gh-link"
+          class="btn btn-subtle btn-sm"
+          href={`https://github.com/${GISCUS.repo}/discussions/categories/general`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub ↗
+        </a>
+      </div>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        id="note-wall-compose-btn"
+        aria-expanded="false"
+        aria-controls="giscus-drawer"
+      >
+        ✎ 贴一张新便签
+      </button>
     </div>
-    <div id="giscus-container" class="giscus-wrap"></div>
+
+    <!-- Expandable Giscus Composer Drawer (lazy-mounted on click) -->
+    <div id="giscus-drawer" class="giscus-drawer" hidden>
+      <div class="giscus-drawer-head">
+        <span>通过 GitHub Discussions 写下留言，发送后会自动贴上墙 ♡</span>
+        <button type="button" class="giscus-drawer-close" id="giscus-drawer-close" aria-label="收起写留言面板">×</button>
+      </div>
+      <div class="giscus-shell">
+        <div id="giscus-skeleton" class="giscus-skeleton" aria-hidden="true">
+          <div class="skeleton-line w-40"></div>
+          <div class="skeleton-line w-90"></div>
+          <div class="skeleton-line w-65"></div>
+        </div>
+        <div id="giscus-container" class="giscus-wrap"></div>
+      </div>
+    </div>
+
+    <!-- Scrapbook Polaroid & Sticky-Note Wall Board -->
+    <div class="note-wall-board" id="note-wall-board">
+      <div class="note-wall-loading" id="note-wall-loading" aria-hidden="true">
+        <div class="wall-note is-polaroid note-skeleton"></div>
+        <div class="wall-note is-sticky tint-pink note-skeleton"></div>
+      </div>
+      <div class="note-wall-grid" id="note-wall-grid" hidden></div>
+    </div>
   </div>
 </section>
 
-<script
-  is:inline
-  define:vars={{
-    repo: GISCUS.repo,
-    repoId: GISCUS.repoId,
-    category: GISCUS.category,
-    categoryId: GISCUS.categoryId,
-  }}
->
+<script is:inline>
   (() => {
-    const getTheme = () =>
-      document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const TINTS = ['tint-pink', 'tint-butter', 'tint-lavender', 'tint-mint'];
+    const ALLOWED_TAGS = new Set([
+      'P', 'BR', 'STRONG', 'B', 'EM', 'I', 'DEL', 'CODE', 'PRE',
+      'BLOCKQUOTE', 'UL', 'OL', 'LI', 'A', 'IMG', 'SPAN',
+    ]);
 
-    const mountGiscus = () => {
-      const container = document.getElementById('giscus-container');
-      const skeleton = document.getElementById('giscus-skeleton');
-      if (!container) return;
-
-      container.innerHTML = '';
-      if (skeleton) skeleton.classList.remove('is-hidden');
-
-      const script = document.createElement('script');
-      script.src = 'https://giscus.app/client.js';
-      script.async = true;
-      script.crossOrigin = 'anonymous';
-      script.setAttribute('data-repo', repo);
-      script.setAttribute('data-repo-id', repoId);
-      script.setAttribute('data-category', category);
-      script.setAttribute('data-category-id', categoryId);
-      script.setAttribute('data-mapping', 'pathname');
-      script.setAttribute('data-strict', '0');
-      script.setAttribute('data-reactions-enabled', '1');
-      script.setAttribute('data-emit-metadata', '0');
-      script.setAttribute('data-input-position', 'top');
-      script.setAttribute('data-theme', getTheme());
-      script.setAttribute('data-lang', 'zh-CN');
-      script.setAttribute('data-loading', 'lazy');
-      container.appendChild(script);
-
-      // Hide skeleton once Giscus reports ready or after fallback timeout
-      setTimeout(() => {
-        if (skeleton) skeleton.classList.add('is-hidden');
-      }, 4500);
+    const getTerm = () => {
+      const p = window.location.pathname || '/';
+      if (p.length < 2) return 'index';
+      return p.replace(/^\/+|\/+$/g, '') || 'index';
     };
 
-    if (!window.__giscusMessageBound) {
-      window.__giscusMessageBound = true;
-      window.addEventListener('message', (event) => {
-        if (event.origin !== 'https://giscus.app') return;
-        const skeleton = document.getElementById('giscus-skeleton');
-        if (skeleton) skeleton.classList.add('is-hidden');
-      });
-      window.addEventListener('theme-change', (e) => {
-        const theme = e?.detail === 'dark' ? 'dark' : 'light';
-        const iframe = document.querySelector('iframe.giscus-frame');
-        if (iframe && iframe.contentWindow) {
-          iframe.contentWindow.postMessage(
-            { giscus: { setConfig: { theme } } },
-            'https://giscus.app'
-          );
+    const getThemeConfig = () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const isProd = window.location.hostname === 'kiraqaq.github.io';
+      if (isProd) {
+        return isDark
+          ? 'https://kiraqaq.github.io/styles/giscus-theme-dark.css'
+          : 'https://kiraqaq.github.io/styles/giscus-theme-light.css';
+      }
+      return isDark ? 'dark' : 'light';
+    };
+
+    const formatRelTime = (iso) => {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
+      if (diffSec < 60) return '刚刚';
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)} 分钟前`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} 小时前`;
+      const cn = new Date(d.getTime() + 8 * 3600 * 1000);
+      return `${cn.getUTCFullYear()}.${String(cn.getUTCMonth() + 1).padStart(2, '0')}.${String(cn.getUTCDate()).padStart(2, '0')}`;
+    };
+
+    const isSafeUrl = (val) => {
+      try {
+        const u = new URL(val, window.location.origin);
+        return u.protocol === 'https:' || u.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    };
+
+    const sanitizeBody = (html) => {
+      const doc = new DOMParser().parseFromString(html || '', 'text/html');
+      const frag = document.createDocumentFragment();
+
+      const walk = (node, parent) => {
+        node.childNodes.forEach((child) => {
+          if (child.nodeType === Node.TEXT_NODE) {
+            parent.appendChild(document.createTextNode(child.textContent || ''));
+            return;
+          }
+          if (child.nodeType !== Node.ELEMENT_NODE) return;
+          const tag = child.tagName.toUpperCase();
+          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'IFRAME' || tag === 'OBJECT' || tag === 'EMBED') {
+            return;
+          }
+          if (!ALLOWED_TAGS.has(tag)) {
+            walk(child, parent);
+            return;
+          }
+          const el = document.createElement(tag.toLowerCase());
+          if (tag === 'A') {
+            const href = child.getAttribute('href') || '';
+            if (isSafeUrl(href)) {
+              el.setAttribute('href', href);
+              el.setAttribute('target', '_blank');
+              el.setAttribute('rel', 'noopener noreferrer');
+            }
+          } else if (tag === 'IMG') {
+            const src = child.getAttribute('src') || '';
+            if (!isSafeUrl(src)) return;
+            el.setAttribute('src', src);
+            el.setAttribute('alt', child.getAttribute('alt') || '留言图片');
+            el.setAttribute('loading', 'lazy');
+            el.className = 'wall-note-photo zoomable';
+          }
+          walk(child, el);
+          parent.appendChild(el);
+        });
+      };
+
+      walk(doc.body, frag);
+      return frag;
+    };
+
+    const renderNoteCard = (c, idx, ownerAvatar, openDrawer) => {
+      const isOwner = c.authorAssociation === 'OWNER' || (c.author?.login || '').toLowerCase() === 'kiraqaq';
+      const hasImage = /<img\s/i.test(c.bodyHTML || '');
+      const isPolaroid = hasImage || idx % 3 === 0;
+      const tint = TINTS[idx % TINTS.length];
+
+      const card = document.createElement('article');
+      card.className = `wall-note ${isPolaroid ? 'is-polaroid' : `is-sticky ${tint}`}`;
+
+      // Header
+      const head = document.createElement('div');
+      head.className = 'wall-note-head';
+
+      const avatar = document.createElement('img');
+      avatar.className = 'wall-note-avatar';
+      avatar.src = isSafeUrl(c.author?.avatarUrl || '') ? c.author.avatarUrl : ownerAvatar;
+      avatar.alt = c.author?.login || '访客';
+      avatar.width = 30;
+      avatar.height = 30;
+      avatar.loading = 'lazy';
+
+      const meta = document.createElement('div');
+      meta.className = 'wall-note-meta';
+      const nameRow = document.createElement('div');
+      nameRow.className = 'wall-note-name-row';
+
+      const authorEl = document.createElement(c.author?.url && isSafeUrl(c.author.url) ? 'a' : 'span');
+      authorEl.className = 'wall-note-author';
+      authorEl.textContent = c.author?.login || '匿名访客';
+      if (authorEl.tagName === 'A') {
+        authorEl.href = c.author.url;
+        authorEl.target = '_blank';
+        authorEl.rel = 'noopener noreferrer';
+      }
+      nameRow.appendChild(authorEl);
+
+      if (isOwner) {
+        const badge = document.createElement('span');
+        badge.className = 'wall-note-owner-badge';
+        badge.textContent = '站长';
+        nameRow.appendChild(badge);
+      }
+
+      const timeEl = document.createElement('time');
+      timeEl.className = 'wall-note-time';
+      timeEl.dateTime = c.createdAt || '';
+      timeEl.textContent = formatRelTime(c.createdAt);
+
+      meta.appendChild(nameRow);
+      meta.appendChild(timeEl);
+      head.appendChild(avatar);
+      head.appendChild(meta);
+      card.appendChild(head);
+
+      // Body
+      const body = document.createElement('div');
+      body.className = 'wall-note-body';
+      body.appendChild(sanitizeBody(c.bodyHTML));
+      card.appendChild(body);
+
+      // Nested replies
+      if (Array.isArray(c.replies) && c.replies.length > 0) {
+        const repliesWrap = document.createElement('div');
+        repliesWrap.className = 'wall-note-replies';
+        c.replies.forEach((r) => {
+          const slip = document.createElement('div');
+          slip.className = 'wall-reply-slip';
+          const rHead = document.createElement('div');
+          rHead.className = 'wall-reply-head';
+          const rName = document.createElement('strong');
+          rName.textContent = r.author?.login || '访客';
+          const rTime = document.createElement('span');
+          rTime.textContent = formatRelTime(r.createdAt);
+          rHead.appendChild(rName);
+          rHead.appendChild(rTime);
+          const rBody = document.createElement('div');
+          rBody.className = 'wall-reply-body';
+          rBody.appendChild(sanitizeBody(r.bodyHTML));
+          slip.appendChild(rHead);
+          slip.appendChild(rBody);
+          repliesWrap.appendChild(slip);
+        });
+        card.appendChild(repliesWrap);
+      }
+
+      // Footer
+      const foot = document.createElement('div');
+      foot.className = 'wall-note-foot';
+      const reacts = document.createElement('span');
+      reacts.className = 'wall-note-reacts';
+      const hearts = Number(c.heartCount || 0) + Number(c.upvoteCount || 0);
+      reacts.textContent = hearts > 0 ? `♥ ${hearts}` : '♡ 留言';
+
+      const replyBtn = document.createElement('button');
+      replyBtn.type = 'button';
+      replyBtn.className = 'wall-note-reply-btn';
+      replyBtn.textContent = '回复 ↗';
+      replyBtn.addEventListener('click', openDrawer);
+
+      foot.appendChild(reacts);
+      foot.appendChild(replyBtn);
+      card.appendChild(foot);
+
+      return card;
+    };
+
+    const renderWelcomeCard = (ownerAvatar, openDrawer) => {
+      const card = document.createElement('article');
+      card.className = 'wall-note is-polaroid wall-note-welcome';
+      card.innerHTML = '';
+
+      const head = document.createElement('div');
+      head.className = 'wall-note-head';
+      const av = document.createElement('img');
+      av.className = 'wall-note-avatar';
+      av.src = ownerAvatar;
+      av.alt = '天奇';
+      av.width = 30;
+      av.height = 30;
+      const meta = document.createElement('div');
+      meta.className = 'wall-note-meta';
+      const nameRow = document.createElement('div');
+      nameRow.className = 'wall-note-name-row';
+      const name = document.createElement('span');
+      name.className = 'wall-note-author';
+      name.textContent = '天奇';
+      const badge = document.createElement('span');
+      badge.className = 'wall-note-owner-badge';
+      badge.textContent = '站长';
+      nameRow.appendChild(name);
+      nameRow.appendChild(badge);
+      const t = document.createElement('span');
+      t.className = 'wall-note-time';
+      t.textContent = '欢迎光临';
+      meta.appendChild(nameRow);
+      meta.appendChild(t);
+      head.appendChild(av);
+      head.appendChild(meta);
+
+      const body = document.createElement('div');
+      body.className = 'wall-note-body';
+      const p1 = document.createElement('p');
+      p1.textContent = '欢迎来到天奇与小黛的留言墙 ♡';
+      const p2 = document.createElement('p');
+      p2.textContent = '这面墙还空着，快来贴上第一张拍立得便签吧～';
+      body.appendChild(p1);
+      body.appendChild(p2);
+
+      const foot = document.createElement('div');
+      foot.className = 'wall-note-foot';
+      const cta = document.createElement('button');
+      cta.type = 'button';
+      cta.className = 'btn btn-primary btn-sm';
+      cta.textContent = '✎ 贴上第一张便签';
+      cta.addEventListener('click', openDrawer);
+      foot.appendChild(cta);
+
+      card.appendChild(head);
+      card.appendChild(body);
+      card.appendChild(foot);
+      return card;
+    };
+
+    const initNoteWall = () => {
+      const shell = document.getElementById('note-wall-shell');
+      const grid = document.getElementById('note-wall-grid');
+      const loading = document.getElementById('note-wall-loading');
+      const countBadge = document.getElementById('note-wall-count');
+      const ghLink = document.getElementById('note-wall-gh-link');
+      const refreshBtn = document.getElementById('note-wall-refresh');
+      const composeBtn = document.getElementById('note-wall-compose-btn');
+      const drawer = document.getElementById('giscus-drawer');
+      const drawerClose = document.getElementById('giscus-drawer-close');
+      const giscusContainer = document.getElementById('giscus-container');
+      const giscusSkeleton = document.getElementById('giscus-skeleton');
+      if (!shell || !grid || !drawer || !giscusContainer) return;
+
+      const apiBase = shell.getAttribute('data-api-base') || '';
+      const repo = shell.getAttribute('data-repo') || '';
+      const repoId = shell.getAttribute('data-repo-id') || '';
+      const category = shell.getAttribute('data-category') || 'General';
+      const categoryId = shell.getAttribute('data-category-id') || '';
+      const ownerAvatar = shell.getAttribute('data-owner-avatar') || '/images/avatar-square.jpg';
+      const term = getTerm();
+
+      let giscusMounted = false;
+      let lastKnownTotal = -1;
+
+      const mountGiscus = () => {
+        if (giscusMounted) return;
+        giscusMounted = true;
+        giscusContainer.innerHTML = '';
+        if (giscusSkeleton) giscusSkeleton.classList.remove('is-hidden');
+
+        const script = document.createElement('script');
+        script.src = 'https://giscus.app/client.js';
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        script.setAttribute('data-repo', repo);
+        script.setAttribute('data-repo-id', repoId);
+        script.setAttribute('data-category', category);
+        script.setAttribute('data-category-id', categoryId);
+        script.setAttribute('data-mapping', 'pathname');
+        script.setAttribute('data-strict', '0');
+        script.setAttribute('data-reactions-enabled', '1');
+        script.setAttribute('data-emit-metadata', '1');
+        script.setAttribute('data-input-position', 'top');
+        script.setAttribute('data-theme', getThemeConfig());
+        script.setAttribute('data-lang', 'zh-CN');
+        script.setAttribute('data-loading', 'lazy');
+        giscusContainer.appendChild(script);
+
+        setTimeout(() => {
+          if (giscusSkeleton) giscusSkeleton.classList.add('is-hidden');
+        }, 4500);
+      };
+
+      const openDrawer = () => {
+        drawer.hidden = false;
+        composeBtn?.setAttribute('aria-expanded', 'true');
+        mountGiscus();
+        drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+
+      const closeDrawer = () => {
+        drawer.hidden = true;
+        composeBtn?.setAttribute('aria-expanded', 'false');
+      };
+
+      const loadComments = async (fresh = false) => {
+        if (countBadge && fresh) countBadge.textContent = '刷新中…';
+        try {
+          const url = `${apiBase}/api/comments?term=${encodeURIComponent(term)}${fresh ? '&fresh=1' : ''}`;
+          const res = await fetch(url, { mode: 'cors' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+
+          if (ghLink && data.discussionUrl && isSafeUrl(data.discussionUrl)) {
+            ghLink.href = data.discussionUrl;
+          }
+
+          const comments = Array.isArray(data.comments) ? data.comments : [];
+          lastKnownTotal = Number(data.totalCount || comments.length);
+
+          grid.innerHTML = '';
+          if (comments.length === 0) {
+            if (countBadge) countBadge.textContent = '0 张便签 · 等你第一张';
+            grid.appendChild(renderWelcomeCard(ownerAvatar, openDrawer));
+          } else {
+            if (countBadge) countBadge.textContent = `共 ${comments.length} 张便签`;
+            comments.forEach((c, idx) => {
+              grid.appendChild(renderNoteCard(c, idx, ownerAvatar, openDrawer));
+            });
+          }
+
+          if (loading) loading.hidden = true;
+          grid.hidden = false;
+          document.dispatchEvent(new CustomEvent('lightbox:refresh'));
+        } catch {
+          grid.innerHTML = '';
+          if (countBadge) countBadge.textContent = '留言墙暂时离线';
+          grid.appendChild(renderWelcomeCard(ownerAvatar, openDrawer));
+          if (loading) loading.hidden = true;
+          grid.hidden = false;
         }
-      });
-      document.addEventListener('astro:page-load', mountGiscus);
-    } else {
-      mountGiscus();
+      };
+
+      window.__reloadNoteWall = () => loadComments(true);
+
+      if (composeBtn && !composeBtn.dataset.bound) {
+        composeBtn.dataset.bound = '1';
+        composeBtn.addEventListener('click', () => {
+          if (drawer.hidden) openDrawer();
+          else closeDrawer();
+        });
+      }
+
+      if (drawerClose && !drawerClose.dataset.bound) {
+        drawerClose.dataset.bound = '1';
+        drawerClose.addEventListener('click', closeDrawer);
+      }
+
+      if (refreshBtn && !refreshBtn.dataset.bound) {
+        refreshBtn.dataset.bound = '1';
+        refreshBtn.addEventListener('click', () => loadComments(true));
+      }
+
+      if (!window.__noteWallGlobalBound) {
+        window.__noteWallGlobalBound = true;
+        window.addEventListener('message', (event) => {
+          if (event.origin !== 'https://giscus.app') return;
+          const skel = document.getElementById('giscus-skeleton');
+          if (skel) skel.classList.add('is-hidden');
+          const d = event.data && event.data.giscus && event.data.giscus.discussion;
+          if (d && typeof d.totalCommentCount === 'number') {
+            const newTotal = d.totalCommentCount + (d.totalReplyCount || 0);
+            if (lastKnownTotal >= 0 && newTotal > lastKnownTotal && typeof window.__reloadNoteWall === 'function') {
+              lastKnownTotal = newTotal;
+              window.__reloadNoteWall();
+            }
+          }
+        });
+        window.addEventListener('theme-change', () => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (iframe && iframe.contentWindow) {
+            iframe.contentWindow.postMessage(
+              { giscus: { setConfig: { theme: getThemeConfig() } } },
+              'https://giscus.app'
+            );
+          }
+        });
+      }
+
+      loadComments(false);
+    };
+
+    if (!window.__noteWallLifecycleBound) {
+      window.__noteWallLifecycleBound = true;
+      document.addEventListener('astro:page-load', initNoteWall);
     }
+    initNoteWall();
   })();
 </script>

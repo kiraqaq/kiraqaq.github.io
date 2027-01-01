@@ -1,0 +1,72 @@
+/*! Custom Giscus Rose Scrapbook Theme — Dark */
+main {
+  --color-prettylights-syntax-comment: #9c8790;
+  --color-prettylights-syntax-constant: #ff8aa7;
+  --color-prettylights-syntax-entity: #f4a4b8;
+  --color-prettylights-syntax-storage-modifier-import: #f7eff2;
+  --color-prettylights-syntax-entity-tag: #ff9ab3;
+  --color-prettylights-syntax-keyword: #f06285;
+  --color-prettylights-syntax-string: #ffd0dc;
+  --color-btn-text: #f7eff2;
+  --color-btn-bg: #241e25;
+  --color-btn-border: #43363f;
+  --color-btn-shadow: 0 0 transparent;
+  --color-btn-inset-shadow: 0 0 transparent;
+  --color-btn-hover-bg: #312731;
+  --color-btn-hover-border: #f06285;
+  --color-btn-active-bg: #3a2d38;
+  --color-btn-active-border: #f06285;
+  --color-btn-selected-bg: #312731;
+  --color-btn-primary-text: #ffffff;
+  --color-btn-primary-bg: #d63f64;
+  --color-btn-primary-border: #f06285;
+  --color-btn-primary-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --color-btn-primary-inset-shadow: 0 0 transparent;
+  --color-btn-primary-hover-bg: #e54e73;
+  --color-btn-primary-hover-border: #ff7a9b;
+  --color-btn-primary-selected-bg: #ba3052;
+  --color-btn-primary-disabled-text: rgba(255, 255, 255, 0.55);
+  --color-btn-primary-disabled-bg: rgba(214, 63, 100, 0.4);
+  --color-btn-primary-disabled-border: transparent;
+  --color-action-list-item-default-hover-bg: #2a222b;
+  --color-segmented-control-bg: #241e25;
+  --color-segmented-control-button-bg: #1a161b;
+  --color-segmented-control-button-selected-border: #43363f;
+  --color-fg-default: #f7eff2;
+  --color-fg-muted: #c4b0b8;
+  --color-fg-subtle: #9c8790;
+  --color-canvas-default: #1a161b;
+  --color-canvas-overlay: #221c23;
+  --color-canvas-inset: #121014;
+  --color-canvas-subtle: #201a21;
+  --color-border-default: #2e262c;
+  --color-border-muted: #261f25;
+  --color-neutral-muted: rgba(240, 98, 133, 0.14);
+  --color-accent-fg: #f06285;
+  --color-accent-emphasis: #d63f64;
+  --color-accent-muted: rgba(240, 98, 133, 0.4);
+  --color-accent-subtle: rgba(240, 98, 133, 0.14);
+  --color-success-fg: #6fd3a7;
+  --color-attention-fg: #f0c975;
+  --color-attention-muted: rgba(240, 201, 117, 0.35);
+  --color-attention-subtle: rgba(240, 201, 117, 0.14);
+  --color-danger-fg: #ff8aa7;
+  --color-danger-muted: rgba(240, 98, 133, 0.45);
+  --color-danger-subtle: rgba(240, 98, 133, 0.14);
+  --color-primer-shadow-inset: 0 0 transparent;
+  --color-social-reaction-bg-hover: rgba(240, 98, 133, 0.16);
+  --color-social-reaction-bg-reacted-hover: rgba(240, 98, 133, 0.28);
+}
+
+main .gsc-main {
+  gap: 0.75rem;
+}
+
+main .gsc-comment-box,
+main .gsc-comment-box-tabs {
+  border-radius: 12px;
+}
+
+main .gsc-comment-box-textarea {
+  border-radius: 10px;
+}

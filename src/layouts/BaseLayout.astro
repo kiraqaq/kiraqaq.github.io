@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { ClientRouter } from 'astro:transitions';
-import { SITE } from '../site.config';
+import { SITE, ANALYTICS } from '../site.config';
 import GlobalPet from '../components/GlobalPet.astro';
 
 const cssFile = path.resolve(process.cwd(), 'public', 'styles', 'global.css');
@@ -77,6 +77,13 @@ const isActive = (href: string) =>
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    {ANALYTICS.cfWebAnalyticsToken && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: ANALYTICS.cfWebAnalyticsToken })}
+      ></script>
+    )}
     <ClientRouter />
     <script is:inline>
       (() => {
@@ -143,6 +150,9 @@ const isActive = (href: string) =>
         <span class="footer-love">
           Made with <span class="heart" aria-hidden="true">♥</span> by {SITE.author}，for 小黛 · 初遇第
           <strong data-days-since={SITE.firstMetDate}>--</strong> 天
+          <span id="visitor-stat" class="footer-visitors" hidden>
+            · 已被 <strong id="site-visitor-count">--</strong> 人看过
+          </span>
         </span>
         <div class="footer-links">
           <a href="/tags/">标签</a>
@@ -711,6 +721,41 @@ const isActive = (href: string) =>
           }
         };
 
+        const initVisitorCounter = () => {
+          const statEl = document.getElementById('visitor-stat');
+          const countEl = document.getElementById('site-visitor-count');
+          if (!statEl || !countEl) return;
+
+          const apply = (n) => {
+            if (typeof n !== 'number' || Number.isNaN(n) || n < 0) return;
+            window.__siteVisitorCount = n;
+            countEl.textContent = n.toLocaleString('zh-CN');
+            statEl.hidden = false;
+          };
+
+          if (typeof window.__siteVisitorCount === 'number') {
+            apply(window.__siteVisitorCount);
+          }
+
+          if (window.__visitorFetchStarted) return;
+          window.__visitorFetchStarted = true;
+
+          const apiBase = 'https://kiraqaq-api.xihuanxiaodai.workers.dev';
+          const isProd = window.location.hostname === 'kiraqaq.github.io';
+          const shouldRecord = isProd && !sessionStorage.getItem('kiraqaq-visited');
+          const method = shouldRecord ? 'POST' : 'GET';
+
+          fetch(`${apiBase}/api/visit`, { method, mode: 'cors' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (data && typeof data.visitors === 'number') {
+                if (shouldRecord) sessionStorage.setItem('kiraqaq-visited', '1');
+                apply(data.visitors);
+              }
+            })
+            .catch(() => {});
+        };
+
         const registerSW = () => {
           if (window.__swRegistered) return;
           window.__swRegistered = true;
@@ -725,6 +770,7 @@ const isActive = (href: string) =>
           initSearch();
           initEasterEgg();
           initDaysCounters();
+          initVisitorCounter();
           initReveal();
           bindLightboxControls();
           initLightboxTargets();

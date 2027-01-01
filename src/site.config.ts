@@ -36,6 +36,11 @@ export const GISCUS = {
   categoryId: 'DIC_kwDOWpD0qc4DO17D',
 };
 
+export const ANALYTICS = {
+  apiBase: 'https://kiraqaq-api.xihuanxiaodai.workers.dev',
+  cfWebAnalyticsToken: 'bc51fb037d344f34926d80ab89da2e05',
+};
+
 // 严格遵守：只有之前「和小黛见面」文章里写到的 12 次场次计为见面次数
 export const STATS_META = {
   meetingsCount: MEETINGS.length,
