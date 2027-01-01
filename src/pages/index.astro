@@ -3,8 +3,8 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Comments from '../components/Comments.astro';
 import { SITE, PROJECTS, HERO_POLAROIDS, RECENT_CHEKI } from '../site.config';
-import { IMG_META } from '../data/lqip';
-import { MEETINGS, getMeetingCaption } from '../data/meetings';
+import { CHEKIS } from '../data/chekis';
+import { MEETINGS } from '../data/meetings';
 
 const featuredProjects = PROJECTS.filter((p) => p.featured);
 const latestPosts = (await getCollection('posts', ({ data }) => !data.draft))
@@ -18,19 +18,26 @@ const leftPolaroid = HERO_POLAROIDS.find((p) => p.role === 'left')!;
 const rightPolaroid = HERO_POLAROIDS.find((p) => p.role === 'right')!;
 const frontPolaroid = HERO_POLAROIDS.find((p) => p.role === 'front')!;
 
+const defaultOtd = CHEKIS.find((c) => c.id === 'm03') ?? CHEKIS[0];
+const defaultDraw = CHEKIS.find((c) => c.milestone === '百切纪念') ?? CHEKIS[0];
+
 const memoryPool = JSON.stringify(
-  MEETINGS.map((m) => ({
-    n: m.n,
-    ordinal: m.ordinal,
-    date: m.date,
-    altDates: m.altDates || [],
-    displayDate: m.displayDate,
-    city: m.city,
-    event: m.event,
-    note: m.note,
-    gridWebp: m.gridWebp,
-    webp: m.webp,
-    caption: getMeetingCaption(m),
+  CHEKIS.map((c) => ({
+    id: c.id,
+    date: c.date,
+    exactDate: c.exactDate,
+    displayDate: c.displayDate,
+    city: c.city,
+    venue: c.venue,
+    label: c.label,
+    kind: c.kind,
+    meetingN: c.meetingN,
+    pieces: c.pieces,
+    milestone: c.milestone,
+    triptych: c.triptych,
+    gridWebp: c.gridWebp,
+    webp: c.webp,
+    caption: c.title,
   }))
 );
 ---
@@ -88,7 +95,7 @@ const memoryPool = JSON.stringify(
       <div class="hero-stats" aria-label="纪念数据">
         <div class="hero-stat-card">
           <span class="hero-stat-value">{SITE.chekiCount}</span>
-          <span class="hero-stat-label">目前切数</span>
+          <span class="hero-stat-label">目前切数 · 电子切册</span>
         </div>
         <div class="hero-stat-card">
           <span class="hero-stat-value" data-days-since={SITE.firstMetDate}>--</span>
@@ -97,8 +104,9 @@ const memoryPool = JSON.stringify(
       </div>
 
       <div class="hero-actions">
-        <a class="btn btn-primary" href="/projects/">浏览作品集 →</a>
-        <a class="btn" href="#comments">去留言 ↓</a>
+        <a class="btn btn-primary" href="/gallery/">浏览切册 ({SITE.chekiCount}) →</a>
+        <a class="btn" href="/projects/">作品集</a>
+        <a class="btn btn-subtle" href="#comments">留言 ↓</a>
       </div>
     </div>
 
@@ -131,10 +139,10 @@ const memoryPool = JSON.stringify(
   <!-- Quick Banner: 2026 Wrapped & Footprint Map -->
   <section class="quick-banner reveal" aria-label="特别企划">
     <a href="/2026/" class="quick-banner-main">
-      <span>✨ <strong>2026 年度回顾</strong> · 查看我们的这一年</span>
+      <span>✨ <strong>2026 年度回顾</strong> · 10 次见面 · {CHEKIS.filter((c) => c.year === 2026).reduce((s, c) => s + c.pieces, 0)} 张切</span>
       <span class="quick-banner-arrow">→</span>
     </a>
-    <a href="/map/" class="quick-banner-sub">📍 足迹地图</a>
+    <a href="/map/" class="quick-banner-sub">📍 足迹地图 ({MEETINGS.length} 次见面)</a>
   </section>
 
   <!-- Anniversary Countdowns -->
@@ -147,10 +155,18 @@ const memoryPool = JSON.stringify(
     </div>
     <div class="countdown-card">
       <span class="countdown-kicker">
-        ♥ 初遇<span data-next-anniversary={SITE.firstMetDate}>纪念日</span>（10.18）
+        ♥ 初遇<span data-next-anniversary={SITE.firstMetDate}>二周年</span>（10.18）
       </span>
       <span class="countdown-value">
         <strong data-countdown-md={SITE.firstMetDate.slice(5)}>--</strong> 天
+      </span>
+    </div>
+    <div class="countdown-card">
+      <span class="countdown-kicker">
+        ✦ 初遇 <span data-next-hundred-label={SITE.firstMetDate}>500 天</span>
+      </span>
+      <span class="countdown-value">
+        <strong data-next-hundred-days={SITE.firstMetDate}>--</strong> 天
       </span>
     </div>
     <a href="/anniversaries.ics" download class="countdown-ics-btn">
@@ -170,22 +186,25 @@ const memoryPool = JSON.stringify(
 
     <div class="memory-duo" id="memory-duo" data-memories={memoryPool}>
       <article class="memory-card" id="on-this-day-card">
-        <span class="memory-badge" id="otd-badge">那年今日</span>
+        <div class="memory-card-head">
+          <span class="memory-badge" id="otd-badge">那年今日</span>
+          <span class="memory-type-tag" id="otd-kind">见面 #3</span>
+        </div>
         <div class="memory-body">
           <img
             id="otd-img"
-            src={MEETINGS[2].gridWebp}
-            alt={getMeetingCaption(MEETINGS[2])}
+            src={defaultOtd.gridWebp}
+            alt={defaultOtd.title}
             class="memory-thumb zoomable"
             loading="lazy"
             decoding="async"
-            data-full={MEETINGS[2].webp}
-            data-caption={getMeetingCaption(MEETINGS[2])}
+            data-full={defaultOtd.webp}
+            data-caption={defaultOtd.title}
           />
           <div class="memory-text">
-            <p class="memory-date" id="otd-date">{MEETINGS[2].displayDate} · {MEETINGS[2].city}</p>
-            <h3 id="otd-title">{MEETINGS[2].ordinal} · {MEETINGS[2].event}</h3>
-            <p id="otd-note">{MEETINGS[2].note}</p>
+            <p class="memory-date" id="otd-date">{defaultOtd.displayDate} · {defaultOtd.venue}</p>
+            <h3 id="otd-title">{defaultOtd.label}</h3>
+            <p id="otd-note">{defaultOtd.milestone ? `特别纪念 · ${defaultOtd.milestone}` : '定格在拍立得里的那一天'}</p>
           </div>
         </div>
       </article>
@@ -198,18 +217,18 @@ const memoryPool = JSON.stringify(
         <div class="memory-body" id="draw-memory-body">
           <img
             id="draw-img"
-            src={MEETINGS[4].gridWebp}
-            alt={getMeetingCaption(MEETINGS[4])}
+            src={defaultDraw.gridWebp}
+            alt={defaultDraw.title}
             class="memory-thumb zoomable"
             loading="lazy"
             decoding="async"
-            data-full={MEETINGS[4].webp}
-            data-caption={getMeetingCaption(MEETINGS[4])}
+            data-full={defaultDraw.webp}
+            data-caption={defaultDraw.title}
           />
           <div class="memory-text">
-            <p class="memory-date" id="draw-date">{MEETINGS[4].displayDate} · {MEETINGS[4].city}</p>
-            <h3 id="draw-title">{MEETINGS[4].ordinal} · {MEETINGS[4].event}</h3>
-            <p id="draw-note">{MEETINGS[4].note}</p>
+            <p class="memory-date" id="draw-date">{defaultDraw.displayDate} · {defaultDraw.venue}</p>
+            <h3 id="draw-title">{defaultDraw.label}</h3>
+            <p id="draw-note">{defaultDraw.milestone ? `✦ ${defaultDraw.milestone}` : `电子切册随机抽取 · 共 ${SITE.chekiCount} 张`}</p>
           </div>
         </div>
       </article>
@@ -294,38 +313,35 @@ const memoryPool = JSON.stringify(
         最近的切
         <span class="section-en">Recent Cheki</span>
       </h2>
-      <a href="/gallery/" class="section-more">查看相册 →</a>
+      <a href="/gallery/" class="section-more">查看全部 {SITE.chekiCount} 张 →</a>
     </div>
 
     <div class="filmstrip-wrap">
       <div class="filmstrip" role="list" aria-label="最近的切">
-        {RECENT_CHEKI.map((item) => {
-          const meta = IMG_META[item.src];
-          return (
-            <figure
-              class:list={['film-card', 'zoomable', { 'is-landscape': item.landscape }]}
-              role="button"
-              tabindex="0"
-              aria-label={`放大查看：${item.caption}`}
-              data-full={item.webp}
-              data-caption={item.caption}
-            >
-              <picture>
-                <source srcset={item.gridWebp} type="image/webp" />
-                <img
-                  src={item.gridWebp}
-                  alt={item.caption}
-                  width={meta?.w}
-                  height={meta?.h}
-                  loading="lazy"
-                  decoding="async"
-                  style={meta ? `background-image:url(${meta.lqip})` : undefined}
-                />
-              </picture>
-              <figcaption>{item.date}</figcaption>
-            </figure>
-          );
-        })}
+        {RECENT_CHEKI.map((item) => (
+          <figure
+            class:list={['film-card', 'zoomable', { 'is-landscape': item.landscape }]}
+            role="button"
+            tabindex="0"
+            aria-label={`放大查看：${item.caption}`}
+            data-full={item.webp}
+            data-caption={item.caption}
+          >
+            <picture>
+              <source srcset={item.gridWebp} type="image/webp" />
+              <img
+                src={item.gridWebp}
+                alt={item.caption}
+                width={item.w}
+                height={item.h}
+                loading="lazy"
+                decoding="async"
+                style={item.lqip ? `background-image:url(${item.lqip})` : undefined}
+              />
+            </picture>
+            <figcaption>{item.date}</figcaption>
+          </figure>
+        ))}
       </div>
     </div>
   </section>
@@ -390,16 +406,24 @@ const memoryPool = JSON.stringify(
         const list = JSON.parse(duo.getAttribute('data-memories') || '[]');
         if (!list.length) return;
 
-        // Compute China today's MM-DD and MM
+        const kindText = (c) => {
+          if (c.triptych) return `三拼 · ${c.pieces} 张`;
+          if (c.milestone) return `✦ ${c.milestone}`;
+          if (c.kind === 'meeting' && c.meetingN) return `见面 #${c.meetingN}`;
+          if (c.kind === 'shukudai') return '宿题切';
+          return '电切';
+        };
+
         const cn = new Date(Date.now() + 8 * 3600 * 1000);
         const mm = String(cn.getUTCMonth() + 1).padStart(2, '0');
         const dd = String(cn.getUTCDate()).padStart(2, '0');
         const md = `${mm}-${dd}`;
 
-        let otd = list.find((m) => m.date.slice(5) === md || (m.altDates || []).some((d) => d.slice(5) === md));
+        const dated = list.filter((c) => c.exactDate);
+        let otd = dated.find((c) => c.date.slice(5) === md);
         let badge = '那年今日';
         if (!otd) {
-          otd = list.find((m) => m.date.slice(5, 7) === mm || (m.altDates || []).some((d) => d.slice(5, 7) === mm));
+          otd = dated.find((c) => c.date.slice(5, 7) === mm);
           badge = '那年今月';
         }
         if (!otd) {
@@ -407,20 +431,28 @@ const memoryPool = JSON.stringify(
           badge = '初遇回忆';
         }
 
-        const applyCard = (prefix, m) => {
+        const applyCard = (prefix, c) => {
           const img = document.getElementById(`${prefix}-img`);
           const dateEl = document.getElementById(`${prefix}-date`);
           const titleEl = document.getElementById(`${prefix}-title`);
           const noteEl = document.getElementById(`${prefix}-note`);
+          const kindEl = document.getElementById(`${prefix}-kind`);
           if (img) {
-            img.src = m.gridWebp;
-            img.alt = m.caption;
-            img.setAttribute('data-full', m.webp);
-            img.setAttribute('data-caption', m.caption);
+            img.src = c.gridWebp;
+            img.alt = c.caption;
+            img.setAttribute('data-full', c.webp);
+            img.setAttribute('data-caption', c.caption);
           }
-          if (dateEl) dateEl.textContent = `${m.displayDate} · ${m.city}`;
-          if (titleEl) titleEl.textContent = `${m.ordinal} · ${m.event}`;
-          if (noteEl) noteEl.textContent = m.note;
+          if (dateEl) dateEl.textContent = `${c.displayDate} · ${c.venue || c.city}`;
+          if (titleEl) titleEl.textContent = c.label;
+          if (noteEl) {
+            const parts = [kindText(c)];
+            if (c.kind === 'meeting') parts.push('线下见面记录');
+            else if (c.kind === 'shukudai') parts.push('特别主题宿题');
+            else parts.push('电子切册收藏');
+            noteEl.textContent = parts.join(' · ');
+          }
+          if (kindEl) kindEl.textContent = kindText(c);
         };
 
         const badgeEl = document.getElementById('otd-badge');
@@ -431,11 +463,11 @@ const memoryPool = JSON.stringify(
         const drawBody = document.getElementById('draw-memory-body');
         if (drawBtn && !drawBtn.dataset.bound) {
           drawBtn.dataset.bound = '1';
-          let lastN = -1;
+          let lastId = '';
           drawBtn.addEventListener('click', () => {
-            const pool = list.filter((m) => m.n !== lastN);
+            const pool = list.filter((c) => c.id !== lastId);
             const pick = pool[Math.floor(Math.random() * pool.length)] || list[0];
-            lastN = pick.n;
+            lastId = pick.id;
             if (drawBody) {
               drawBody.classList.remove('is-flipping');
               void drawBody.offsetWidth;

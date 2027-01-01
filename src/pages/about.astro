@@ -1,10 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Comments from '../components/Comments.astro';
-import { SITE, COUPLE, STATS_META, TIMELINE, PROJECTS, GALLERY_ITEMS } from '../site.config';
-import { IMG_META } from '../data/lqip';
+import { SITE, COUPLE, STATS_META, TIMELINE, PROJECTS } from '../site.config';
+import { CHEKIS } from '../data/chekis';
 
-const wallItems = GALLERY_ITEMS.filter((i) => i.category === 'cheki').slice(0, 8);
+const wallIds = ['m01', 'm03', 'm05', 'm09', 'm10', 'm12'];
+const wallItems = [
+  ...CHEKIS.filter((c) => wallIds.includes(c.id)),
+  ...CHEKIS.filter((c) => c.milestone === '初遇 100 天' || c.milestone === '百切纪念'),
+].slice(0, 8);
 ---
 
 <BaseLayout title="关于" description="这里是我和小黛的二人世界">
@@ -97,10 +101,18 @@ const wallItems = GALLERY_ITEMS.filter((i) => i.category === 'cheki').slice(0, 8
       </div>
       <div class="countdown-card">
         <span class="countdown-kicker">
-          ♥ 初遇<span data-next-anniversary={SITE.firstMetDate}>纪念日</span>（10.18）
+          ♥ 初遇<span data-next-anniversary={SITE.firstMetDate}>二周年</span>（10.18）
         </span>
         <span class="countdown-value">
           <strong data-countdown-md={SITE.firstMetDate.slice(5)}>--</strong> 天
+        </span>
+      </div>
+      <div class="countdown-card">
+        <span class="countdown-kicker">
+          ✦ 初遇 <span data-next-hundred-label={SITE.firstMetDate}>500 天</span>
+        </span>
+        <span class="countdown-value">
+          <strong data-next-hundred-days={SITE.firstMetDate}>--</strong> 天
         </span>
       </div>
       <a href="/anniversaries.ics" download class="countdown-ics-btn">
@@ -140,36 +152,33 @@ const wallItems = GALLERY_ITEMS.filter((i) => i.category === 'cheki').slice(0, 8
         切奇墙
         <span class="section-en">Cheki Wall</span>
       </h2>
-      <a href="/gallery/" class="section-more">打开完整相册 →</a>
+      <a href="/gallery/" class="section-more">打开完整切册 ({SITE.chekiCount}) →</a>
     </div>
     <div class="cheki-wall">
-      {wallItems.map((item) => {
-        const meta = IMG_META[item.src];
-        return (
-          <figure
-            class="wall-polaroid zoomable"
-            role="button"
-            tabindex="0"
-            aria-label={`放大查看：${item.caption}`}
-            data-full={item.webp}
-            data-caption={item.caption}
-          >
-            <picture>
-              <source srcset={item.gridWebp} type="image/webp" />
-              <img
-                src={item.gridWebp}
-                alt={item.caption}
-                width={meta?.w}
-                height={meta?.h}
-                loading="lazy"
-                decoding="async"
-                style={meta ? `aspect-ratio:${meta.w}/${meta.h};background-image:url(${meta.lqip})` : undefined}
-              />
-            </picture>
-            <figcaption>{item.date}</figcaption>
-          </figure>
-        );
-      })}
+      {wallItems.map((item) => (
+        <figure
+          class="wall-polaroid zoomable"
+          role="button"
+          tabindex="0"
+          aria-label={`放大查看：${item.title}`}
+          data-full={item.webp}
+          data-caption={item.title}
+        >
+          <picture>
+            <source srcset={item.gridWebp} type="image/webp" />
+            <img
+              src={item.gridWebp}
+              alt={item.title}
+              width={item.w}
+              height={item.h}
+              loading="lazy"
+              decoding="async"
+              style={`aspect-ratio:${item.w}/${item.h};background-image:url(${item.lqip})`}
+            />
+          </picture>
+          <figcaption>{item.milestone ? `${item.displayDate} · ${item.milestone}` : item.displayDate}</figcaption>
+        </figure>
+      ))}
     </div>
   </section>
 

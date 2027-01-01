@@ -16,6 +16,7 @@ export interface Meeting {
   favorite?: boolean;
   tags: string[];
   note: string;
+  chekiCount?: number;
   chekiAdded?: number;
 }
 

@@ -2,7 +2,7 @@
 import { SITE } from '../site.config';
 ---
 
-<div id="global-pet-root" class="global-pet-root" transition:persist="global-pet" data-first-met={SITE.firstMetDate} data-birthday={SITE.birthday}>
+<div id="global-pet-root" class="global-pet-root" transition:persist="global-pet" data-first-met={SITE.firstMetDate} data-birthday={SITE.birthday} data-cheki-count={SITE.chekiCount}>
   <button type="button" class="global-pet-reopen" id="global-pet-reopen" aria-label="召唤小黛桌宠" hidden>
     ♡ 召唤小黛
   </button>
@@ -47,7 +47,7 @@ import { SITE } from '../site.config';
       return Math.max(1, todayDay - startDay + 1);
     };
 
-    const pickLine = (firstMet, birthday) => {
+    const pickLine = (firstMet, birthday, chekiCount) => {
       const { m, d } = getChinaDateParts();
       const md = `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
       const path = window.location.pathname;
@@ -59,6 +59,7 @@ import { SITE } from '../site.config';
 
       const pool = [
         `初遇第 ${days} 天啦 ♡`,
+        `已经收藏 ${chekiCount} 张切啦 ♡`,
         '今天也要闪闪发光 ✨',
         '记得喝口水休息一下喔~',
         '点我一下会有小惊喜吗？',
@@ -92,6 +93,7 @@ import { SITE } from '../site.config';
 
       const firstMet = root.getAttribute('data-first-met') || '2025-10-18';
       const birthday = root.getAttribute('data-birthday') || '04-28';
+      const chekiCount = root.getAttribute('data-cheki-count') || '133';
 
       const applyVis = (visible) => {
         pet.style.display = visible ? 'flex' : 'none';
@@ -141,7 +143,7 @@ import { SITE } from '../site.config';
         lastInteract = Date.now();
         setPose('cheer');
         cheerUntil = Date.now() + 1400;
-        const lines = pickLine(firstMet, birthday);
+        const lines = pickLine(firstMet, birthday, chekiCount);
         say(lines[0], 3200);
         spawnHeart();
       });
@@ -152,7 +154,7 @@ import { SITE } from '../site.config';
         localStorage.setItem(STORAGE_CLICKS, String(clicks));
         setPose('cheer');
         cheerUntil = Date.now() + 1600;
-        const lines = pickLine(firstMet, birthday);
+        const lines = pickLine(firstMet, birthday, chekiCount);
         const line = lines[Math.floor(Math.random() * lines.length)];
         say(clicks % 5 === 0 ? `${line}（已戳 ${clicks} 次）` : line, 3200);
         spawnHeart();
@@ -179,7 +181,7 @@ import { SITE } from '../site.config';
         sessionStorage.setItem('xiaodai-gp-greeted', '1');
         setTimeout(() => {
           if (pet.style.display !== 'none' && !window.location.pathname.startsWith('/pet')) {
-            const lines = pickLine(firstMet, birthday);
+            const lines = pickLine(firstMet, birthday, chekiCount);
             say(lines[0], 3600);
           }
         }, 1200);

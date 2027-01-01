@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { MEETINGS, CITY_INFO, getCityStats, getMeetingCaption } from '../data/meetings';
+import { getMeetingChekiCount } from '../data/chekis';
 
 const cityStats = getCityStats();
 const routePoints = MEETINGS.map((m) => {
@@ -13,12 +14,17 @@ const mapPayload = JSON.stringify(
     name: info.name,
     province: info.province,
     desc: info.desc,
+    totalChekis: MEETINGS.filter((m) => m.city === info.name).reduce(
+      (sum, m) => sum + getMeetingChekiCount(m.n),
+      0
+    ),
     meetings: MEETINGS.filter((m) => m.city === info.name).map((m) => ({
       ordinal: m.ordinal,
       displayDate: m.displayDate,
       venue: m.venue,
       event: m.event,
       note: m.note,
+      chekiCount: getMeetingChekiCount(m.n),
       gridWebp: m.gridWebp,
       webp: m.webp,
       caption: getMeetingCaption(m),
@@ -149,7 +155,7 @@ const mapPayload = JSON.stringify(
           const data = cities.find((c) => c.name === cityName) || cities[0];
           if (!data) return;
           titleEl.textContent = `${data.name} · ${data.province}`;
-          countEl.textContent = `${data.meetings.length} 次见面`;
+          countEl.textContent = `${data.meetings.length} 次见面 · ${data.totalChekis} 张现场切`;
           descEl.textContent = data.desc;
 
           document.querySelectorAll('.map-pin').forEach((p) => {
@@ -176,7 +182,7 @@ const mapPayload = JSON.stringify(
             info.className = 'map-memory-info';
             const date = document.createElement('span');
             date.className = 'map-memory-date';
-            date.textContent = m.displayDate;
+            date.textContent = `${m.displayDate} · 共 ${m.chekiCount} 张现场切`;
             const title = document.createElement('h3');
             title.textContent = `${m.ordinal} · ${m.event}`;
             const note = document.createElement('p');

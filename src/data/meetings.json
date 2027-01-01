@@ -11,8 +11,14 @@
     "webp": "/images/posts/meetings-with-xiaodai/01.webp?v=2",
     "gridWebp": "/images/posts/meetings-with-xiaodai/01-600.webp?v=2",
     "landscape": true,
-    "tags": ["小黛", "见面", "拍立得", "哈尔滨"],
-    "note": "故事从哈尔滨的第一张切开始。"
+    "tags": [
+      "小黛",
+      "见面",
+      "拍立得",
+      "哈尔滨"
+    ],
+    "note": "故事从哈尔滨的第一张切开始。",
+    "chekiCount": 1
   },
   {
     "n": 2,
@@ -26,24 +32,38 @@
     "webp": "/images/posts/meetings-with-xiaodai/02.webp",
     "gridWebp": "/images/posts/meetings-with-xiaodai/02-600.webp",
     "landscape": false,
-    "tags": ["小黛", "见面", "拍立得", "长春"],
-    "note": "第二次见面，刚好赶上圣诞节。"
+    "tags": [
+      "小黛",
+      "见面",
+      "拍立得",
+      "长春"
+    ],
+    "note": "第二次见面，刚好赶上圣诞节。",
+    "chekiCount": 1
   },
   {
     "n": 3,
     "ordinal": "第三次",
     "date": "2025-12-31",
-    "altDates": ["2026-01-01"],
+    "altDates": [
+      "2026-01-01"
+    ],
     "displayDate": "2025.12.31-2026.1.1",
     "city": "长春",
-    "venue": "长春",
+    "venue": "长春木西有戏",
     "event": "跨年夜",
     "photo": "/images/posts/meetings-with-xiaodai/03.jpg",
     "webp": "/images/posts/meetings-with-xiaodai/03.webp?v=2",
     "gridWebp": "/images/posts/meetings-with-xiaodai/03-600.webp?v=2",
     "landscape": true,
-    "tags": ["小黛", "见面", "拍立得", "长春"],
-    "note": "从 2025 走到 2026 的跨年夜。"
+    "tags": [
+      "小黛",
+      "见面",
+      "拍立得",
+      "长春"
+    ],
+    "note": "从 2025 走到 2026 的跨年夜。",
+    "chekiCount": 4
   },
   {
     "n": 4,
@@ -57,8 +77,15 @@
     "webp": "/images/posts/meetings-with-xiaodai/04.webp",
     "gridWebp": "/images/posts/meetings-with-xiaodai/04-600.webp",
     "landscape": false,
-    "tags": ["小黛", "见面", "拍立得", "长春", "Livehouse"],
-    "note": "镜头里也留下了第一组舞台照片。"
+    "tags": [
+      "小黛",
+      "见面",
+      "拍立得",
+      "长春",
+      "Livehouse"
+    ],
+    "note": "镜头里也留下了第一组舞台照片。",
+    "chekiCount": 10
   },
   {
     "n": 5,
@@ -73,8 +100,15 @@
     "gridWebp": "/images/posts/meetings-with-xiaodai/05-600.webp",
     "landscape": false,
     "favorite": true,
-    "tags": ["小黛", "见面", "拍立得", "长春", "Livehouse"],
-    "note": "特别的一天，有易拉宝、舞台和满场星光。"
+    "tags": [
+      "小黛",
+      "见面",
+      "拍立得",
+      "长春",
+      "Livehouse"
+    ],
+    "note": "特别的一天，有易拉宝、舞台和满场星光。",
+    "chekiCount": 11
   },
   {
     "n": 6,
@@ -82,14 +116,20 @@
     "date": "2026-05-02",
     "displayDate": "2026.05.02",
     "city": "长春",
-    "venue": "长春",
+    "venue": "长春乐活 Livehouse",
     "event": "五月长春",
     "photo": "/images/posts/meetings-with-xiaodai/06.jpg",
     "webp": "/images/posts/meetings-with-xiaodai/06.webp",
     "gridWebp": "/images/posts/meetings-with-xiaodai/06-600.webp",
     "landscape": false,
-    "tags": ["小黛", "见面", "拍立得", "长春"],
-    "note": "五一假期和你的见面。"
+    "tags": [
+      "小黛",
+      "见面",
+      "拍立得",
+      "长春"
+    ],
+    "note": "五一假期和你的见面。",
+    "chekiCount": 4
   },
   {
     "n": 7,
@@ -103,8 +143,14 @@
     "webp": "/images/posts/meetings-with-xiaodai/07.webp",
     "gridWebp": "/images/posts/meetings-with-xiaodai/07-600.webp",
     "landscape": false,
-    "tags": ["小黛", "见面", "拍立得", "长春"],
-    "note": "连着第二天的长春运动会特别场。"
+    "tags": [
+      "小黛",
+      "见面",
+      "拍立得",
+      "长春"
+    ],
+    "note": "连着第二天的长春运动会特别场。",
+    "chekiCount": 4
   },
   {
     "n": 8,
@@ -112,14 +158,20 @@
     "date": "2026-05-23",
     "displayDate": "2026.05.23",
     "city": "长春",
-    "venue": "长春",
+    "venue": "长春国营",
     "event": "五月再见",
     "photo": "/images/posts/meetings-with-xiaodai/08.jpg",
     "webp": "/images/posts/meetings-with-xiaodai/08.webp",
     "gridWebp": "/images/posts/meetings-with-xiaodai/08-600.webp",
     "landscape": false,
-    "tags": ["小黛", "见面", "拍立得", "长春"],
-    "note": "见面最多的五月，第三次奔赴你。"
+    "tags": [
+      "小黛",
+      "见面",
+      "拍立得",
+      "长春"
+    ],
+    "note": "见面最多的五月，第三次奔赴你。",
+    "chekiCount": 5
   },
   {
     "n": 9,
@@ -127,14 +179,20 @@
     "date": "2026-06-06",
     "displayDate": "2026.06.06",
     "city": "沈阳",
-    "venue": "沈阳",
+    "venue": "沈阳 DOlive house",
     "event": "沈阳远征 D1",
     "photo": "/images/posts/meetings-with-xiaodai/09.jpg",
     "webp": "/images/posts/meetings-with-xiaodai/09.webp",
     "gridWebp": "/images/posts/meetings-with-xiaodai/09-600.webp",
     "landscape": false,
-    "tags": ["小黛", "见面", "拍立得", "沈阳"],
-    "note": "沈阳远征第一天。"
+    "tags": [
+      "小黛",
+      "见面",
+      "拍立得",
+      "沈阳"
+    ],
+    "note": "沈阳远征第一天。",
+    "chekiCount": 4
   },
   {
     "n": 10,
@@ -142,14 +200,20 @@
     "date": "2026-06-07",
     "displayDate": "2026.06.07",
     "city": "沈阳",
-    "venue": "沈阳",
+    "venue": "沈阳 DOlive house",
     "event": "沈阳远征 D2",
     "photo": "/images/posts/meetings-with-xiaodai/10.jpg",
     "webp": "/images/posts/meetings-with-xiaodai/10.webp",
     "gridWebp": "/images/posts/meetings-with-xiaodai/10-600.webp",
     "landscape": false,
-    "tags": ["小黛", "见面", "拍立得", "沈阳"],
-    "note": "沈阳连着见面的第二天，也留下了那张主拍立得。"
+    "tags": [
+      "小黛",
+      "见面",
+      "拍立得",
+      "沈阳"
+    ],
+    "note": "沈阳连着见面的第二天，也留下了那张主拍立得。",
+    "chekiCount": 9
   },
   {
     "n": 11,
@@ -157,14 +221,21 @@
     "date": "2026-08-22",
     "displayDate": "2026.08.22",
     "city": "长春",
-    "venue": "长春",
+    "venue": "长春新音浪",
     "event": "空时纪行&白夜残响2m",
     "photo": "/images/posts/meetings-with-xiaodai/11.jpg",
     "webp": "/images/posts/meetings-with-xiaodai/11.webp",
     "gridWebp": "/images/posts/meetings-with-xiaodai/11-600.webp",
     "landscape": false,
-    "tags": ["小黛", "见面", "拍立得", "长春", "Livehouse"],
-    "note": "夏日里的双团联演。"
+    "tags": [
+      "小黛",
+      "见面",
+      "拍立得",
+      "长春",
+      "Livehouse"
+    ],
+    "note": "夏日里的双团联演。",
+    "chekiCount": 13
   },
   {
     "n": 12,
@@ -172,13 +243,20 @@
     "date": "2026-08-23",
     "displayDate": "2026.08.23",
     "city": "长春",
-    "venue": "长春",
+    "venue": "长春新音浪",
     "event": "好崩溃出道",
     "photo": "/images/posts/meetings-with-xiaodai/12.jpg",
     "webp": "/images/posts/meetings-with-xiaodai/12.webp",
     "gridWebp": "/images/posts/meetings-with-xiaodai/12-600.webp",
     "landscape": false,
-    "tags": ["小黛", "见面", "拍立得", "长春", "Livehouse"],
-    "note": "见证小黛新的舞台起点。"
+    "tags": [
+      "小黛",
+      "见面",
+      "拍立得",
+      "长春",
+      "Livehouse"
+    ],
+    "note": "见证小黛新的舞台起点。",
+    "chekiCount": 12
   }
 ]

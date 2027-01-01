@@ -2619,7 +2619,7 @@ body.has-splash-bg .site-footer {
 .countdown-strip {
   margin-top: 14px;
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
   gap: 12px;
   align-items: stretch;
 }
@@ -2745,14 +2745,22 @@ body.has-splash-bg .quick-banner-sub {
 }
 
 .memory-thumb {
-  width: 82px;
+  width: 92px;
   height: 112px;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 8px;
+  padding: 3px;
   flex-shrink: 0;
   cursor: zoom-in;
   box-shadow: var(--shadow-sm);
-  background: var(--surface-subtle);
+  background: var(--polaroid-bg);
+}
+
+.memory-type-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .memory-text {
@@ -3025,10 +3033,12 @@ body.has-splash-bg .quick-banner-sub {
 }
 
 .map-memory-thumb {
-  width: 60px;
-  height: 78px;
+  width: 68px;
+  height: 82px;
   border-radius: 6px;
-  object-fit: cover;
+  padding: 2px;
+  object-fit: contain;
+  background: var(--polaroid-bg);
   flex-shrink: 0;
   cursor: zoom-in;
 }
@@ -3364,4 +3374,194 @@ body.has-splash-bg .quick-banner-sub {
 @keyframes easterRise {
   0% { opacity: 0.95; transform: translateY(0) scale(0.8); }
   100% { opacity: 0; transform: translateY(-62vh) scale(1.35) rotate(16deg); }
+}
+
+/* =====================================================================
+   Phase 4: Electronic Cheki Album, Orientation Filters, Triptych & 2x2 Stats
+   ===================================================================== */
+
+.filter-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -10px 0 22px;
+}
+
+.filter-subpill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.filter-subpill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.filter-subpill.active {
+  background: var(--accent-soft);
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--tag-text);
+}
+
+.gallery-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.gallery-meta-row .gallery-date {
+  display: inline;
+  margin-bottom: 0;
+}
+
+.gallery-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.gallery-badge.milestone {
+  color: #FFFFFF;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.gallery-item.is-triptych {
+  border-color: var(--accent);
+  background: #FAF6F7;
+  box-shadow: 0 8px 24px rgba(214, 63, 100, 0.16);
+}
+
+:root[data-theme='dark'] .gallery-item.is-triptych {
+  background: #231D22;
+}
+
+.gallery-more-wrap {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.gallery-more-wrap[hidden] {
+  display: none !important;
+}
+
+.dex-cheki-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(214, 63, 100, 0.92);
+  color: #FFFFFF;
+}
+
+.stats-charts-grid.stats-charts-2x2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.q-bar-sub {
+  font-size: 10px;
+  color: var(--tag-text);
+  font-weight: 600;
+}
+
+.hm-sub {
+  font-size: 11px;
+  opacity: 0.9;
+  min-height: 15px;
+}
+
+.wrapped-milestones-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.wrapped-milestone-card {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  cursor: zoom-in;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wrapped-milestone-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.wrapped-milestone-card.is-triptych {
+  border-color: var(--accent);
+}
+
+.wrapped-milestone-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  background: var(--surface-subtle);
+}
+
+.wrapped-milestone-card figcaption {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.wrapped-milestone-card figcaption strong {
+  color: var(--text);
+  font-family: var(--font-display);
+}
+
+@media (max-width: 900px) {
+  .countdown-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+  .stats-charts-grid.stats-charts-2x2 {
+    grid-template-columns: 1fr;
+  }
+  .wrapped-milestones-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .countdown-strip {
+    grid-template-columns: 1fr;
+  }
 }

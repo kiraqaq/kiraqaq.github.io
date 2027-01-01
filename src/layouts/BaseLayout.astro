@@ -245,6 +245,21 @@ const isActive = (href: string) =>
             const cnNums = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
             el.textContent = cnNums[n] ? `${cnNums[n]}周年` : `${n} 周年`;
           });
+          document.querySelectorAll('[data-next-hundred-days]').forEach((el) => {
+            const startStr = el.getAttribute('data-next-hundred-days');
+            if (!startStr) return;
+            const days = calcChinaDays(startStr, nowMs);
+            const target = days % 100 === 0 ? days : Math.ceil(days / 100) * 100;
+            const remain = target - days;
+            el.textContent = remain === 0 ? '就是今天!' : String(remain);
+          });
+          document.querySelectorAll('[data-next-hundred-label]').forEach((el) => {
+            const startStr = el.getAttribute('data-next-hundred-label');
+            if (!startStr) return;
+            const days = calcChinaDays(startStr, nowMs);
+            const target = days % 100 === 0 ? days : Math.ceil(days / 100) * 100;
+            el.textContent = `${target} 天`;
+          });
         };
 
         const scheduleNextChinaMidnight = () => {

@@ -1,31 +1,34 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE, PROJECTS } from '../site.config';
-import { getYearStats, getMeetingCaption } from '../data/meetings';
+import { getMeetingCaption } from '../data/meetings';
+import { getYearChekiSummary, getMeetingChekiCount } from '../data/chekis';
 
-const stats = getYearStats(2026);
-const maxMonthCount = Math.max(1, ...stats.monthly.map((m) => m.count));
+const stats = getYearChekiSummary(2026);
+const maxMonthChekis = Math.max(1, ...stats.monthly.map((m) => m.chekis));
 const fav = stats.favorite;
 const serialized = JSON.stringify({
   year: stats.year,
   meetings: stats.totalMeetings,
-  cheki: SITE.chekiCount,
+  yearChekis: stats.yearChekis,
+  totalChekis: SITE.chekiCount,
   cities: stats.uniqueCities,
   km: stats.totalKm,
   projects: PROJECTS.length,
   topCity: stats.topCity,
-  topMonth: stats.topMonth,
-  favPhoto: fav.webp,
-  favTitle: `${fav.displayDate} · ${fav.event}`,
-  monthly: stats.monthly.map((m) => m.count),
+  topChekiMonth: stats.topChekiMonth,
+  topChekiMonthCount: stats.topChekiMonthCount,
+  monthlyChekis: stats.monthly.map((m) => m.chekis),
 });
 ---
 
-<BaseLayout title="2026 年度回顾" description="天奇与小黛的 2026 年度回顾：见面次数、月度热力图、跨城里程与最爱拍立得">
+<BaseLayout title="2026 年度回顾" description="天奇与小黛的 2026 年度回顾：见面次数、收切统计、双维度月度热力图、高光切与跨城里程">
   <header class="page-header">
     <p class="wrapped-eyebrow">YEAR IN REVIEW · 2026</p>
     <h1 class="page-title">我们的 2026 年度回顾 ✨</h1>
-    <p class="page-desc">把 2026 年里每一次奔赴、每一场舞台和每一张切，都好好封存进这份年度报告。</p>
+    <p class="page-desc">
+      这一年一共线下见面 <strong>{stats.totalMeetings}</strong> 次，收录 <strong>{stats.yearChekis}</strong> 张切（含见面现场 {stats.yearMeetingChekis} · 电切 {stats.yearSoloChekis} · 宿题 {stats.yearShukudaiChekis}）。
+    </p>
   </header>
 
   <!-- Big Stats Poster -->
@@ -33,15 +36,15 @@ const serialized = JSON.stringify({
     <div class="wrapped-stats-grid">
       <div class="wrapped-stat primary">
         <span class="wrapped-num">{stats.totalMeetings}</span>
-        <span class="wrapped-label">2026 年见面次数</span>
+        <span class="wrapped-label">2026 年见面次数（严格按见面记录）</span>
       </div>
-      <div class="wrapped-stat">
-        <span class="wrapped-num">{SITE.chekiCount}</span>
-        <span class="wrapped-label">累计切数</span>
+      <div class="wrapped-stat primary">
+        <span class="wrapped-num">{stats.yearChekis}</span>
+        <span class="wrapped-label">2026 年收切数（累计 {SITE.chekiCount} 张）</span>
       </div>
       <div class="wrapped-stat">
         <span class="wrapped-num">{stats.uniqueCities}</span>
-        <span class="wrapped-label">奔赴城市（{stats.cities.join(' / ')}）</span>
+        <span class="wrapped-label">见面奔赴城市（{stats.cities.join(' / ')}）</span>
       </div>
       <div class="wrapped-stat">
         <span class="wrapped-num">~{stats.totalKm}</span>
@@ -49,11 +52,11 @@ const serialized = JSON.stringify({
       </div>
       <div class="wrapped-stat">
         <span class="wrapped-num">{stats.topCity}</span>
-        <span class="wrapped-label">最常去的城市 ({stats.topCityCount}次)</span>
+        <span class="wrapped-label">最常去见面城市 ({stats.topCityCount}次)</span>
       </div>
       <div class="wrapped-stat">
-        <span class="wrapped-num">{PROJECTS.length}</span>
-        <span class="wrapped-label">专属作品上线</span>
+        <span class="wrapped-num">{stats.topChekiMonth} 月</span>
+        <span class="wrapped-label">收切最多月份 ({stats.topChekiMonthCount} 张)</span>
       </div>
     </div>
 
@@ -61,32 +64,80 @@ const serialized = JSON.stringify({
       <button type="button" class="btn btn-primary" id="save-wrapped-btn" data-wrapped={serialized}>
         保存年度卡片为图片 ↓
       </button>
-      <a href="/map/" class="btn">查看足迹地图 →</a>
+      <a href="/gallery/" class="btn">浏览电子切册 ({SITE.chekiCount}) →</a>
+      <a href="/map/" class="btn btn-subtle">查看足迹地图 →</a>
     </div>
   </section>
 
-  <!-- 12-Month Rose Heatmap -->
+  <!-- 12-Month Dual Rose Heatmap -->
   <section class="section reveal">
     <div class="section-head">
       <h2 class="section-title">
         <span class="section-heart" aria-hidden="true">♡</span>
-        月度见面热力图
+        月度收切与见面热力图
         <span class="section-en">Monthly Heatmap</span>
       </h2>
-      <span class="section-more">最多：{stats.topMonth} 月 ({stats.topMonthCount} 次)</span>
+      <span class="section-more">峰值：{stats.topChekiMonth} 月 ({stats.topChekiMonthCount} 张切)</span>
     </div>
     <div class="heatmap-grid">
       {stats.monthly.map((m) => {
-        const level = m.count === 0 ? 0 : Math.min(3, Math.ceil((m.count / maxMonthCount) * 3));
+        const level = m.chekis === 0 ? 0 : Math.min(3, Math.ceil((m.chekis / maxMonthChekis) * 3));
+        const tip = [
+          `${m.month}月：${m.chekis} 张切`,
+          m.meetings > 0 ? `${m.meetings} 次见面（${m.meetingEvents.join('、')}）` : '无线下见面记录',
+        ].join(' · ');
         return (
-          <div class:list={['heatmap-cell', `level-${level}`]} title={m.events.length ? `${m.month}月：${m.events.join('、')}` : `${m.month}月：无记录`}>
+          <div class:list={['heatmap-cell', `level-${level}`]} title={tip}>
             <span class="hm-month">{m.month}月</span>
-            <span class="hm-count">{m.count > 0 ? `${m.count} 次` : '·'}</span>
+            <span class="hm-count">{m.chekis > 0 ? `${m.chekis} 张` : '·'}</span>
+            <span class="hm-sub">{m.meetings > 0 ? `${m.meetings} 次见面` : '\u00a0'}</span>
           </div>
         );
       })}
     </div>
   </section>
+
+  <!-- 2026 Milestone Chekis -->
+  {stats.milestones.length > 0 && (
+    <section class="section reveal">
+      <div class="section-head">
+        <h2 class="section-title">
+          <span class="section-heart" aria-hidden="true">♡</span>
+          2026 高光切
+          <span class="section-en">Milestones</span>
+        </h2>
+      </div>
+      <div class="wrapped-milestones-grid">
+        {stats.milestones.map((c) => (
+          <figure
+            class:list={['wrapped-milestone-card', 'zoomable', { 'is-triptych': c.triptych }]}
+            role="button"
+            tabindex="0"
+            data-full={c.webp}
+            data-caption={c.title}
+          >
+            <picture>
+              <source srcset={c.gridWebp} type="image/webp" />
+              <img
+                src={c.gridWebp}
+                alt={c.title}
+                width={c.w}
+                height={c.h}
+                loading="lazy"
+                decoding="async"
+                style={`aspect-ratio:${c.w}/${c.h};background-image:url(${c.lqip})`}
+              />
+            </picture>
+            <figcaption>
+              <span class="gallery-badge milestone">✦ {c.milestone}</span>
+              <strong>{c.displayDate}</strong>
+              <span>{c.label}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
 
   <!-- Annual Favorite Cheki -->
   <section class="section reveal">
@@ -113,7 +164,7 @@ const serialized = JSON.stringify({
       </figure>
       <div class="wrapped-fav-copy">
         <p class="wrapped-fav-date">{fav.displayDate} · {fav.venue}</p>
-        <h3>{fav.event}</h3>
+        <h3>{fav.event}（当天共 {getMeetingChekiCount(fav.n)} 张切）</h3>
         <p>{fav.note}</p>
         <a href="/gallery/" class="btn btn-subtle btn-sm">去相册看更多 →</a>
       </div>
@@ -134,7 +185,7 @@ const serialized = JSON.stringify({
         <li class="timeline-item">
           <div>
             <span class="timeline-date">{m.displayDate}</span>
-            <span class="timeline-place">· {m.city}</span>
+            <span class="timeline-place">· {m.city} · 共 {getMeetingChekiCount(m.n)} 张现场切</span>
           </div>
           <h3 class="timeline-title">{m.ordinal} · {m.event}</h3>
           <p class="timeline-note">{m.note}</p>
@@ -162,20 +213,17 @@ const serialized = JSON.stringify({
             canvas.height = H;
             const ctx = canvas.getContext('2d');
 
-            // Warm pink gradient
             const grad = ctx.createLinearGradient(0, 0, W, H);
             grad.addColorStop(0, '#FFF6F8');
             grad.addColorStop(1, '#FCE3EC');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, W, H);
 
-            // Soft glow
             ctx.fillStyle = 'rgba(240, 98, 133, 0.14)';
             ctx.beginPath();
             ctx.arc(900, 180, 260, 0, Math.PI * 2);
             ctx.fill();
 
-            // Title
             ctx.fillStyle = '#BA3052';
             ctx.font = 'bold 34px "LXGW WenKai", "Microsoft YaHei", sans-serif';
             ctx.fillText('YEAR IN REVIEW · 2026', 80, 120);
@@ -188,14 +236,13 @@ const serialized = JSON.stringify({
             ctx.font = '30px "LXGW WenKai", "Microsoft YaHei", sans-serif';
             ctx.fillText('天奇 ♥ 小黛 · 闪闪发光的一年', 80, 268);
 
-            // Stat cards
             const cards = [
-              { num: `${d.meetings}`, label: '见面次数' },
-              { num: `${d.cheki}`, label: '累计切数' },
-              { num: `${d.cities}`, label: '奔赴城市' },
+              { num: `${d.meetings}`, label: '线下见面次数' },
+              { num: `${d.yearChekis}`, label: `2026 收切（累计 ${d.totalChekis}）` },
+              { num: `${d.cities}`, label: '见面奔赴城市' },
               { num: `~${d.km}`, label: '跨城里程 km' },
               { num: d.topCity, label: '最常去城市' },
-              { num: `${d.topMonth}月`, label: '见面最多月' },
+              { num: `${d.topChekiMonth}月`, label: `收切最多 (${d.topChekiMonthCount}张)` },
             ];
             cards.forEach((c, i) => {
               const col = i % 2;
@@ -214,28 +261,32 @@ const serialized = JSON.stringify({
               ctx.font = 'bold 68px ui-monospace, Consolas, monospace';
               ctx.fillText(String(c.num), x + 36, y + 92);
               ctx.fillStyle = '#7E6670';
-              ctx.font = '26px "Microsoft YaHei", sans-serif';
+              ctx.font = '24px "Microsoft YaHei", sans-serif';
               ctx.fillText(c.label, x + 36, y + 134);
             });
 
-            // Mini monthly bar chart
             ctx.fillStyle = '#24191D';
             ctx.font = 'bold 30px "Microsoft YaHei", sans-serif';
-            ctx.fillText('月度见面分布', 80, 965);
-            const maxV = Math.max(1, ...(d.monthly || [1]));
-            (d.monthly || []).forEach((cnt, idx) => {
+            ctx.fillText('月度收切分布（张）', 80, 965);
+            const arr = d.monthlyChekis || [];
+            const maxV = Math.max(1, ...arr);
+            arr.forEach((cnt, idx) => {
               const bx = 80 + idx * 78;
-              const bh = Math.round((cnt / maxV) * 160);
+              const bh = Math.round((cnt / maxV) * 165);
               ctx.fillStyle = cnt > 0 ? '#D63F64' : '#F0DCE2';
               ctx.beginPath();
-              ctx.roundRect(bx, 1180 - Math.max(16, bh), 52, Math.max(16, bh), 12);
+              ctx.roundRect(bx, 1185 - Math.max(14, bh), 52, Math.max(14, bh), 12);
               ctx.fill();
+              if (cnt > 0) {
+                ctx.fillStyle = '#BA3052';
+                ctx.font = 'bold 18px ui-monospace, Consolas, monospace';
+                ctx.fillText(String(cnt), bx + (cnt >= 10 ? 14 : 20), 1185 - Math.max(14, bh) - 8);
+              }
               ctx.fillStyle = '#7E6670';
               ctx.font = '20px "Microsoft YaHei", sans-serif';
-              ctx.fillText(`${idx + 1}`, bx + 18, 1216);
+              ctx.fillText(`${idx + 1}`, bx + 18, 1220);
             });
 
-            // Footer
             ctx.fillStyle = '#6B555D';
             ctx.font = '28px "LXGW WenKai", "Microsoft YaHei", sans-serif';
             ctx.fillText('Made with ♥ by 天奇，for 小黛  ·  kiraqaq.github.io', 80, 1340);

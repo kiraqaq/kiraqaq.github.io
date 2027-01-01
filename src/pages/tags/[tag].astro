@@ -96,9 +96,12 @@ const formatDate = (d: Date) =>
       <div class="gallery-grid">
         {photos.map((item) => {
           const meta = IMG_META[item.src];
+          const w = item.w ?? meta?.w;
+          const h = item.h ?? meta?.h;
+          const lqip = item.lqip ?? meta?.lqip;
           return (
             <figure
-              class="gallery-item zoomable"
+              class:list={['gallery-item', 'zoomable', { 'is-triptych': item.triptych }]}
               role="button"
               tabindex="0"
               aria-label={`放大查看：${item.caption}`}
@@ -110,11 +113,11 @@ const formatDate = (d: Date) =>
                 <img
                   src={item.gridWebp}
                   alt={item.caption}
-                  width={meta?.w}
-                  height={meta?.h}
+                  width={w}
+                  height={h}
                   loading="lazy"
                   decoding="async"
-                  style={meta ? `aspect-ratio:${meta.w}/${meta.h};background-image:url(${meta.lqip})` : undefined}
+                  style={w && h ? `aspect-ratio:${w}/${h};${lqip ? `background-image:url(${lqip})` : ''}` : undefined}
                 />
               </picture>
               <figcaption>

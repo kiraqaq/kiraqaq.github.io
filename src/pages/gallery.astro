@@ -2,39 +2,74 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE, GALLERY_ITEMS } from '../site.config';
 import { IMG_META } from '../data/lqip';
-import { MEETINGS, getCityStats, getQuarterStats, getMeetingCaption } from '../data/meetings';
+import { MEETINGS, getCityStats, getMeetingCaption } from '../data/meetings';
+import {
+  getChekiBreakdown,
+  getChekiCumulativeMonthly,
+  getChekiQuarterStats,
+  getMeetingChekiCount,
+} from '../data/chekis';
+
+const breakdown = getChekiBreakdown();
+const meetingCards = GALLERY_ITEMS.filter((i) => i.category === 'meeting').length;
+const soloCards = GALLERY_ITEMS.filter((i) => i.category === 'solo').length;
+const shukudaiCards = GALLERY_ITEMS.filter((i) => i.category === 'shukudai').length;
+const stageCards = GALLERY_ITEMS.filter((i) => i.category === 'stage').length;
+const memoryCards = GALLERY_ITEMS.filter((i) => i.category === 'memory').length;
 
 const filters = [
   { key: 'all', label: `全部 (${GALLERY_ITEMS.length})` },
-  { key: 'cheki', label: `见面拍立得 (${GALLERY_ITEMS.filter((i) => i.category === 'cheki').length})` },
-  { key: 'stage', label: `Livehouse 舞台 (${GALLERY_ITEMS.filter((i) => i.category === 'stage').length})` },
-  { key: 'memory', label: `日常回忆 (${GALLERY_ITEMS.filter((i) => i.category === 'memory').length})` },
+  { key: 'meeting', label: `见面现场切 (${meetingCards} · ${breakdown.meeting}张)` },
+  { key: 'solo', label: `电切/远程切 (${soloCards})` },
+  { key: 'shukudai', label: `宿题 & 御守 (${shukudaiCards})` },
+  { key: 'stage', label: `Livehouse 舞台 (${stageCards})` },
+  { key: 'memory', label: `日常回忆 (${memoryCards})` },
+];
+
+const orientFilters = [
+  { key: 'all', label: '全部版式' },
+  { key: 'portrait', label: `竖版 (${GALLERY_ITEMS.filter((i) => i.orientation === 'portrait').length})` },
+  { key: 'landscape', label: `横版 (${GALLERY_ITEMS.filter((i) => i.orientation === 'landscape').length})` },
+  { key: 'triptych', label: `三拼合集 (${GALLERY_ITEMS.filter((i) => i.orientation === 'triptych').length})` },
 ];
 
 const cityStats = getCityStats();
-const quarterStats = getQuarterStats();
-const maxQuarter = Math.max(1, ...quarterStats.map((q) => q.count));
+const quarterStats = getChekiQuarterStats();
+const maxQuarter = Math.max(1, ...quarterStats.map((q) => q.chekis));
 
-// Cumulative meetings line chart points
-const chartW = 360;
-const chartH = 160;
-const padX = 28;
-const padY = 20;
-const linePoints = MEETINGS.map((m, idx) => {
-  const x = padX + (idx / Math.max(1, MEETINGS.length - 1)) * (chartW - padX * 2);
-  const y = chartH - padY - ((idx + 1) / MEETINGS.length) * (chartH - padY * 2);
-  return { x: Math.round(x), y: Math.round(y), n: m.n, date: m.displayDate.slice(5) };
+// Cumulative cheki growth chart (2025.10 -> 2026.12)
+const cumPoints = getChekiCumulativeMonthly();
+const maxCum = Math.max(1, cumPoints[cumPoints.length - 1]?.cumulative ?? 1);
+const chartW = 420;
+const chartH = 185;
+const padX = 32;
+const padY = 22;
+const linePoints = cumPoints.map((pt, idx) => {
+  const x = padX + (idx / Math.max(1, cumPoints.length - 1)) * (chartW - padX * 2);
+  const y = chartH - padY - (pt.cumulative / maxCum) * (chartH - padY * 2);
+  return { x: Math.round(x), y: Math.round(y), ...pt };
 });
 const polyline = linePoints.map((p) => `${p.x},${p.y}`).join(' ');
 const areaPath = `M${linePoints[0].x},${chartH - padY} L${linePoints.map((p) => `${p.x},${p.y}`).join(' L')} L${linePoints[linePoints.length - 1].x},${chartH - padY} Z`;
+const hundredY = Math.round(chartH - padY - (100 / maxCum) * (chartH - padY * 2));
+const hundredPoint = linePoints.find((p) => p.cumulative >= 100);
+
+const kindStats = [
+  { label: '见面现场切', count: breakdown.meeting, pct: Math.round((breakdown.meeting / breakdown.totalPieces) * 100) },
+  { label: '电切 / 远程切', count: breakdown.solo, pct: Math.round((breakdown.solo / breakdown.totalPieces) * 100) },
+  { label: '宿题 & 御守', count: breakdown.shukudai, pct: Math.round((breakdown.shukudai / breakdown.totalPieces) * 100) },
+];
 
 const futureSlots = [13, 14, 15, 16];
+const INITIAL_LIMIT = 36;
 ---
 
-<BaseLayout title="相册与切奇图鉴" description="天奇与小黛的拍立得瀑布流相册、切奇图鉴与统计图表">
+<BaseLayout title="相册与电子切册" description={`天奇与小黛的电子切册、拍立得瀑布流相册、切奇图鉴与统计（共 ${SITE.chekiCount} 张切）`}>
   <header class="page-header">
-    <h1 class="page-title">♡ 我们的相册</h1>
-    <p class="page-desc">收录每一次见面的拍立得、Livehouse 舞台光影与日常回忆，可切换至「切奇图鉴 & 统计」。</p>
+    <h1 class="page-title">♡ 我们的相册与电子切册</h1>
+    <p class="page-desc">
+      收录 {SITE.chekiCount} 张切（见面现场 {breakdown.meeting} · 电切 {breakdown.solo} · 宿题/御守 {breakdown.shukudai}），区分竖版、横版与三拼合集，并可切换至「切奇图鉴 &amp; 统计」。
+    </p>
   </header>
 
   <!-- View Mode Switcher -->
@@ -63,16 +98,43 @@ const futureSlots = [13, 14, 15, 16];
       ))}
     </div>
 
+    <div class="filter-subbar" role="tablist" aria-label="版式筛选">
+      {orientFilters.map((f, idx) => (
+        <button
+          type="button"
+          class:list={['filter-subpill', 'orient-filter-pill', { active: idx === 0 }]}
+          data-orient={f.key}
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+        >
+          {f.label}
+        </button>
+      ))}
+    </div>
+
     <div class="gallery-grid" id="gallery-grid">
       {GALLERY_ITEMS.map((item, idx) => {
         const meta = IMG_META[item.src];
+        const w = item.w ?? meta?.w;
+        const h = item.h ?? meta?.h;
+        const lqip = item.lqip ?? meta?.lqip;
+        const isInitialHidden = idx >= INITIAL_LIMIT;
         return (
           <figure
-            class="gallery-item zoomable"
+            class:list={[
+              'gallery-item',
+              'zoomable',
+              {
+                'is-landscape': item.orientation === 'landscape',
+                'is-triptych': item.triptych,
+                'is-hidden': isInitialHidden,
+              },
+            ]}
             role="button"
             tabindex="0"
             aria-label={`放大查看：${item.caption}`}
             data-category={item.category}
+            data-orient={item.orientation}
             data-full={item.webp}
             data-caption={item.caption}
           >
@@ -81,20 +143,31 @@ const futureSlots = [13, 14, 15, 16];
               <img
                 src={item.gridWebp}
                 alt={item.caption}
-                width={meta?.w}
-                height={meta?.h}
-                loading={idx < 18 ? 'eager' : 'lazy'}
+                width={w}
+                height={h}
+                loading={idx < 12 ? 'eager' : 'lazy'}
                 decoding="async"
-                style={meta ? `aspect-ratio:${meta.w}/${meta.h};background-image:url(${meta.lqip})` : undefined}
+                style={w && h ? `aspect-ratio:${w}/${h};${lqip ? `background-image:url(${lqip})` : ''}` : undefined}
               />
             </picture>
             <figcaption>
-              <span class="gallery-date">{item.date}</span>
+              <div class="gallery-meta-row">
+                <span class="gallery-date">{item.date}</span>
+                {item.triptych && <span class="gallery-badge milestone">三拼 · {item.pieces}张</span>}
+                {!item.triptych && item.milestone && <span class="gallery-badge milestone">✦ {item.milestone}</span>}
+                {item.orientation === 'landscape' && <span class="gallery-badge">横版</span>}
+                {item.category === 'meeting' && item.meetingN && <span class="gallery-badge">见面 #{item.meetingN}</span>}
+              </div>
               {item.label}
             </figcaption>
           </figure>
         );
       })}
+    </div>
+
+    <div class="gallery-more-wrap" id="gallery-more-wrap">
+      <button type="button" class="btn btn-subtle" id="gallery-load-more">展开更多</button>
+      <button type="button" class="btn btn-subtle" id="gallery-show-all">展开全部</button>
     </div>
   </div>
 
@@ -103,7 +176,7 @@ const futureSlots = [13, 14, 15, 16];
     <div class="dex-summary-bar">
       <div>
         <strong>已解锁 {MEETINGS.length} 次见面</strong>
-        <span> · 累计 {SITE.chekiCount} 张切</span>
+        <span> · 收录 {SITE.chekiCount} 张切（见面现场 {breakdown.meeting} · 电切 {breakdown.solo} · 宿题/御守 {breakdown.shukudai}）</span>
       </div>
       <div class="dex-progress-track" aria-hidden="true">
         <div class="dex-progress-fill" style="width:75%"></div>
@@ -113,16 +186,18 @@ const futureSlots = [13, 14, 15, 16];
     <div class="dex-grid">
       {MEETINGS.map((m) => {
         const meta = IMG_META[m.photo];
+        const count = getMeetingChekiCount(m.n);
         return (
           <figure
             class="dex-slot unlocked zoomable"
             role="button"
             tabindex="0"
-            aria-label={`放大查看：${getMeetingCaption(m)}`}
+            aria-label={`放大查看：${getMeetingCaption(m)}（共 ${count} 张现场切）`}
             data-full={m.webp}
-            data-caption={getMeetingCaption(m)}
+            data-caption={`${getMeetingCaption(m)}（共 ${count} 张现场切）`}
           >
             <span class="dex-num">#{String(m.n).padStart(2, '0')}</span>
+            <span class="dex-cheki-badge">{count} 张切</span>
             <picture>
               <source srcset={m.gridWebp} type="image/webp" />
               <img
@@ -149,28 +224,41 @@ const futureSlots = [13, 14, 15, 16];
       ))}
     </div>
 
-    <!-- 3 Responsive Handcrafted SVG Stats Charts -->
-    <div class="stats-charts-grid">
+    <!-- 4 Recomputed Handcrafted SVG & Bar Charts (2x2) -->
+    <div class="stats-charts-grid stats-charts-2x2">
       <article class="chart-card">
-        <h3>累计见面趋势</h3>
-        <svg viewBox={`0 0 ${chartW} ${chartH}`} class="stat-svg" role="img" aria-label="累计见面次数折线图">
+        <h3>累计切数增长曲线</h3>
+        <svg viewBox={`0 0 ${chartW} ${chartH}`} class="stat-svg" role="img" aria-label="累计切数增长折线图">
           <defs>
             <linearGradient id="lineFill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#D63F64" stop-opacity="0.28" />
               <stop offset="100%" stop-color="#D63F64" stop-opacity="0.02" />
             </linearGradient>
           </defs>
+          <line x1={padX} y1={hundredY} x2={chartW - padX} y2={hundredY} stroke="#E8B8C7" stroke-dasharray="4 4" stroke-width="1.2" />
+          <text x={padX} y={hundredY - 4} font-size="10" fill="#BA3052">100 张</text>
           <path d={areaPath} fill="url(#lineFill)" />
           <polyline points={polyline} fill="none" stroke="#D63F64" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
           {linePoints.map((p) => (
-            <circle cx={p.x} cy={p.y} r="3.5" fill="#FFFFFF" stroke="#D63F64" stroke-width="2" />
+            <circle
+              cx={p.x}
+              cy={p.y}
+              r={hundredPoint && p.ym === hundredPoint.ym ? '5' : '3'}
+              fill={hundredPoint && p.ym === hundredPoint.ym ? '#D63F64' : '#FFFFFF'}
+              stroke="#D63F64"
+              stroke-width="2"
+            >
+              <title>{`${p.ym}: +${p.added} 张，累计 ${p.cumulative} 张`}</title>
+            </circle>
           ))}
+          <text x={padX} y={chartH - 5} font-size="10" fill="#7E6670">{cumPoints[0]?.label}</text>
+          <text x={chartW - padX - 28} y={chartH - 5} font-size="10" fill="#7E6670">{cumPoints[cumPoints.length - 1]?.label}</text>
         </svg>
-        <p class="chart-note">从 2025.10.18 第 1 次到 2026.08.23 第 12 次</p>
+        <p class="chart-note">2025.10 起累计至 {SITE.chekiCount} 张，2026.08 突破百切里程碑 ✨</p>
       </article>
 
       <article class="chart-card">
-        <h3>城市占比</h3>
+        <h3>见面城市占比（仅计 {MEETINGS.length} 次见面）</h3>
         <div class="city-bars">
           {cityStats.map((c) => (
             <div class="city-bar-row">
@@ -184,27 +272,48 @@ const futureSlots = [13, 14, 15, 16];
             </div>
           ))}
         </div>
+        <p class="chart-note">仅统计「和小黛见面」文章记录的 12 次线下见面，不含电切与宿题。</p>
       </article>
 
       <article class="chart-card">
-        <h3>每季度见面次数</h3>
+        <h3>每季度收切数（与见面场次）</h3>
         <div class="quarter-bars">
           {quarterStats.map((q) => (
-            <div class="q-bar-col">
-              <span class="q-bar-val">{q.count}</span>
+            <div class="q-bar-col" title={`${q.label}: ${q.chekis} 张切 · ${q.meetings} 次见面`}>
+              <span class="q-bar-val">{q.chekis}</span>
               <div class="q-bar-track">
-                <div class="q-bar-fill" style={`height:${Math.round((q.count / maxQuarter) * 100)}%`}></div>
+                <div class="q-bar-fill" style={`height:${Math.round((q.chekis / maxQuarter) * 100)}%`}></div>
               </div>
               <span class="q-bar-label">{q.label}</span>
+              <span class="q-bar-sub">{q.meetings}次</span>
             </div>
           ))}
         </div>
+      </article>
+
+      <article class="chart-card">
+        <h3>切册构成 &amp; 版式统计</h3>
+        <div class="city-bars">
+          {kindStats.map((k) => (
+            <div class="city-bar-row">
+              <div class="city-bar-label">
+                <span>{k.label}</span>
+                <span>{k.count} 张 ({k.pct}%)</span>
+              </div>
+              <div class="city-bar-track">
+                <div class="city-bar-fill" style={`width:${k.pct}%`}></div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p class="chart-note">版式：竖版 {breakdown.portrait} 张 · 横版 {breakdown.landscape} 张 · 三拼 {breakdown.triptychCards} 组（计 {breakdown.triptychPieces} 张）</p>
       </article>
     </div>
   </div>
 
   <script is:inline>
     (() => {
+      const PAGE_STEP = 36;
       const initGallery = () => {
         // View switch
         const tabs = document.querySelectorAll('.view-tab');
@@ -225,26 +334,87 @@ const futureSlots = [13, 14, 15, 16];
           });
         });
 
-        // Category filters
         const pills = document.querySelectorAll('.gallery-filter-pill');
-        const cards = document.querySelectorAll('#gallery-grid .gallery-item');
+        const orientPills = document.querySelectorAll('.orient-filter-pill');
+        const cards = Array.from(document.querySelectorAll('#gallery-grid .gallery-item'));
+        const moreWrap = document.getElementById('gallery-more-wrap');
+        const loadMoreBtn = document.getElementById('gallery-load-more');
+        const showAllBtn = document.getElementById('gallery-show-all');
+
+        let activeCat = 'all';
+        let activeOrient = 'all';
+        let visibleLimit = PAGE_STEP;
+
+        const applyFilter = () => {
+          const matched = [];
+          cards.forEach((card) => {
+            const catOk = activeCat === 'all' || card.getAttribute('data-category') === activeCat;
+            const oriOk = activeOrient === 'all' || card.getAttribute('data-orient') === activeOrient;
+            const ok = catOk && oriOk;
+            if (ok) matched.push(card);
+            card.classList.toggle('is-hidden', true);
+          });
+
+          matched.slice(0, visibleLimit).forEach((card) => {
+            card.classList.remove('is-hidden');
+          });
+
+          const remain = matched.length - Math.min(matched.length, visibleLimit);
+          if (moreWrap) moreWrap.hidden = remain <= 0;
+          if (loadMoreBtn) loadMoreBtn.textContent = `展开更多（剩余 ${remain} 项）`;
+          if (showAllBtn) showAllBtn.textContent = `展开全部 (${matched.length})`;
+          document.dispatchEvent(new CustomEvent('lightbox:refresh'));
+        };
+
         pills.forEach((pill) => {
           if (pill.dataset.bound) return;
           pill.dataset.bound = '1';
           pill.addEventListener('click', () => {
-            const key = pill.getAttribute('data-filter');
+            activeCat = pill.getAttribute('data-filter') || 'all';
+            visibleLimit = PAGE_STEP;
             pills.forEach((p) => {
               const on = p === pill;
               p.classList.toggle('active', on);
               p.setAttribute('aria-selected', String(on));
             });
-            cards.forEach((card) => {
-              const show = key === 'all' || card.getAttribute('data-category') === key;
-              card.classList.toggle('is-hidden', !show);
-            });
+            applyFilter();
           });
         });
+
+        orientPills.forEach((pill) => {
+          if (pill.dataset.bound) return;
+          pill.dataset.bound = '1';
+          pill.addEventListener('click', () => {
+            activeOrient = pill.getAttribute('data-orient') || 'all';
+            visibleLimit = PAGE_STEP;
+            orientPills.forEach((p) => {
+              const on = p === pill;
+              p.classList.toggle('active', on);
+              p.setAttribute('aria-selected', String(on));
+            });
+            applyFilter();
+          });
+        });
+
+        if (loadMoreBtn && !loadMoreBtn.dataset.bound) {
+          loadMoreBtn.dataset.bound = '1';
+          loadMoreBtn.addEventListener('click', () => {
+            visibleLimit += PAGE_STEP;
+            applyFilter();
+          });
+        }
+
+        if (showAllBtn && !showAllBtn.dataset.bound) {
+          showAllBtn.dataset.bound = '1';
+          showAllBtn.addEventListener('click', () => {
+            visibleLimit = cards.length;
+            applyFilter();
+          });
+        }
+
+        applyFilter();
       };
+
       initGallery();
       document.addEventListener('astro:page-load', initGallery);
     })();
