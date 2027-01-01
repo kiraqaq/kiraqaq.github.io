@@ -3,49 +3,67 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { PROJECTS } from '../site.config';
 ---
 
-<BaseLayout title="作品集" description="小黛动画工作室等独立作品">
+<BaseLayout title="作品集" description="小黛动画工作室、小黛桌面宠物等独立作品">
   <header class="page-header">
     <h1 class="page-title">♡ 作品集</h1>
-    <p class="page-desc">把脑海里的画面做成可以打开试玩的作品。</p>
+    <p class="page-desc">把脑海里的画面做成可以打开试玩和陪伴在身边的作品。</p>
   </header>
 
   <div class:list={['projects-grid', { multi: PROJECTS.length > 1 }]}>
-    {PROJECTS.map((project) => (
-      <article class="project-card reveal">
-        <a href={project.playUrl} target="_blank" rel="noopener noreferrer" class="project-cover-wrap">
-          <picture>
-            <source srcset={project.coverWebp} type="image/webp" />
-            <img src={project.cover} alt={project.title} class="project-cover" loading="eager" decoding="async" />
-          </picture>
-        </a>
-        <div class="project-body">
-          <div class="project-top">
+    {PROJECTS.map((project) => {
+      const isInternal = project.playUrl.startsWith('/');
+      return (
+        <article class="project-card reveal">
+          <a
+            href={project.playUrl}
+            target={isInternal ? undefined : '_blank'}
+            rel={isInternal ? undefined : 'noopener noreferrer'}
+            class="project-cover-wrap"
+          >
             <picture>
-              <source srcset={project.iconWebp} type="image/webp" />
-              <img src={project.icon} alt="" class="project-icon" width="42" height="42" decoding="async" />
+              <source srcset={project.coverWebp} type="image/webp" />
+              <img src={project.cover} alt={project.title} class="project-cover" loading="eager" decoding="async" />
             </picture>
-            <div>
-              <h2 class="project-title">{project.title}</h2>
-              <p class="project-sub">{project.subtitle} · {project.year}</p>
+          </a>
+          <div class="project-body">
+            <div class="project-top">
+              <picture>
+                <source srcset={project.iconWebp} type="image/webp" />
+                <img src={project.icon} alt="" class="project-icon" width="42" height="42" decoding="async" />
+              </picture>
+              <div>
+                <h2 class="project-title">{project.title}</h2>
+                <p class="project-sub">{project.subtitle} · {project.year}</p>
+              </div>
+            </div>
+            <p class="project-desc">{project.description}</p>
+            <div class="tag-row">
+              <span class="tag tag-status">{project.status}</span>
+              {project.tags.map((t) => (
+                <span class="tag">{t}</span>
+              ))}
+            </div>
+            <div class="project-links">
+              <a
+                class="btn btn-primary btn-sm"
+                href={project.playUrl}
+                target={isInternal ? undefined : '_blank'}
+                rel={isInternal ? undefined : 'noopener noreferrer'}
+              >
+                {project.playLabel || '在线试玩 ↗'}
+              </a>
+              {project.downloadUrl && (
+                <a class="btn btn-sm" href={project.downloadUrl} download>
+                  下载 Win 版 ↓
+                </a>
+              )}
+              <a class="btn btn-subtle btn-sm" href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                源码仓库
+              </a>
             </div>
           </div>
-          <p class="project-desc">{project.description}</p>
-          <div class="tag-row">
-            <span class="tag tag-status">{project.status}</span>
-            {project.tags.map((t) => (
-              <span class="tag">{t}</span>
-            ))}
-          </div>
-          <div class="project-links">
-            <a class="btn btn-primary btn-sm" href={project.playUrl} target="_blank" rel="noopener noreferrer">
-              在线试玩 ↗
-            </a>
-            <a class="btn btn-subtle btn-sm" href={project.repoUrl} target="_blank" rel="noopener noreferrer">
-              源码仓库
-            </a>
-          </div>
-        </div>
-      </article>
-    ))}
+        </article>
+      );
+    })}
   </div>
 </BaseLayout>

@@ -1,0 +1,530 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Comments from '../components/Comments.astro';
+
+const features = [
+  { icon: '🖱', title: '透明区点击穿透', desc: '缓存 8 帧立绘 Alpha 通道，点空白处直接穿透到下方窗口。' },
+  { icon: '🖥', title: '完整多屏巡游', desc: '自动识别所在显示器的工作区与 DPI，副屏也能自在散步。' },
+  { icon: '💬', title: '气泡台词与爱心', desc: '时段问候、点击随机台词、爱心/星光粒子与睡眠 Zzz。' },
+  { icon: '📌', title: '系统托盘图标', desc: '双击托盘一键召唤，右键快速隐藏、回角落或退出。' },
+  { icon: '🔍', title: '滚轮丝滑缩放', desc: '悬停滚动滚轮在 16%–55% 之间缩放，位置自动限位防跑出屏。' },
+  { icon: '⚡', title: '零依赖 WPF', desc: 'Windows 自带运行环境，解压即用，不用装 Python 或 Qt。' },
+];
+---
+
+<BaseLayout
+  title="小黛桌面宠物"
+  description="小黛 8 帧立绘互动桌宠：网页端拖拽试玩 + Windows 零依赖桌面版下载"
+  ogImage="/images/pet-cover.png"
+>
+  <header class="page-header">
+    <h1 class="page-title">♡ 小黛桌面宠物</h1>
+    <p class="page-desc">把闪闪发光的小黛请到你的 Windows 桌面——也可以直接在这里点她、拖她、和她玩。</p>
+  </header>
+
+  <!-- Interactive Playground Stage -->
+  <section class="pet-playground reveal" aria-label="小黛桌宠在线互动舞台">
+    <div class="pet-stage" id="pet-stage">
+      <div class="pet-stage-bg" aria-hidden="true">
+        <div class="pet-window"></div>
+        <div class="pet-desk"></div>
+      </div>
+
+      <div class="pet-status-bar">
+        <span class="pet-status-pill" id="pet-pose-label">状态：挥手</span>
+        <span class="pet-status-pill" id="pet-count-label">互动 0 次</span>
+      </div>
+
+      <div class="pet-actor" id="pet-actor" data-pose="wave">
+        <div class="pet-bubble" id="pet-bubble" role="status" aria-live="polite">天奇宝宝来啦 ♡</div>
+        <div class="pet-fx-layer" id="pet-fx-layer" aria-hidden="true"></div>
+        <img
+          id="pet-sprite"
+          src="/images/pet/wave.webp"
+          alt="小黛桌面宠物"
+          width="432"
+          height="656"
+          draggable="false"
+        />
+      </div>
+    </div>
+
+    <div class="pet-controls">
+      <div class="pet-control-group" role="group" aria-label="动作切换">
+        <button type="button" class="filter-pill pet-pose-btn active" data-pet-action="auto">自动切换</button>
+        <button type="button" class="filter-pill pet-pose-btn" data-pet-action="wave">挥手</button>
+        <button type="button" class="filter-pill pet-pose-btn" data-pet-action="sit">坐下</button>
+        <button type="button" class="filter-pill pet-pose-btn" data-pet-action="cheer">欢呼</button>
+        <button type="button" class="filter-pill pet-pose-btn" data-pet-action="blink">眨眼</button>
+        <button type="button" class="filter-pill pet-pose-btn" data-pet-action="sleep">睡觉</button>
+        <button type="button" class="filter-pill pet-pose-btn" data-pet-action="walk">自由走动</button>
+      </div>
+      <div class="pet-control-row">
+        <button type="button" class="btn btn-primary btn-sm" id="pet-pat-btn">和她打招呼 ♡</button>
+        <div class="pet-size-group" role="group" aria-label="大小选择">
+          <button type="button" class="filter-pill pet-size-btn" data-pet-size="0.78">小</button>
+          <button type="button" class="filter-pill pet-size-btn active" data-pet-size="1">中</button>
+          <button type="button" class="filter-pill pet-size-btn" data-pet-size="1.2">大</button>
+        </div>
+        <button type="button" class="btn btn-subtle btn-sm" id="pet-speech-toggle" aria-pressed="true">气泡：开</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download & Upgrade Highlights -->
+  <section class="section reveal">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="section-heart" aria-hidden="true">♡</span>
+        Windows 桌面版下载
+        <span class="section-en">Desktop v2.0</span>
+      </h2>
+    </div>
+
+    <div class="pet-download-card">
+      <div class="pet-download-info">
+        <h3>解压即用，零依赖运行</h3>
+        <p>包含全部 8 帧 <code>864×1312</code> 透明立绘、v2.0 升级脚本、应用图标与说明文档（约 8 MB）。</p>
+        <ol class="pet-steps">
+          <li>下载并解压 <code>xiaodai-desktop-pet.zip</code> 到任意文件夹</li>
+          <li>双击文件夹里的 <code>启动桌面宠物.cmd</code> 即可召唤小黛</li>
+        </ol>
+      </div>
+      <div class="pet-download-actions">
+        <a class="btn btn-primary" href="/downloads/xiaodai-desktop-pet.zip" download>
+          下载 Windows 版 (.zip) ↓
+        </a>
+        <a
+          class="btn btn-subtle"
+          href="https://github.com/kiraqaq/kiraqaq.github.io/tree/main/projects/xiaodai-desktop-pet"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          查看源码仓库 ↗
+        </a>
+      </div>
+    </div>
+
+    <div class="pet-features-grid">
+      {features.map((f) => (
+        <article class="pet-feature-card">
+          <span class="pet-feature-icon" aria-hidden="true">{f.icon}</span>
+          <h3>{f.title}</h3>
+          <p>{f.desc}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 8-Frame Action Sheet -->
+  <section class="section reveal">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="section-heart" aria-hidden="true">♡</span>
+        8 帧动作表
+        <span class="section-en">Sprite Sheet</span>
+      </h2>
+    </div>
+    <figure class="photo-figure">
+      <img
+        src="/images/pet/preview.webp"
+        alt="小黛桌面宠物 8 帧动作表"
+        class="zoomable"
+        loading="lazy"
+        decoding="async"
+        data-full="/images/pet/preview.webp"
+        data-caption="小黛桌面宠物 · 8 帧动作表"
+      />
+      <figcaption>挥手 / 眨眼 / 坐下 / 睡觉 / 走路 A·B / 欢呼 / 被拎起</figcaption>
+    </figure>
+  </section>
+
+  <Comments title="桌宠留言" />
+
+  <script is:inline>
+    (() => {
+      const FRAMES = {
+        wave: '/images/pet/wave.webp',
+        blink: '/images/pet/blink.webp',
+        sit: '/images/pet/sit.webp',
+        sleep: '/images/pet/sleep.webp',
+        walk1: '/images/pet/walk1.webp',
+        walk2: '/images/pet/walk2.webp',
+        cheer: '/images/pet/cheer.webp',
+        drag: '/images/pet/drag.webp',
+      };
+
+      const LABELS = {
+        wave: '挥手',
+        blink: '眨眼',
+        sit: '坐下',
+        sleep: '睡觉',
+        walk1: '散步',
+        walk2: '散步',
+        cheer: '欢呼',
+        drag: '被拎起',
+      };
+
+      const CLICK_LINES = [
+        '天奇宝宝来啦 ♡',
+        '今天也要闪闪发光 ✨',
+        '点我干嘛呀嘿嘿~',
+        '记得喝口水喔！',
+        '随时陪在你身边 ♡',
+        '好开心见到你~',
+        '累了就伸个懒腰吧',
+      ];
+
+      const SLEEP_LINES = ['有点困了…晚安 Zzz', '小憩一会儿喔…'];
+      const WAKE_LINES = ['唔…醒来啦！', '我在我在~ ♡'];
+
+      const stopLoop = () => {
+        if (window.__petRaf) {
+          cancelAnimationFrame(window.__petRaf);
+          window.__petRaf = null;
+        }
+      };
+
+      const initPetStage = () => {
+        stopLoop();
+        const stage = document.getElementById('pet-stage');
+        const actor = document.getElementById('pet-actor');
+        const sprite = document.getElementById('pet-sprite');
+        const bubble = document.getElementById('pet-bubble');
+        const fxLayer = document.getElementById('pet-fx-layer');
+        const poseLabel = document.getElementById('pet-pose-label');
+        const countLabel = document.getElementById('pet-count-label');
+        const patBtn = document.getElementById('pet-pat-btn');
+        const speechToggle = document.getElementById('pet-speech-toggle');
+        if (!stage || !actor || !sprite || !bubble || !fxLayer) return;
+
+        // Preload sprites cleanly so switching poses has zero flicker
+        Object.values(FRAMES).forEach((url) => {
+          const img = new Image();
+          img.src = url;
+        });
+
+        let pose = 'wave';
+        let mode = 'auto'; // auto | fixed | walk
+        let fixedPose = null;
+        let speechOn = true;
+        let interactions = 0;
+        let facing = 1;
+        let walkDir = 1;
+        let walkPhase = 0;
+        let walkTimer = 0;
+        let walkPauseUntil = 0;
+        let nextWalkPause = performance.now() + 6500;
+        let sizeScale = 1;
+        let posX = 0;
+        let posY = 0;
+        let dragging = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let dragOriginX = 0;
+        let dragOriginY = 0;
+        let movedDuringDrag = false;
+        let cheerUntil = 0;
+        let blinkUntil = 0;
+        let nextBlink = performance.now() + 4000;
+        let nextCycle = performance.now() + 9000;
+        let lastInteract = performance.now();
+        let bubbleUntil = performance.now() + 3600;
+        let zzzAccum = 0;
+        let t = 0;
+        let lastFrame = performance.now();
+
+        const getBounds = () => {
+          const sw = stage.clientWidth;
+          const sh = stage.clientHeight;
+          const aw = actor.offsetWidth || 170;
+          const ah = actor.offsetHeight || 256;
+          return {
+            minX: 10,
+            maxX: Math.max(10, sw - aw - 10),
+            minY: 16,
+            maxY: Math.max(16, sh - ah - 18),
+            sw,
+            sh,
+            aw,
+            ah,
+          };
+        };
+
+        const centerActor = () => {
+          const b = getBounds();
+          posX = Math.round((b.sw - b.aw) / 2);
+          posY = b.maxY;
+        };
+
+        const clampActor = () => {
+          const b = getBounds();
+          posX = Math.max(b.minX, Math.min(posX, b.maxX));
+          posY = Math.max(b.minY, Math.min(posY, b.maxY));
+        };
+
+        const setPose = (next) => {
+          if (!FRAMES[next]) return;
+          if (pose === next) return;
+          pose = next;
+          sprite.src = FRAMES[next];
+          actor.setAttribute('data-pose', next);
+          if (poseLabel) poseLabel.textContent = `状态：${LABELS[next] || next}`;
+        };
+
+        const showBubble = (text, ms = 3000) => {
+          if (!speechOn) return;
+          bubble.textContent = text;
+          bubble.classList.add('is-visible');
+          bubbleUntil = performance.now() + ms;
+        };
+
+        const spawnFx = (glyph, cls) => {
+          const el = document.createElement('span');
+          el.className = `pet-fx ${cls}`;
+          el.textContent = glyph;
+          el.style.left = `${40 + Math.random() * 60}%`;
+          fxLayer.appendChild(el);
+          setTimeout(() => el.remove(), 1100);
+        };
+
+        const restPose = () => (mode === 'fixed' && fixedPose ? fixedPose : 'wave');
+
+        const wake = (speak) => {
+          lastInteract = performance.now();
+          if (pose === 'sleep' && mode === 'auto') {
+            setPose(restPose());
+            if (speak) showBubble(WAKE_LINES[Math.floor(Math.random() * WAKE_LINES.length)], 2600);
+          }
+        };
+
+        const triggerCheer = (customLine) => {
+          const wasSleeping = pose === 'sleep' && mode === 'auto';
+          wake(false);
+          interactions++;
+          if (countLabel) countLabel.textContent = `互动 ${interactions} 次`;
+          setPose('cheer');
+          cheerUntil = performance.now() + 1800;
+          if (customLine) {
+            showBubble(customLine, 2800);
+          } else if (wasSleeping) {
+            showBubble(WAKE_LINES[Math.floor(Math.random() * WAKE_LINES.length)], 2800);
+          } else {
+            showBubble(CLICK_LINES[Math.floor(Math.random() * CLICK_LINES.length)], 3000);
+          }
+          spawnFx('♥', 'pet-heart');
+          spawnFx('✦', 'pet-sparkle');
+        };
+
+        const updateActionButtons = (activeKey) => {
+          document.querySelectorAll('.pet-pose-btn').forEach((btn) => {
+            btn.classList.toggle('active', btn.getAttribute('data-pet-action') === activeKey);
+          });
+        };
+
+        // Initial placement & greeting
+        actor.style.setProperty('--pet-scale', String(sizeScale));
+        centerActor();
+        bubble.classList.add('is-visible');
+
+        // Pointer drag & tap
+        actor.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          dragging = true;
+          movedDuringDrag = false;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          dragOriginX = posX;
+          dragOriginY = posY;
+          actor.setPointerCapture(e.pointerId);
+          actor.classList.add('is-dragging');
+          wake(false);
+          setPose('drag');
+        });
+
+        actor.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - dragStartX;
+          const dy = e.clientY - dragStartY;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) movedDuringDrag = true;
+          posX = dragOriginX + dx;
+          posY = dragOriginY + dy;
+          clampActor();
+        });
+
+        const endDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          actor.classList.remove('is-dragging');
+          lastInteract = performance.now();
+          if (movedDuringDrag) {
+            setPose(restPose());
+          } else {
+            triggerCheer();
+          }
+        };
+
+        actor.addEventListener('pointerup', endDrag);
+        actor.addEventListener('pointercancel', endDrag);
+
+        // Pose buttons
+        document.querySelectorAll('.pet-pose-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const action = btn.getAttribute('data-pet-action');
+            lastInteract = performance.now();
+            cheerUntil = 0;
+            updateActionButtons(action);
+            if (action === 'auto') {
+              mode = 'auto';
+              fixedPose = null;
+              nextCycle = performance.now() + 9000;
+              setPose('wave');
+              showBubble('恢复自由切换~', 2000);
+            } else if (action === 'walk') {
+              mode = 'walk';
+              fixedPose = null;
+              walkPauseUntil = 0;
+              nextWalkPause = performance.now() + 6500;
+              setPose('walk1');
+              showBubble('散步去咯~', 2000);
+            } else if (action) {
+              mode = 'fixed';
+              fixedPose = action;
+              setPose(action);
+              if (action === 'sleep') showBubble(SLEEP_LINES[0], 2600);
+              if (action === 'cheer') {
+                spawnFx('♥', 'pet-heart');
+                showBubble('好耶！✨', 2200);
+              }
+            }
+          });
+        });
+
+        // Size buttons
+        document.querySelectorAll('.pet-size-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sizeScale = Number(btn.getAttribute('data-pet-size')) || 1;
+            actor.style.setProperty('--pet-scale', String(sizeScale));
+            document.querySelectorAll('.pet-size-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            clampActor();
+          });
+        });
+
+        patBtn?.addEventListener('click', () => triggerCheer());
+
+        speechToggle?.addEventListener('click', () => {
+          speechOn = !speechOn;
+          speechToggle.setAttribute('aria-pressed', String(speechOn));
+          speechToggle.textContent = speechOn ? '气泡：开' : '气泡：关';
+          if (!speechOn) bubble.classList.remove('is-visible');
+          else showBubble('气泡打开啦 ♡', 2000);
+        });
+
+        const loop = (now) => {
+          const dt = Math.min(0.05, (now - lastFrame) / 1000);
+          lastFrame = now;
+          t += dt;
+
+          // Auto hide bubble
+          if (bubble.classList.contains('is-visible') && now > bubbleUntil) {
+            bubble.classList.remove('is-visible');
+          }
+
+          // Smart wander
+          let walkingNow = false;
+          if (mode === 'walk' && !dragging) {
+            const b = getBounds();
+            if (now < walkPauseUntil) {
+              if (pose !== 'wave' && pose !== 'cheer') setPose('wave');
+            } else {
+              walkingNow = true;
+              posX += walkDir * 68 * dt;
+              if (posX <= b.minX) {
+                posX = b.minX;
+                walkDir = 1;
+                facing = 1;
+              } else if (posX >= b.maxX) {
+                posX = b.maxX;
+                walkDir = -1;
+                facing = -1;
+              }
+              walkTimer += dt;
+              if (walkTimer >= 0.28) {
+                walkTimer = 0;
+                walkPhase = 1 - walkPhase;
+                setPose(walkPhase === 0 ? 'walk1' : 'walk2');
+              }
+              if (now > nextWalkPause) {
+                walkPauseUntil = now + 2200 + Math.random() * 1600;
+                nextWalkPause = now + 8000 + Math.random() * 5000;
+              }
+            }
+            lastInteract = now;
+          }
+
+          // Idle sleep in auto mode (25s)
+          if (!dragging && mode === 'auto' && now - lastInteract > 25000 && pose !== 'sleep') {
+            setPose('sleep');
+            showBubble(SLEEP_LINES[Math.floor(Math.random() * SLEEP_LINES.length)], 3000);
+          }
+
+          // Sleep Zzz
+          if (pose === 'sleep' && !dragging) {
+            zzzAccum += dt;
+            if (zzzAccum > 1.5) {
+              zzzAccum = 0;
+              spawnFx('Z', 'pet-zzz');
+            }
+          } else {
+            zzzAccum = 0;
+          }
+
+          // Cheer / Blink recovery
+          if (pose === 'cheer' && cheerUntil > 0 && now > cheerUntil) {
+            cheerUntil = 0;
+            setPose(restPose());
+          } else if (pose === 'blink' && now > blinkUntil) {
+            setPose(restPose());
+          } else if (pose === 'wave' && !dragging && now > nextBlink) {
+            setPose('blink');
+            blinkUntil = now + 130;
+            nextBlink = now + 3500 + Math.random() * 3000;
+          }
+
+          // Auto pose cycle
+          if (mode === 'auto' && !dragging && now > nextCycle) {
+            nextCycle = now + 10000;
+            if (pose === 'sit') setPose('wave');
+            else if (pose !== 'sleep' && pose !== 'drag' && pose !== 'blink' && pose !== 'cheer') setPose('sit');
+          }
+
+          // Motion transform
+          let bob = 0;
+          let tilt = 0;
+          if (dragging) {
+            bob = -8;
+            tilt = Math.sin(t * 7.5) * 3.5;
+          } else if (walkingNow) {
+            bob = -Math.abs(Math.sin(t * 6.5)) * 7;
+            tilt = Math.sin(t * 6.5) * 2.2;
+          } else if (pose === 'sleep' || pose === 'sit') {
+            bob = Math.sin(t * 1.4) * 2;
+          } else {
+            bob = Math.sin(t * 2.2) * 4;
+          }
+
+          actor.style.transform = `translate3d(${posX.toFixed(1)}px, ${(posY + bob).toFixed(1)}px, 0)`;
+          sprite.style.transform = `scale(${(sizeScale * facing).toFixed(3)}, ${sizeScale.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)`;
+
+          window.__petRaf = requestAnimationFrame(loop);
+        };
+
+        window.__petRaf = requestAnimationFrame(loop);
+      };
+
+      initPetStage();
+      document.addEventListener('astro:page-load', initPetStage);
+      document.addEventListener('astro:before-swap', stopLoop);
+    })();
+  </script>
+</BaseLayout>

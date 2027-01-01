@@ -122,44 +122,62 @@ const frontPolaroid = HERO_POLAROIDS.find((p) => p.role === 'front')!;
       <a href="/projects/" class="section-more">全部作品 →</a>
     </div>
 
-    <div class="projects-grid">
-      {featuredProjects.map((project) => (
-        <article class="project-card">
-          <a href={project.playUrl} target="_blank" rel="noopener noreferrer" class="project-cover-wrap">
-            <picture>
-              <source srcset={project.coverWebp} type="image/webp" />
-              <img src={project.cover} alt={project.title} class="project-cover" loading="lazy" decoding="async" />
-            </picture>
-          </a>
-          <div class="project-body">
-            <div class="project-top">
+    <div class:list={['projects-grid', { multi: featuredProjects.length > 1 }]}>
+      {featuredProjects.map((project) => {
+        const isInternal = project.playUrl.startsWith('/');
+        return (
+          <article class="project-card">
+            <a
+              href={project.playUrl}
+              target={isInternal ? undefined : '_blank'}
+              rel={isInternal ? undefined : 'noopener noreferrer'}
+              class="project-cover-wrap"
+            >
               <picture>
-                <source srcset={project.iconWebp} type="image/webp" />
-                <img src={project.icon} alt="" class="project-icon" width="42" height="42" decoding="async" />
+                <source srcset={project.coverWebp} type="image/webp" />
+                <img src={project.cover} alt={project.title} class="project-cover" loading="lazy" decoding="async" />
               </picture>
-              <div>
-                <h3 class="project-title">{project.title}</h3>
-                <p class="project-sub">{project.subtitle}</p>
+            </a>
+            <div class="project-body">
+              <div class="project-top">
+                <picture>
+                  <source srcset={project.iconWebp} type="image/webp" />
+                  <img src={project.icon} alt="" class="project-icon" width="42" height="42" decoding="async" />
+                </picture>
+                <div>
+                  <h3 class="project-title">{project.title}</h3>
+                  <p class="project-sub">{project.subtitle}</p>
+                </div>
+              </div>
+              <p class="project-desc">{project.description}</p>
+              <div class="tag-row">
+                <span class="tag tag-status">{project.status}</span>
+                {project.tags.map((t) => (
+                  <span class="tag">{t}</span>
+                ))}
+              </div>
+              <div class="project-links">
+                <a
+                  class="btn btn-primary btn-sm"
+                  href={project.playUrl}
+                  target={isInternal ? undefined : '_blank'}
+                  rel={isInternal ? undefined : 'noopener noreferrer'}
+                >
+                  {project.playLabel || '在线试玩 ↗'}
+                </a>
+                {project.downloadUrl && (
+                  <a class="btn btn-sm" href={project.downloadUrl} download>
+                    下载 Win 版 ↓
+                  </a>
+                )}
+                <a class="btn btn-subtle btn-sm" href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                  源码仓库
+                </a>
               </div>
             </div>
-            <p class="project-desc">{project.description}</p>
-            <div class="tag-row">
-              <span class="tag tag-status">{project.status}</span>
-              {project.tags.map((t) => (
-                <span class="tag">{t}</span>
-              ))}
-            </div>
-            <div class="project-links">
-              <a class="btn btn-primary btn-sm" href={project.playUrl} target="_blank" rel="noopener noreferrer">
-                在线试玩 ↗
-              </a>
-              <a class="btn btn-subtle btn-sm" href={project.repoUrl} target="_blank" rel="noopener noreferrer">
-                源码仓库
-              </a>
-            </div>
-          </div>
-        </article>
-      ))}
+          </article>
+        );
+      })}
     </div>
   </section>
 

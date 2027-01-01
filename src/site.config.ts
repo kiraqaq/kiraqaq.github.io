@@ -219,7 +219,24 @@ export const GALLERY_ITEMS: {
   { src: '/images/posts/memories-with-xiaodai/09.jpg', webp: '/images/posts/memories-with-xiaodai/09.webp', gridWebp: '/images/posts/memories-with-xiaodai/09-600.webp', caption: '10.25空绘出道易拉宝合影', label: '空绘出道易拉宝合影', date: '2026.10.25', category: 'memory', landscape: true },
 ];
 
-export const PROJECTS = [
+export const PROJECTS: {
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  cover: string;
+  coverWebp: string;
+  icon: string;
+  iconWebp: string;
+  year: string;
+  status: string;
+  featured: boolean;
+  tags: string[];
+  playUrl: string;
+  playLabel?: string;
+  downloadUrl?: string;
+  repoUrl: string;
+}[] = [
   {
     id: 'xiaodai-anime-studio',
     title: '小黛动画工作室',
@@ -234,6 +251,25 @@ export const PROJECTS = [
     featured: true,
     tags: ['HTML5 Canvas', 'PWA', 'Pixel Art'],
     playUrl: 'https://xiaodai-anime-studio.xihuanxiaodai.workers.dev',
+    playLabel: '在线试玩 ↗',
     repoUrl: 'https://github.com/kiraqaq/xiaodai-anime-studio',
+  },
+  {
+    id: 'xiaodai-desktop-pet',
+    title: '小黛桌面宠物',
+    subtitle: 'Windows 透明桌面挂件 · 8 帧立绘',
+    description: '零依赖 Windows 桌面宠物，支持透明区点击穿透、多屏自由巡游、气泡对话、滚轮缩放与在线互动试玩。',
+    cover: '/images/pet-cover.png',
+    coverWebp: '/images/pet-cover.webp',
+    icon: '/images/pet-icon.png',
+    iconWebp: '/images/pet-icon.webp',
+    year: '2026',
+    status: '可在线互动 / 下载',
+    featured: true,
+    tags: ['Windows WPF', 'PowerShell', '8帧立绘'],
+    playUrl: '/pet/',
+    playLabel: '在线互动 →',
+    downloadUrl: '/downloads/xiaodai-desktop-pet.zip',
+    repoUrl: 'https://github.com/kiraqaq/kiraqaq.github.io/tree/main/projects/xiaodai-desktop-pet',
   },
 ];
