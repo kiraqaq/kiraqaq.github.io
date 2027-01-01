@@ -3565,3 +3565,148 @@ body.has-splash-bg .quick-banner-sub {
     grid-template-columns: 1fr;
   }
 }
+
+/* =====================================================================
+   Phase 5: Gallery Date Selector Bar & Chronological Sort
+   ===================================================================== */
+
+.date-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: -10px 0 22px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.date-select-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.date-select-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.date-select {
+  appearance: auto;
+  height: 34px;
+  max-width: 240px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.date-select option,
+.date-select optgroup {
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+.date-select:hover,
+.date-select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.date-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.date-sort-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.date-sort-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.date-match-count {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.date-reset-btn {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--tag-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.date-reset-btn[hidden] {
+  display: none !important;
+}
+
+.gallery-empty {
+  margin: 28px 0;
+  padding: 36px 20px;
+  text-align: center;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+
+.gallery-empty[hidden] {
+  display: none !important;
+}
+
+.gallery-empty p {
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .date-filter-bar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .date-select-group {
+    width: 100%;
+  }
+  .date-select {
+    flex: 1;
+    max-width: none;
+    min-width: 0;
+  }
+  .date-match-count {
+    margin-left: 0;
+  }
+}

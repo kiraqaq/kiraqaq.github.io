@@ -33,6 +33,58 @@ const orientFilters = [
   { key: 'triptych', label: `三拼合集 (${GALLERY_ITEMS.filter((i) => i.orientation === 'triptych').length})` },
 ];
 
+// Build date filter metadata (years, months, exact days)
+const yearCountMap = new Map<string, number>();
+const monthCountMap = new Map<string, number>();
+const dayMap = new Map<string, { day: string; ym: string; year: string; count: number; hint: string }>();
+let undatedCount = 0;
+
+for (const item of GALLERY_ITEMS) {
+  if (!item.ym) {
+    undatedCount += 1;
+    continue;
+  }
+  const yr = item.ym.slice(0, 4);
+  yearCountMap.set(yr, (yearCountMap.get(yr) ?? 0) + 1);
+  monthCountMap.set(item.ym, (monthCountMap.get(item.ym) ?? 0) + 1);
+
+  if (item.exactDate && item.isoDate) {
+    const existing = dayMap.get(item.isoDate);
+    if (existing) {
+      existing.count += 1;
+      if (!existing.hint && item.milestone) existing.hint = item.milestone;
+    } else {
+      const hintParts = item.label.split('·').map((s) => s.trim()).filter(Boolean);
+      const shortHint = item.milestone || (hintParts[0] || '').slice(0, 10);
+      dayMap.set(item.isoDate, {
+        day: item.isoDate,
+        ym: item.ym,
+        year: yr,
+        count: 1,
+        hint: shortHint,
+      });
+    }
+  }
+}
+
+const yearsList = Array.from(yearCountMap.entries())
+  .sort((a, b) => b[0].localeCompare(a[0]))
+  .map(([year, count]) => ({ year, count }));
+
+const monthsByYear = yearsList.map(({ year }) => ({
+  year,
+  months: Array.from(monthCountMap.entries())
+    .filter(([ym]) => ym.startsWith(`${year}-`))
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([ym, count]) => ({
+      ym,
+      label: `${year} 年 ${Number(ym.slice(5))} 月 (${count})`,
+    })),
+}));
+
+const exactDaysList = Array.from(dayMap.values()).sort((a, b) => b.day.localeCompare(a.day));
+const exactDaysJson = JSON.stringify(exactDaysList);
+
 const cityStats = getCityStats();
 const quarterStats = getChekiQuarterStats();
 const maxQuarter = Math.max(1, ...quarterStats.map((q) => q.chekis));
@@ -68,7 +120,7 @@ const INITIAL_LIMIT = 36;
   <header class="page-header">
     <h1 class="page-title">♡ 我们的相册与电子切册</h1>
     <p class="page-desc">
-      收录 {SITE.chekiCount} 张切（见面现场 {breakdown.meeting} · 电切 {breakdown.solo} · 宿题/御守 {breakdown.shukudai}），区分竖版、横版与三拼合集，并可切换至「切奇图鉴 &amp; 统计」。
+      收录 {SITE.chekiCount} 张切（见面现场 {breakdown.meeting} · 电切 {breakdown.solo} · 宿题/御守 {breakdown.shukudai}），支持按分类、版式与日期筛选，并可切换至「切奇图鉴 &amp; 统计」。
     </p>
   </header>
 
@@ -112,6 +164,51 @@ const INITIAL_LIMIT = 36;
       ))}
     </div>
 
+    <!-- Date Selector Bar -->
+    <div class="date-filter-bar" aria-label="日期筛选与排序">
+      <div class="date-select-group">
+        <label for="gallery-period-select" class="date-select-label">时间</label>
+        <select id="gallery-period-select" class="date-select" aria-label="按年份或月份筛选">
+          <option value="all">全部时间 ({GALLERY_ITEMS.length})</option>
+          {yearsList.map((y) => (
+            <option value={`y:${y.year}`}>{y.year} 全年 ({y.count})</option>
+          ))}
+          {monthsByYear.map((grp) => (
+            <optgroup label={`${grp.year} 年月份`}>
+              {grp.months.map((mo) => (
+                <option value={`m:${mo.ym}`}>{mo.label}</option>
+              ))}
+            </optgroup>
+          ))}
+          {undatedCount > 0 && <option value="undated">未标日期回忆 ({undatedCount})</option>}
+        </select>
+      </div>
+
+      <div class="date-select-group">
+        <label for="gallery-day-select" class="date-select-label">日期</label>
+        <select id="gallery-day-select" class="date-select" data-days={exactDaysJson} aria-label="按具体日期筛选">
+          <option value="all">全部具体日期</option>
+          {exactDaysList.map((d) => (
+            <option value={d.day}>
+              {d.day.replaceAll('-', '.')}{d.hint ? ` · ${d.hint}` : ''} ({d.count})
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <button type="button" id="gallery-sort-btn" class="date-sort-btn" aria-label="切换时间排序">
+        最新优先 ↓
+      </button>
+
+      <span id="gallery-match-count" class="date-match-count" aria-live="polite">
+        共 {GALLERY_ITEMS.length} 项
+      </span>
+
+      <button type="button" id="gallery-reset-btn" class="date-reset-btn" hidden>
+        重置筛选
+      </button>
+    </div>
+
     <div class="gallery-grid" id="gallery-grid">
       {GALLERY_ITEMS.map((item, idx) => {
         const meta = IMG_META[item.src];
@@ -135,6 +232,11 @@ const INITIAL_LIMIT = 36;
             aria-label={`放大查看：${item.caption}`}
             data-category={item.category}
             data-orient={item.orientation}
+            data-year={item.ym ? item.ym.slice(0, 4) : 'undated'}
+            data-ym={item.ym || 'undated'}
+            data-day={item.exactDate && item.isoDate ? item.isoDate : ''}
+            data-sort-date={item.isoDate || '0000-00-00'}
+            data-orig-idx={idx}
             data-full={item.webp}
             data-caption={item.caption}
           >
@@ -163,6 +265,11 @@ const INITIAL_LIMIT = 36;
           </figure>
         );
       })}
+    </div>
+
+    <div class="gallery-empty" id="gallery-empty" hidden>
+      <p>当前筛选条件下还没有匹配的拍立得或照片哦。</p>
+      <button type="button" class="btn btn-subtle btn-sm" id="gallery-empty-reset">清空所有筛选</button>
     </div>
 
     <div class="gallery-more-wrap" id="gallery-more-wrap">
@@ -315,7 +422,6 @@ const INITIAL_LIMIT = 36;
     (() => {
       const PAGE_STEP = 36;
       const initGallery = () => {
-        // View switch
         const tabs = document.querySelectorAll('.view-tab');
         const masonry = document.getElementById('view-masonry');
         const dex = document.getElementById('view-dex');
@@ -334,25 +440,108 @@ const INITIAL_LIMIT = 36;
           });
         });
 
+        const grid = document.getElementById('gallery-grid');
+        if (!grid) return;
+
         const pills = document.querySelectorAll('.gallery-filter-pill');
         const orientPills = document.querySelectorAll('.orient-filter-pill');
-        const cards = Array.from(document.querySelectorAll('#gallery-grid .gallery-item'));
+        const periodSelect = document.getElementById('gallery-period-select');
+        const daySelect = document.getElementById('gallery-day-select');
+        const sortBtn = document.getElementById('gallery-sort-btn');
+        const matchCountEl = document.getElementById('gallery-match-count');
+        const resetBtn = document.getElementById('gallery-reset-btn');
+        const emptyBox = document.getElementById('gallery-empty');
+        const emptyResetBtn = document.getElementById('gallery-empty-reset');
         const moreWrap = document.getElementById('gallery-more-wrap');
         const loadMoreBtn = document.getElementById('gallery-load-more');
         const showAllBtn = document.getElementById('gallery-show-all');
 
+        const cards = Array.from(grid.querySelectorAll('.gallery-item'));
+        const allDays = JSON.parse(daySelect?.getAttribute('data-days') || '[]');
+
         let activeCat = 'all';
         let activeOrient = 'all';
+        let activePeriod = 'all';
+        let activeDay = 'all';
+        let sortOrder = 'desc';
         let visibleLimit = PAGE_STEP;
 
-        const applyFilter = () => {
+        const rebuildDayOptions = () => {
+          if (!daySelect) return;
+          const prev = activeDay;
+          let filtered = allDays;
+          if (activePeriod.startsWith('y:')) {
+            const yr = activePeriod.slice(2);
+            filtered = allDays.filter((d) => d.year === yr);
+          } else if (activePeriod.startsWith('m:')) {
+            const ym = activePeriod.slice(2);
+            filtered = allDays.filter((d) => d.ym === ym);
+          } else if (activePeriod === 'undated') {
+            filtered = [];
+          }
+
+          daySelect.innerHTML = '';
+          const optAll = document.createElement('option');
+          optAll.value = 'all';
+          optAll.textContent = filtered.length ? `全部具体日期 (${filtered.length} 天)` : '无具体日期';
+          daySelect.appendChild(optAll);
+
+          filtered.forEach((d) => {
+            const opt = document.createElement('option');
+            opt.value = d.day;
+            opt.textContent = `${d.day.replaceAll('-', '.')}${d.hint ? ` · ${d.hint}` : ''} (${d.count})`;
+            daySelect.appendChild(opt);
+          });
+
+          daySelect.disabled = filtered.length === 0;
+          if (filtered.some((d) => d.day === prev)) {
+            daySelect.value = prev;
+            activeDay = prev;
+          } else {
+            daySelect.value = 'all';
+            activeDay = 'all';
+          }
+        };
+
+        const sortCards = () => {
+          const sorted = [...cards].sort((a, b) => {
+            const da = a.getAttribute('data-sort-date') || '0000-00-00';
+            const db = b.getAttribute('data-sort-date') || '0000-00-00';
+            const aUndated = da === '0000-00-00';
+            const bUndated = db === '0000-00-00';
+            if (aUndated !== bUndated) return aUndated ? 1 : -1;
+            if (da !== db) {
+              return sortOrder === 'desc' ? db.localeCompare(da) : da.localeCompare(db);
+            }
+            const ia = Number(a.getAttribute('data-orig-idx') || 0);
+            const ib = Number(b.getAttribute('data-orig-idx') || 0);
+            return ia - ib;
+          });
+          const frag = document.createDocumentFragment();
+          sorted.forEach((card) => frag.appendChild(card));
+          grid.appendChild(frag);
+          return sorted;
+        };
+
+        const applyFilter = (doSort = false) => {
+          const ordered = doSort ? sortCards() : Array.from(grid.querySelectorAll('.gallery-item'));
           const matched = [];
-          cards.forEach((card) => {
+
+          ordered.forEach((card) => {
             const catOk = activeCat === 'all' || card.getAttribute('data-category') === activeCat;
             const oriOk = activeOrient === 'all' || card.getAttribute('data-orient') === activeOrient;
-            const ok = catOk && oriOk;
+            let periodOk = true;
+            if (activePeriod.startsWith('y:')) {
+              periodOk = card.getAttribute('data-year') === activePeriod.slice(2);
+            } else if (activePeriod.startsWith('m:')) {
+              periodOk = card.getAttribute('data-ym') === activePeriod.slice(2);
+            } else if (activePeriod === 'undated') {
+              periodOk = card.getAttribute('data-ym') === 'undated';
+            }
+            const dayOk = activeDay === 'all' || card.getAttribute('data-day') === activeDay;
+            const ok = catOk && oriOk && periodOk && dayOk;
             if (ok) matched.push(card);
-            card.classList.toggle('is-hidden', true);
+            card.classList.add('is-hidden');
           });
 
           matched.slice(0, visibleLimit).forEach((card) => {
@@ -363,7 +552,40 @@ const INITIAL_LIMIT = 36;
           if (moreWrap) moreWrap.hidden = remain <= 0;
           if (loadMoreBtn) loadMoreBtn.textContent = `展开更多（剩余 ${remain} 项）`;
           if (showAllBtn) showAllBtn.textContent = `展开全部 (${matched.length})`;
+          if (matchCountEl) matchCountEl.textContent = `共 ${matched.length} 项`;
+          if (emptyBox) emptyBox.hidden = matched.length > 0;
+
+          const hasFilter =
+            activeCat !== 'all' ||
+            activeOrient !== 'all' ||
+            activePeriod !== 'all' ||
+            activeDay !== 'all' ||
+            sortOrder !== 'desc';
+          if (resetBtn) resetBtn.hidden = !hasFilter;
+
           document.dispatchEvent(new CustomEvent('lightbox:refresh'));
+        };
+
+        const resetAll = () => {
+          activeCat = 'all';
+          activeOrient = 'all';
+          activePeriod = 'all';
+          activeDay = 'all';
+          sortOrder = 'desc';
+          visibleLimit = PAGE_STEP;
+
+          pills.forEach((p, idx) => {
+            p.classList.toggle('active', idx === 0);
+            p.setAttribute('aria-selected', String(idx === 0));
+          });
+          orientPills.forEach((p, idx) => {
+            p.classList.toggle('active', idx === 0);
+            p.setAttribute('aria-selected', String(idx === 0));
+          });
+          if (periodSelect) periodSelect.value = 'all';
+          if (sortBtn) sortBtn.textContent = '最新优先 ↓';
+          rebuildDayOptions();
+          applyFilter(true);
         };
 
         pills.forEach((pill) => {
@@ -396,6 +618,45 @@ const INITIAL_LIMIT = 36;
           });
         });
 
+        if (periodSelect && !periodSelect.dataset.bound) {
+          periodSelect.dataset.bound = '1';
+          periodSelect.addEventListener('change', () => {
+            activePeriod = periodSelect.value || 'all';
+            activeDay = 'all';
+            visibleLimit = PAGE_STEP;
+            rebuildDayOptions();
+            applyFilter();
+          });
+        }
+
+        if (daySelect && !daySelect.dataset.bound) {
+          daySelect.dataset.bound = '1';
+          daySelect.addEventListener('change', () => {
+            activeDay = daySelect.value || 'all';
+            visibleLimit = PAGE_STEP;
+            applyFilter();
+          });
+        }
+
+        if (sortBtn && !sortBtn.dataset.bound) {
+          sortBtn.dataset.bound = '1';
+          sortBtn.addEventListener('click', () => {
+            sortOrder = sortOrder === 'desc' ? 'asc' : 'desc';
+            sortBtn.textContent = sortOrder === 'desc' ? '最新优先 ↓' : '最早优先 ↑';
+            applyFilter(true);
+          });
+        }
+
+        if (resetBtn && !resetBtn.dataset.bound) {
+          resetBtn.dataset.bound = '1';
+          resetBtn.addEventListener('click', resetAll);
+        }
+
+        if (emptyResetBtn && !emptyResetBtn.dataset.bound) {
+          emptyResetBtn.dataset.bound = '1';
+          emptyResetBtn.addEventListener('click', resetAll);
+        }
+
         if (loadMoreBtn && !loadMoreBtn.dataset.bound) {
           loadMoreBtn.dataset.bound = '1';
           loadMoreBtn.addEventListener('click', () => {
@@ -410,6 +671,25 @@ const INITIAL_LIMIT = 36;
             visibleLimit = cards.length;
             applyFilter();
           });
+        }
+
+        // Apply optional URL query params (?date=YYYY-MM-DD / ?month=YYYY-MM / ?year=YYYY)
+        const params = new URLSearchParams(window.location.search);
+        const qDate = params.get('date');
+        const qMonth = params.get('month');
+        const qYear = params.get('year');
+        if (qYear && periodSelect && Array.from(periodSelect.options).some((o) => o.value === `y:${qYear}`)) {
+          activePeriod = `y:${qYear}`;
+          periodSelect.value = activePeriod;
+        }
+        if (qMonth && periodSelect && Array.from(periodSelect.options).some((o) => o.value === `m:${qMonth}`)) {
+          activePeriod = `m:${qMonth}`;
+          periodSelect.value = activePeriod;
+        }
+        rebuildDayOptions();
+        if (qDate && daySelect && Array.from(daySelect.options).some((o) => o.value === qDate)) {
+          activeDay = qDate;
+          daySelect.value = qDate;
         }
 
         applyFilter();
