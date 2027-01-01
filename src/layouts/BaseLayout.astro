@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { ClientRouter } from 'astro:transitions';
 import { SITE } from '../site.config';
+import GlobalPet from '../components/GlobalPet.astro';
 
 const cssFile = path.resolve(process.cwd(), 'public', 'styles', 'global.css');
 const cssHash = crypto.createHash('sha256').update(fs.readFileSync(cssFile)).digest('hex').slice(0, 8);
@@ -30,6 +31,8 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, SITE.
 const nav = [
   { href: '/', label: '首页' },
   { href: '/gallery/', label: '相册' },
+  { href: '/map/', label: '足迹' },
+  { href: '/2026/', label: '2026' },
   { href: '/projects/', label: '作品集' },
   { href: '/posts/', label: '文章' },
   { href: '/about/', label: '关于' },
@@ -46,8 +49,11 @@ const isActive = (href: string) =>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#FFF9FA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121014" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -99,9 +105,31 @@ const isActive = (href: string) =>
               {item.label}
             </a>
           ))}
+        </nav>
+        <div class="header-tools">
+          <button id="search-open-btn" class="tool-btn" type="button" aria-label="站内搜索 (Ctrl+K)" title="站内搜索 (Ctrl+K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+              <path d="M20 20l-3.8-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
           <button id="theme-toggle" class="theme-btn" type="button" aria-label="切换明暗主题" title="切换明暗主题">
             <span id="theme-icon" aria-hidden="true">☾</span>
           </button>
+          <button id="mobile-menu-btn" class="tool-btn mobile-only" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-drawer">
+            <span aria-hidden="true">☰</span>
+          </button>
+        </div>
+      </div>
+      <div id="mobile-drawer" class="mobile-drawer" hidden>
+        <nav class="mobile-drawer-nav" aria-label="移动端导航">
+          {nav.map((item) => (
+            <a href={item.href} class:list={['mobile-nav-link', { active: isActive(item.href) }]}>
+              {item.label}
+            </a>
+          ))}
+          <a href="/tags/" class="mobile-nav-link">标签索引</a>
+          <a href="/pet/" class="mobile-nav-link">在线桌宠</a>
         </nav>
       </div>
     </header>
@@ -117,10 +145,12 @@ const isActive = (href: string) =>
           <strong data-days-since={SITE.firstMetDate}>--</strong> 天
         </span>
         <div class="footer-links">
+          <a href="/tags/">标签</a>
+          <a href="/2026/">2026</a>
+          <a href="/map/">足迹</a>
+          <a href="/anniversaries.ics" download>日历</a>
           <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="/rss.xml">RSS</a>
-          <a href="/gallery/">相册</a>
-          <a href="/projects/">作品集</a>
         </div>
       </div>
     </footer>
@@ -134,10 +164,36 @@ const isActive = (href: string) =>
       <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="下一张">›</button>
     </div>
 
+    <!-- Global Ctrl+K Search Modal -->
+    <div id="site-search-modal" class="search-overlay" role="dialog" aria-modal="true" aria-label="站内搜索" hidden transition:persist="search-modal">
+      <div class="search-dialog">
+        <div class="search-input-row">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+            <path d="M20 20l-3.8-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <input id="site-search-input" type="search" placeholder="搜索文章、城市、见面、作品…（Esc 关闭）" autocomplete="off" />
+          <button type="button" id="site-search-close" class="search-close-btn" aria-label="关闭搜索">×</button>
+        </div>
+        <ul id="site-search-results" class="search-results" role="listbox" aria-label="搜索结果"></ul>
+      </div>
+    </div>
+
+    <!-- Global Roaming Chibi Pet -->
+    <GlobalPet />
+
+    <!-- Easter Egg Toast -->
+    <div id="easter-toast" class="easter-toast" aria-live="polite" hidden transition:persist="easter-toast">
+      <img src="/images/pet/cheer.webp" alt="" width="48" height="72" />
+      <span>被你发现小黛的秘密彩蛋啦 ♡</span>
+    </div>
+
     <script is:inline>
       (() => {
         const CN_OFFSET_MS = 8 * 60 * 60 * 1000;
         const DAY_MS = 86400000;
+
+        const isLeapYear = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 
         const calcChinaDays = (dateStr, nowMs = Date.now()) => {
           const parts = dateStr.split('-').map(Number);
@@ -148,25 +204,24 @@ const isActive = (href: string) =>
           return Math.max(1, todayCnDay - startDay + 1);
         };
 
-        const initThemeButton = () => {
-          const btn = document.getElementById('theme-toggle');
-          const icon = document.getElementById('theme-icon');
-          const syncIcon = () => {
-            const t = document.documentElement.getAttribute('data-theme');
-            if (icon) icon.textContent = t === 'dark' ? '☀' : '☾';
+        const calcChinaCountdown = (mdStr, nowMs = Date.now()) => {
+          const parts = mdStr.split('-').map(Number);
+          if (parts.length !== 2 || parts.some(Number.isNaN)) return { days: 0, targetYear: 2027 };
+          const [m, d] = parts;
+          const cnNow = new Date(nowMs + CN_OFFSET_MS);
+          const todayYear = cnNow.getUTCFullYear();
+          const todayDay = Math.floor((nowMs + CN_OFFSET_MS) / DAY_MS);
+          let targetYear = todayYear;
+          const mkDay = (yr) => {
+            const safeDay = m === 2 && d === 29 && !isLeapYear(yr) ? 28 : d;
+            return Math.floor(Date.UTC(yr, m - 1, safeDay) / DAY_MS);
           };
-          syncIcon();
-          if (btn && !btn.dataset.bound) {
-            btn.dataset.bound = '1';
-            btn.addEventListener('click', () => {
-              const cur = document.documentElement.getAttribute('data-theme');
-              const next = cur === 'dark' ? 'light' : 'dark';
-              document.documentElement.setAttribute('data-theme', next);
-              localStorage.setItem('theme', next);
-              syncIcon();
-              window.dispatchEvent(new CustomEvent('theme-change', { detail: next }));
-            });
+          let targetDay = mkDay(targetYear);
+          if (targetDay < todayDay) {
+            targetYear += 1;
+            targetDay = mkDay(targetYear);
           }
+          return { days: targetDay - todayDay, targetYear };
         };
 
         const updateDaysCounters = () => {
@@ -174,6 +229,21 @@ const isActive = (href: string) =>
           document.querySelectorAll('[data-days-since]').forEach((el) => {
             const dateStr = el.getAttribute('data-days-since');
             if (dateStr) el.textContent = String(calcChinaDays(dateStr, nowMs));
+          });
+          document.querySelectorAll('[data-countdown-md]').forEach((el) => {
+            const mdStr = el.getAttribute('data-countdown-md');
+            if (!mdStr) return;
+            const res = calcChinaCountdown(mdStr, nowMs);
+            el.textContent = res.days === 0 ? '就是今天!' : String(res.days);
+          });
+          document.querySelectorAll('[data-next-anniversary]').forEach((el) => {
+            const startStr = el.getAttribute('data-next-anniversary');
+            if (!startStr) return;
+            const startY = Number(startStr.slice(0, 4));
+            const res = calcChinaCountdown(startStr.slice(5), nowMs);
+            const n = Math.max(1, res.targetYear - startY);
+            const cnNums = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+            el.textContent = cnNums[n] ? `${cnNums[n]}周年` : `${n} 周年`;
           });
         };
 
@@ -208,6 +278,218 @@ const isActive = (href: string) =>
               scheduleNextChinaMidnight();
             });
           }
+        };
+
+        const initThemeButton = () => {
+          const btn = document.getElementById('theme-toggle');
+          const icon = document.getElementById('theme-icon');
+          const syncIcon = () => {
+            const t = document.documentElement.getAttribute('data-theme');
+            if (icon) icon.textContent = t === 'dark' ? '☀' : '☾';
+          };
+          syncIcon();
+          if (btn && !btn.dataset.bound) {
+            btn.dataset.bound = '1';
+            btn.addEventListener('click', () => {
+              const cur = document.documentElement.getAttribute('data-theme');
+              const next = cur === 'dark' ? 'light' : 'dark';
+              document.documentElement.setAttribute('data-theme', next);
+              localStorage.setItem('theme', next);
+              syncIcon();
+              window.dispatchEvent(new CustomEvent('theme-change', { detail: next }));
+            });
+          }
+        };
+
+        const initMobileMenu = () => {
+          const btn = document.getElementById('mobile-menu-btn');
+          const drawer = document.getElementById('mobile-drawer');
+          if (!btn || !drawer) return;
+          drawer.hidden = true;
+          btn.setAttribute('aria-expanded', 'false');
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = '1';
+          btn.addEventListener('click', () => {
+            const nextOpen = drawer.hidden;
+            drawer.hidden = !nextOpen;
+            btn.setAttribute('aria-expanded', String(nextOpen));
+          });
+        };
+
+        const initSearch = () => {
+          const modal = document.getElementById('site-search-modal');
+          const input = document.getElementById('site-search-input');
+          const resultsEl = document.getElementById('site-search-results');
+          const closeBtn = document.getElementById('site-search-close');
+          const openBtn = document.getElementById('search-open-btn');
+          if (!modal || !input || !resultsEl) return;
+
+          let searchData = window.__searchIndexData || null;
+          let activeIdx = 0;
+
+          const loadIndex = async () => {
+            if (searchData) return searchData;
+            try {
+              const res = await fetch('/search-index.json');
+              if (res.ok) {
+                searchData = await res.json();
+                window.__searchIndexData = searchData;
+              }
+            } catch {}
+            return searchData || [];
+          };
+
+          const renderResults = (list) => {
+            resultsEl.innerHTML = '';
+            if (!list.length) {
+              const empty = document.createElement('li');
+              empty.className = 'search-empty';
+              empty.textContent = '没有找到相关内容，换个关键词试试吧~';
+              resultsEl.appendChild(empty);
+              return;
+            }
+            activeIdx = 0;
+            list.slice(0, 12).forEach((item, idx) => {
+              const li = document.createElement('li');
+              li.role = 'option';
+              const a = document.createElement('a');
+              a.href = item.url;
+              a.className = idx === 0 ? 'search-hit active' : 'search-hit';
+              const badge = document.createElement('span');
+              badge.className = 'search-badge';
+              badge.textContent = item.type;
+              const title = document.createElement('span');
+              title.className = 'search-hit-title';
+              title.textContent = item.title;
+              a.appendChild(badge);
+              a.appendChild(title);
+              a.addEventListener('click', () => closeSearch());
+              li.appendChild(a);
+              resultsEl.appendChild(li);
+            });
+          };
+
+          const runFilter = async () => {
+            const data = await loadIndex();
+            const q = input.value.trim().toLowerCase();
+            if (!q) {
+              renderResults(data.slice(0, 8));
+              return;
+            }
+            const terms = q.split(/\s+/).filter(Boolean);
+            const matched = data.filter((item) => {
+              const hay = `${item.title} ${item.type} ${item.text || ''}`.toLowerCase();
+              return terms.every((t) => hay.includes(t));
+            });
+            renderResults(matched);
+          };
+
+          const openSearch = async () => {
+            modal.hidden = false;
+            input.focus();
+            input.select();
+            await runFilter();
+          };
+
+          const closeSearch = () => {
+            modal.hidden = true;
+          };
+
+          if (openBtn && !openBtn.dataset.bound) {
+            openBtn.dataset.bound = '1';
+            openBtn.addEventListener('click', openSearch);
+          }
+
+          if (!modal.dataset.bound) {
+            modal.dataset.bound = '1';
+            closeBtn?.addEventListener('click', closeSearch);
+            modal.addEventListener('click', (e) => {
+              if (e.target === modal) closeSearch();
+            });
+            input.addEventListener('input', runFilter);
+            input.addEventListener('keydown', (e) => {
+              const links = Array.from(resultsEl.querySelectorAll('.search-hit'));
+              if (!links.length) return;
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                links[activeIdx]?.classList.remove('active');
+                activeIdx = (activeIdx + 1) % links.length;
+                links[activeIdx]?.classList.add('active');
+                links[activeIdx]?.scrollIntoView({ block: 'nearest' });
+              } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                links[activeIdx]?.classList.remove('active');
+                activeIdx = (activeIdx - 1 + links.length) % links.length;
+                links[activeIdx]?.classList.add('active');
+                links[activeIdx]?.scrollIntoView({ block: 'nearest' });
+              } else if (e.key === 'Enter') {
+                e.preventDefault();
+                links[activeIdx]?.click();
+              }
+            });
+            document.addEventListener('keydown', (e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                if (modal.hidden) openSearch();
+                else closeSearch();
+              } else if (e.key === 'Escape' && !modal.hidden) {
+                closeSearch();
+              }
+            });
+          }
+        };
+
+        const initEasterEgg = () => {
+          if (window.__easterBound) return;
+          window.__easterBound = true;
+          const secret = 'xiaodai';
+          const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+          let buf = '';
+          let kIdx = 0;
+
+          const celebrate = () => {
+            const toast = document.getElementById('easter-toast');
+            if (toast) {
+              toast.hidden = false;
+              setTimeout(() => { toast.hidden = true; }, 3400);
+            }
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            for (let i = 0; i < 24; i++) {
+              setTimeout(() => {
+                const h = document.createElement('span');
+                h.className = 'easter-heart';
+                h.textContent = i % 3 === 0 ? '✦' : '♥';
+                h.style.left = `${8 + Math.random() * 84}vw`;
+                h.style.bottom = `${Math.random() * 14}vh`;
+                h.style.fontSize = `${16 + Math.random() * 18}px`;
+                document.body.appendChild(h);
+                setTimeout(() => h.remove(), 1900);
+              }, i * 65);
+            }
+          };
+
+          document.addEventListener('keydown', (e) => {
+            const tag = e.target && e.target.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const k = e.key;
+            if (k.length === 1) {
+              buf = (buf + k.toLowerCase()).slice(-secret.length);
+              if (buf === secret) {
+                buf = '';
+                celebrate();
+              }
+            }
+            if (k === konami[kIdx] || k.toLowerCase() === konami[kIdx]) {
+              kIdx++;
+              if (kIdx === konami.length) {
+                kIdx = 0;
+                celebrate();
+              }
+            } else {
+              kIdx = k === konami[0] ? 1 : 0;
+            }
+          });
         };
 
         const initReveal = () => {
@@ -269,10 +551,7 @@ const isActive = (href: string) =>
           const nextBtn = document.getElementById('lightbox-next');
           const imgEl = document.getElementById('photo-lightbox-img');
 
-          closeBtn?.addEventListener('click', (e) => {
-            e.stopPropagation();
-            closeLightbox();
-          });
+          closeBtn?.addEventListener('click', (e) => { e.stopPropagation(); closeLightbox(); });
           prevBtn?.addEventListener('click', (e) => {
             e.stopPropagation();
             if (!lightboxItems.length) return;
@@ -285,10 +564,7 @@ const isActive = (href: string) =>
             lightboxIndex = (lightboxIndex + 1) % lightboxItems.length;
             renderLightbox();
           });
-          imgEl?.addEventListener('click', (e) => {
-            e.stopPropagation();
-            closeLightbox();
-          });
+          imgEl?.addEventListener('click', (e) => { e.stopPropagation(); closeLightbox(); });
           box.addEventListener('click', closeLightbox);
 
           document.addEventListener('keydown', (e) => {
@@ -309,7 +585,7 @@ const isActive = (href: string) =>
           const box = document.getElementById('photo-lightbox');
           if (!box) return;
           const visibleNodes = Array.from(document.querySelectorAll('.zoomable, .prose img')).filter((el) => {
-            const parentHidden = el.closest('.is-hidden');
+            const parentHidden = el.closest('.is-hidden, [hidden]');
             return !parentHidden && el.offsetParent !== null;
           });
           lightboxItems = visibleNodes.map((el) => {
@@ -335,8 +611,7 @@ const isActive = (href: string) =>
         const initLightboxTargets = () => {
           const box = document.getElementById('photo-lightbox');
           if (!box) return;
-          const nodes = Array.from(document.querySelectorAll('.zoomable, .prose img'));
-          nodes.forEach((node) => {
+          Array.from(document.querySelectorAll('.zoomable, .prose img')).forEach((node) => {
             if (!node.hasAttribute('tabindex')) node.setAttribute('tabindex', '0');
             if (!node.hasAttribute('role') && node.tagName !== 'A' && node.tagName !== 'BUTTON') {
               node.setAttribute('role', 'button');
@@ -348,10 +623,7 @@ const isActive = (href: string) =>
             }
             if (node.dataset.zoomBound) return;
             node.dataset.zoomBound = '1';
-            node.addEventListener('click', (e) => {
-              e.stopPropagation();
-              openLightboxForNode(node);
-            });
+            node.addEventListener('click', (e) => { e.stopPropagation(); openLightboxForNode(node); });
             node.addEventListener('keydown', (e) => {
               if (e.key === 'Enter' || e.code === 'Enter' || e.key === ' ' || e.code === 'Space') {
                 e.preventDefault();
@@ -371,7 +643,7 @@ const isActive = (href: string) =>
             const now = Date.now();
             if (now - last < 240) return;
             const target = e.target;
-            if (target && target.closest && target.closest('a, button, input, textarea, select, iframe, video, .lightbox-overlay')) return;
+            if (target && target.closest && target.closest('a, button, input, textarea, select, iframe, video, .lightbox-overlay, .search-overlay, .global-pet')) return;
             last = now;
             const heart = document.createElement('span');
             heart.className = 'click-heart';
@@ -406,10 +678,8 @@ const isActive = (href: string) =>
             const p = Math.max(0, Math.min(1, window.scrollY / span));
             document.documentElement.style.setProperty('--cover-progress', p.toFixed(3));
           };
-
           update();
           window.__splashUpdate = update;
-
           if (!window.__splashScrollBound) {
             window.__splashScrollBound = true;
             let ticking = false;
@@ -426,8 +696,19 @@ const isActive = (href: string) =>
           }
         };
 
+        const registerSW = () => {
+          if (window.__swRegistered) return;
+          window.__swRegistered = true;
+          if ('serviceWorker' in navigator && location.protocol === 'https:') {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+          }
+        };
+
         const boot = () => {
           initThemeButton();
+          initMobileMenu();
+          initSearch();
+          initEasterEgg();
           initDaysCounters();
           initReveal();
           bindLightboxControls();
@@ -435,10 +716,12 @@ const isActive = (href: string) =>
           initClickHearts();
           initSplashScroll();
           initSplashBackdrop();
+          registerSW();
         };
 
         boot();
         document.addEventListener('astro:page-load', boot);
+        document.addEventListener('lightbox:refresh', initLightboxTargets);
       })();
     </script>
   </body>

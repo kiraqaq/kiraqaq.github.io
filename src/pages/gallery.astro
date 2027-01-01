@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { GALLERY_ITEMS } from '../site.config';
+import { SITE, GALLERY_ITEMS } from '../site.config';
 import { IMG_META } from '../data/lqip';
+import { MEETINGS, getCityStats, getQuarterStats, getMeetingCaption } from '../data/meetings';
 
 const filters = [
   { key: 'all', label: `全部 (${GALLERY_ITEMS.length})` },
@@ -9,79 +10,234 @@ const filters = [
   { key: 'stage', label: `Livehouse 舞台 (${GALLERY_ITEMS.filter((i) => i.category === 'stage').length})` },
   { key: 'memory', label: `日常回忆 (${GALLERY_ITEMS.filter((i) => i.category === 'memory').length})` },
 ];
+
+const cityStats = getCityStats();
+const quarterStats = getQuarterStats();
+const maxQuarter = Math.max(1, ...quarterStats.map((q) => q.count));
+
+// Cumulative meetings line chart points
+const chartW = 360;
+const chartH = 160;
+const padX = 28;
+const padY = 20;
+const linePoints = MEETINGS.map((m, idx) => {
+  const x = padX + (idx / Math.max(1, MEETINGS.length - 1)) * (chartW - padX * 2);
+  const y = chartH - padY - ((idx + 1) / MEETINGS.length) * (chartH - padY * 2);
+  return { x: Math.round(x), y: Math.round(y), n: m.n, date: m.displayDate.slice(5) };
+});
+const polyline = linePoints.map((p) => `${p.x},${p.y}`).join(' ');
+const areaPath = `M${linePoints[0].x},${chartH - padY} L${linePoints.map((p) => `${p.x},${p.y}`).join(' L')} L${linePoints[linePoints.length - 1].x},${chartH - padY} Z`;
+
+const futureSlots = [13, 14, 15, 16];
 ---
 
-<BaseLayout title="相册" description="天奇与小黛的拍立得、Livehouse 舞台与日常回忆相册">
+<BaseLayout title="相册与切奇图鉴" description="天奇与小黛的拍立得瀑布流相册、切奇图鉴与统计图表">
   <header class="page-header">
     <h1 class="page-title">♡ 我们的相册</h1>
-    <p class="page-desc">收录每一次见面的拍立得、Livehouse 舞台光影与日常回忆，点击任意照片可放大翻看。</p>
+    <p class="page-desc">收录每一次见面的拍立得、Livehouse 舞台光影与日常回忆，可切换至「切奇图鉴 & 统计」。</p>
   </header>
 
-  <div class="filter-bar" role="tablist" aria-label="相册分类筛选">
-    {filters.map((f, idx) => (
-      <button
-        type="button"
-        class:list={['filter-pill', { active: idx === 0 }]}
-        data-filter={f.key}
-        role="tab"
-        aria-selected={idx === 0 ? 'true' : 'false'}
-      >
-        {f.label}
-      </button>
-    ))}
+  <!-- View Mode Switcher -->
+  <div class="view-switcher" role="tablist" aria-label="相册视图切换">
+    <button type="button" class="filter-pill view-tab active" data-view="masonry" role="tab" aria-selected="true">
+      瀑布流相册
+    </button>
+    <button type="button" class="filter-pill view-tab" data-view="dex" role="tab" aria-selected="false">
+      切奇图鉴 &amp; 统计
+    </button>
   </div>
 
-  <div class="gallery-grid" id="gallery-grid">
-    {GALLERY_ITEMS.map((item, idx) => {
-      const meta = IMG_META[item.src];
-      return (
-        <figure
-          class="gallery-item zoomable"
-          role="button"
-          tabindex="0"
-          aria-label={`放大查看：${item.caption}`}
-          data-category={item.category}
-          data-full={item.webp}
-          data-caption={item.caption}
+  <!-- Masonry View -->
+  <div id="view-masonry">
+    <div class="filter-bar" role="tablist" aria-label="相册分类筛选">
+      {filters.map((f, idx) => (
+        <button
+          type="button"
+          class:list={['filter-pill', 'gallery-filter-pill', { active: idx === 0 }]}
+          data-filter={f.key}
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
         >
-          <picture>
-            <source srcset={item.gridWebp} type="image/webp" />
-            <img
-              src={item.gridWebp}
-              alt={item.caption}
-              width={meta?.w}
-              height={meta?.h}
-              loading={idx < 18 ? 'eager' : 'lazy'}
-              decoding="async"
-              style={meta ? `aspect-ratio:${meta.w}/${meta.h};background-image:url(${meta.lqip})` : undefined}
-            />
-          </picture>
-          <figcaption>
-            <span class="gallery-date">{item.date}</span>
-            {item.label}
-          </figcaption>
-        </figure>
-      );
-    })}
+          {f.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="gallery-grid" id="gallery-grid">
+      {GALLERY_ITEMS.map((item, idx) => {
+        const meta = IMG_META[item.src];
+        return (
+          <figure
+            class="gallery-item zoomable"
+            role="button"
+            tabindex="0"
+            aria-label={`放大查看：${item.caption}`}
+            data-category={item.category}
+            data-full={item.webp}
+            data-caption={item.caption}
+          >
+            <picture>
+              <source srcset={item.gridWebp} type="image/webp" />
+              <img
+                src={item.gridWebp}
+                alt={item.caption}
+                width={meta?.w}
+                height={meta?.h}
+                loading={idx < 18 ? 'eager' : 'lazy'}
+                decoding="async"
+                style={meta ? `aspect-ratio:${meta.w}/${meta.h};background-image:url(${meta.lqip})` : undefined}
+              />
+            </picture>
+            <figcaption>
+              <span class="gallery-date">{item.date}</span>
+              {item.label}
+            </figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  </div>
+
+  <!-- Cheki Dex & Stats View -->
+  <div id="view-dex" hidden>
+    <div class="dex-summary-bar">
+      <div>
+        <strong>已解锁 {MEETINGS.length} 次见面</strong>
+        <span> · 累计 {SITE.chekiCount} 张切</span>
+      </div>
+      <div class="dex-progress-track" aria-hidden="true">
+        <div class="dex-progress-fill" style="width:75%"></div>
+      </div>
+    </div>
+
+    <div class="dex-grid">
+      {MEETINGS.map((m) => {
+        const meta = IMG_META[m.photo];
+        return (
+          <figure
+            class="dex-slot unlocked zoomable"
+            role="button"
+            tabindex="0"
+            aria-label={`放大查看：${getMeetingCaption(m)}`}
+            data-full={m.webp}
+            data-caption={getMeetingCaption(m)}
+          >
+            <span class="dex-num">#{String(m.n).padStart(2, '0')}</span>
+            <picture>
+              <source srcset={m.gridWebp} type="image/webp" />
+              <img
+                src={m.gridWebp}
+                alt={getMeetingCaption(m)}
+                width={meta?.w}
+                height={meta?.h}
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <figcaption>
+              <strong>{m.city}</strong> · {m.displayDate.slice(0, 10)}
+            </figcaption>
+          </figure>
+        );
+      })}
+      {futureSlots.map((n) => (
+        <div class="dex-slot locked" aria-label={`待解锁见面 #${n}`}>
+          <span class="dex-num">#{String(n).padStart(2, '0')}</span>
+          <span class="dex-q">？</span>
+          <span class="dex-locked-text">下一次见面</span>
+        </div>
+      ))}
+    </div>
+
+    <!-- 3 Responsive Handcrafted SVG Stats Charts -->
+    <div class="stats-charts-grid">
+      <article class="chart-card">
+        <h3>累计见面趋势</h3>
+        <svg viewBox={`0 0 ${chartW} ${chartH}`} class="stat-svg" role="img" aria-label="累计见面次数折线图">
+          <defs>
+            <linearGradient id="lineFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#D63F64" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#D63F64" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          <path d={areaPath} fill="url(#lineFill)" />
+          <polyline points={polyline} fill="none" stroke="#D63F64" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+          {linePoints.map((p) => (
+            <circle cx={p.x} cy={p.y} r="3.5" fill="#FFFFFF" stroke="#D63F64" stroke-width="2" />
+          ))}
+        </svg>
+        <p class="chart-note">从 2025.10.18 第 1 次到 2026.08.23 第 12 次</p>
+      </article>
+
+      <article class="chart-card">
+        <h3>城市占比</h3>
+        <div class="city-bars">
+          {cityStats.map((c) => (
+            <div class="city-bar-row">
+              <div class="city-bar-label">
+                <span>{c.city}</span>
+                <span>{c.count} 次 ({c.percent}%)</span>
+              </div>
+              <div class="city-bar-track">
+                <div class="city-bar-fill" style={`width:${c.percent}%`}></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </article>
+
+      <article class="chart-card">
+        <h3>每季度见面次数</h3>
+        <div class="quarter-bars">
+          {quarterStats.map((q) => (
+            <div class="q-bar-col">
+              <span class="q-bar-val">{q.count}</span>
+              <div class="q-bar-track">
+                <div class="q-bar-fill" style={`height:${Math.round((q.count / maxQuarter) * 100)}%`}></div>
+              </div>
+              <span class="q-bar-label">{q.label}</span>
+            </div>
+          ))}
+        </div>
+      </article>
+    </div>
   </div>
 
   <script is:inline>
     (() => {
-      const initFilters = () => {
-        const pills = document.querySelectorAll('.filter-pill');
+      const initGallery = () => {
+        // View switch
+        const tabs = document.querySelectorAll('.view-tab');
+        const masonry = document.getElementById('view-masonry');
+        const dex = document.getElementById('view-dex');
+        tabs.forEach((tab) => {
+          if (tab.dataset.bound) return;
+          tab.dataset.bound = '1';
+          tab.addEventListener('click', () => {
+            const view = tab.getAttribute('data-view');
+            tabs.forEach((t) => {
+              const on = t === tab;
+              t.classList.toggle('active', on);
+              t.setAttribute('aria-selected', String(on));
+            });
+            if (masonry) masonry.hidden = view !== 'masonry';
+            if (dex) dex.hidden = view !== 'dex';
+          });
+        });
+
+        // Category filters
+        const pills = document.querySelectorAll('.gallery-filter-pill');
         const cards = document.querySelectorAll('#gallery-grid .gallery-item');
-        if (!pills.length || !cards.length) return;
         pills.forEach((pill) => {
           if (pill.dataset.bound) return;
           pill.dataset.bound = '1';
           pill.addEventListener('click', () => {
             const key = pill.getAttribute('data-filter');
             pills.forEach((p) => {
-              p.classList.remove('active');
-              p.setAttribute('aria-selected', 'false');
+              const on = p === pill;
+              p.classList.toggle('active', on);
+              p.setAttribute('aria-selected', String(on));
             });
-            pill.classList.add('active');
-            pill.setAttribute('aria-selected', 'true');
             cards.forEach((card) => {
               const show = key === 'all' || card.getAttribute('data-category') === key;
               card.classList.toggle('is-hidden', !show);
@@ -89,8 +245,8 @@ const filters = [
           });
         });
       };
-      initFilters();
-      document.addEventListener('astro:page-load', initFilters);
+      initGallery();
+      document.addEventListener('astro:page-load', initGallery);
     })();
   </script>
 </BaseLayout>

@@ -87,6 +87,26 @@ const wallItems = GALLERY_ITEMS.filter((i) => i.category === 'cheki').slice(0, 8
         <span class="stat-label">专属作品</span>
       </div>
     </div>
+
+    <div class="countdown-strip" aria-label="纪念日倒计时">
+      <div class="countdown-card">
+        <span class="countdown-kicker">🎂 小黛生日（4.28）</span>
+        <span class="countdown-value">
+          <strong data-countdown-md={SITE.birthday}>--</strong> 天
+        </span>
+      </div>
+      <div class="countdown-card">
+        <span class="countdown-kicker">
+          ♥ 初遇<span data-next-anniversary={SITE.firstMetDate}>纪念日</span>（10.18）
+        </span>
+        <span class="countdown-value">
+          <strong data-countdown-md={SITE.firstMetDate.slice(5)}>--</strong> 天
+        </span>
+      </div>
+      <a href="/anniversaries.ics" download class="countdown-ics-btn">
+        添加到日历 (.ics) ↓
+      </a>
+    </div>
   </section>
 
   <!-- Vertical Timeline -->

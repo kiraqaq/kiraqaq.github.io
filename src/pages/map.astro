@@ -1,0 +1,214 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { MEETINGS, CITY_INFO, getCityStats, getMeetingCaption } from '../data/meetings';
+
+const cityStats = getCityStats();
+const routePoints = MEETINGS.map((m) => {
+  const c = CITY_INFO[m.city];
+  return `${c.svgX},${c.svgY}`;
+}).join(' ');
+
+const mapPayload = JSON.stringify(
+  Object.values(CITY_INFO).map((info) => ({
+    name: info.name,
+    province: info.province,
+    desc: info.desc,
+    meetings: MEETINGS.filter((m) => m.city === info.name).map((m) => ({
+      ordinal: m.ordinal,
+      displayDate: m.displayDate,
+      venue: m.venue,
+      event: m.event,
+      note: m.note,
+      gridWebp: m.gridWebp,
+      webp: m.webp,
+      caption: getMeetingCaption(m),
+      landscape: m.landscape,
+    })),
+  }))
+);
+---
+
+<BaseLayout title="足迹地图" description="仅记录已过去的公开见面城市：哈尔滨、长春、沈阳">
+  <header class="page-header">
+    <h1 class="page-title">♡ 我们的足迹地图</h1>
+    <p class="page-desc">按时间记录已过去的见面城市与拍立得（仅展示公开历史地点，不公开未来行程）。</p>
+  </header>
+
+  <div class="filter-bar" role="tablist" aria-label="城市筛选">
+    {cityStats.map((cs) => (
+      <button
+        type="button"
+        class:list={['filter-pill', 'map-city-pill', { active: cs.city === '长春' }]}
+        data-city={cs.city}
+        role="tab"
+        aria-selected={cs.city === '长春' ? 'true' : 'false'}
+      >
+        {cs.city} ({cs.count} 次)
+      </button>
+    ))}
+  </div>
+
+  <div class="map-layout reveal">
+    <!-- Handcrafted Northeast China Scrapbook SVG Map -->
+    <div class="map-card">
+      <svg viewBox="0 0 640 520" class="ne-map-svg" role="img" aria-label="东北三省足迹地图：哈尔滨、长春、沈阳">
+        <defs>
+          <linearGradient id="mapBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFF5F8" />
+            <stop offset="100%" stop-color="#FDEEF3" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="640" height="520" rx="18" fill="url(#mapBg)" class="map-ocean" />
+
+        <!-- Subtle decorative grid -->
+        <g stroke="rgba(214,63,100,0.08)" stroke-width="1">
+          <line x1="0" y1="130" x2="640" y2="130" />
+          <line x1="0" y1="260" x2="640" y2="260" />
+          <line x1="0" y1="390" x2="640" y2="390" />
+          <line x1="160" y1="0" x2="160" y2="520" />
+          <line x1="320" y1="0" x2="320" y2="520" />
+          <line x1="480" y1="0" x2="480" y2="520" />
+        </g>
+
+        <!-- Simplified hand-drawn Northeast China provinces -->
+        <g class="map-provinces" stroke="#E6B8C6" stroke-width="2.2" stroke-linejoin="round">
+          <!-- Heilongjiang -->
+          <path d="M196,118 L248,64 L322,52 L404,92 L506,120 L554,180 L504,242 L438,266 L360,264 L276,246 L236,204 Z" class="prov prov-hlj" />
+          <!-- Jilin -->
+          <path d="M276,246 L360,264 L438,266 L486,304 L468,358 L392,368 L314,358 L254,326 Z" class="prov prov-jl" />
+          <!-- Liaoning -->
+          <path d="M254,326 L314,358 L392,368 L368,426 L310,454 L232,468 L178,434 L198,378 Z" class="prov prov-ln" />
+        </g>
+
+        <!-- Province labels -->
+        <g class="map-prov-labels" font-size="13" fill="#9E7E89" font-family="LXGW WenKai, Microsoft YaHei, sans-serif">
+          <text x="320" y="150">黑龙江</text>
+          <text x="415" y="320">吉林</text>
+          <text x="220" y="428">辽宁</text>
+        </g>
+
+        <!-- Chronological dashed route -->
+        <polyline
+          points={routePoints}
+          fill="none"
+          stroke="#D63F64"
+          stroke-width="3"
+          stroke-dasharray="7 7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          opacity="0.72"
+          class="map-route"
+        />
+
+        <!-- Interactive city pins -->
+        {cityStats.map((cs) => (
+          <g
+            class:list={['map-pin', { active: cs.city === '长春' }]}
+            data-city={cs.city}
+            transform={`translate(${cs.info.svgX}, ${cs.info.svgY})`}
+            role="button"
+            tabindex="0"
+            aria-label={`查看 ${cs.city} 的 ${cs.count} 次见面`}
+          >
+            <circle r="18" class="pin-pulse" />
+            <circle r="9" class="pin-dot" />
+            <circle r="3.5" fill="#FFFFFF" />
+            <text x="16" y="5" class="pin-label">{cs.city} ({cs.count})</text>
+          </g>
+        ))}
+      </svg>
+    </div>
+
+    <!-- Interactive City Memory Panel -->
+    <aside class="map-panel" id="map-panel" aria-live="polite" data-cities={mapPayload}>
+      <div class="map-panel-head">
+        <h2 id="map-panel-title">长春</h2>
+        <span class="tag tag-status" id="map-panel-count">9 次见面</span>
+      </div>
+      <p id="map-panel-desc" class="map-panel-desc">见面最常去的主场城市，藏着生日 SP 与好崩溃出道。</p>
+      <div id="map-panel-list" class="map-memory-list"></div>
+    </aside>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const initMap = () => {
+        const panel = document.getElementById('map-panel');
+        const listEl = document.getElementById('map-panel-list');
+        const titleEl = document.getElementById('map-panel-title');
+        const countEl = document.getElementById('map-panel-count');
+        const descEl = document.getElementById('map-panel-desc');
+        if (!panel || !listEl || !titleEl || !countEl || !descEl) return;
+
+        const cities = JSON.parse(panel.getAttribute('data-cities') || '[]');
+        const params = new URLSearchParams(window.location.search);
+        const initial = params.get('city');
+        const startCity = cities.some((c) => c.name === initial) ? initial : '长春';
+
+        const renderCity = (cityName) => {
+          const data = cities.find((c) => c.name === cityName) || cities[0];
+          if (!data) return;
+          titleEl.textContent = `${data.name} · ${data.province}`;
+          countEl.textContent = `${data.meetings.length} 次见面`;
+          descEl.textContent = data.desc;
+
+          document.querySelectorAll('.map-pin').forEach((p) => {
+            p.classList.toggle('active', p.getAttribute('data-city') === data.name);
+          });
+          document.querySelectorAll('.map-city-pill').forEach((b) => {
+            const on = b.getAttribute('data-city') === data.name;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', String(on));
+          });
+
+          listEl.innerHTML = '';
+          data.meetings.forEach((m) => {
+            const card = document.createElement('div');
+            card.className = 'map-memory-item';
+            const img = document.createElement('img');
+            img.src = m.gridWebp;
+            img.alt = m.caption;
+            img.loading = 'lazy';
+            img.className = 'map-memory-thumb zoomable';
+            img.setAttribute('data-full', m.webp);
+            img.setAttribute('data-caption', m.caption);
+            const info = document.createElement('div');
+            info.className = 'map-memory-info';
+            const date = document.createElement('span');
+            date.className = 'map-memory-date';
+            date.textContent = m.displayDate;
+            const title = document.createElement('h3');
+            title.textContent = `${m.ordinal} · ${m.event}`;
+            const note = document.createElement('p');
+            note.textContent = m.note;
+            info.appendChild(date);
+            info.appendChild(title);
+            info.appendChild(note);
+            card.appendChild(img);
+            card.appendChild(info);
+            listEl.appendChild(card);
+          });
+          // Re-bind global lightbox on dynamically injected thumbs
+          document.dispatchEvent(new CustomEvent('lightbox:refresh'));
+        };
+
+        document.querySelectorAll('.map-pin, .map-city-pill').forEach((el) => {
+          if (el.dataset.bound) return;
+          el.dataset.bound = '1';
+          el.addEventListener('click', () => renderCity(el.getAttribute('data-city')));
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              renderCity(el.getAttribute('data-city'));
+            }
+          });
+        });
+
+        renderCity(startCity);
+      };
+
+      initMap();
+      document.addEventListener('astro:page-load', initMap);
+    })();
+  </script>
+</BaseLayout>

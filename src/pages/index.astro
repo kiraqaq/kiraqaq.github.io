@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Comments from '../components/Comments.astro';
 import { SITE, PROJECTS, HERO_POLAROIDS, RECENT_CHEKI } from '../site.config';
 import { IMG_META } from '../data/lqip';
+import { MEETINGS, getMeetingCaption } from '../data/meetings';
 
 const featuredProjects = PROJECTS.filter((p) => p.featured);
 const latestPosts = (await getCollection('posts', ({ data }) => !data.draft))
@@ -16,6 +17,22 @@ const formatDate = (d: Date) =>
 const leftPolaroid = HERO_POLAROIDS.find((p) => p.role === 'left')!;
 const rightPolaroid = HERO_POLAROIDS.find((p) => p.role === 'right')!;
 const frontPolaroid = HERO_POLAROIDS.find((p) => p.role === 'front')!;
+
+const memoryPool = JSON.stringify(
+  MEETINGS.map((m) => ({
+    n: m.n,
+    ordinal: m.ordinal,
+    date: m.date,
+    altDates: m.altDates || [],
+    displayDate: m.displayDate,
+    city: m.city,
+    event: m.event,
+    note: m.note,
+    gridWebp: m.gridWebp,
+    webp: m.webp,
+    caption: getMeetingCaption(m),
+  }))
+);
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description} hasSplashBg>
@@ -108,6 +125,94 @@ const frontPolaroid = HERO_POLAROIDS.find((p) => p.role === 'front')!;
           </picture>
         </figure>
       </a>
+    </div>
+  </section>
+
+  <!-- Quick Banner: 2026 Wrapped & Footprint Map -->
+  <section class="quick-banner reveal" aria-label="特别企划">
+    <a href="/2026/" class="quick-banner-main">
+      <span>✨ <strong>2026 年度回顾</strong> · 查看我们的这一年</span>
+      <span class="quick-banner-arrow">→</span>
+    </a>
+    <a href="/map/" class="quick-banner-sub">📍 足迹地图</a>
+  </section>
+
+  <!-- Anniversary Countdowns -->
+  <section class="countdown-strip reveal" aria-label="纪念日倒计时">
+    <div class="countdown-card">
+      <span class="countdown-kicker">🎂 小黛生日（4.28）</span>
+      <span class="countdown-value">
+        <strong data-countdown-md={SITE.birthday}>--</strong> 天
+      </span>
+    </div>
+    <div class="countdown-card">
+      <span class="countdown-kicker">
+        ♥ 初遇<span data-next-anniversary={SITE.firstMetDate}>纪念日</span>（10.18）
+      </span>
+      <span class="countdown-value">
+        <strong data-countdown-md={SITE.firstMetDate.slice(5)}>--</strong> 天
+      </span>
+    </div>
+    <a href="/anniversaries.ics" download class="countdown-ics-btn">
+      添加到日历 (.ics) ↓
+    </a>
+  </section>
+
+  <!-- On This Day & Random Memory Draw -->
+  <section class="section reveal">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="section-heart" aria-hidden="true">♡</span>
+        时光与回忆
+        <span class="section-en">Memory Capsule</span>
+      </h2>
+    </div>
+
+    <div class="memory-duo" id="memory-duo" data-memories={memoryPool}>
+      <article class="memory-card" id="on-this-day-card">
+        <span class="memory-badge" id="otd-badge">那年今日</span>
+        <div class="memory-body">
+          <img
+            id="otd-img"
+            src={MEETINGS[2].gridWebp}
+            alt={getMeetingCaption(MEETINGS[2])}
+            class="memory-thumb zoomable"
+            loading="lazy"
+            decoding="async"
+            data-full={MEETINGS[2].webp}
+            data-caption={getMeetingCaption(MEETINGS[2])}
+          />
+          <div class="memory-text">
+            <p class="memory-date" id="otd-date">{MEETINGS[2].displayDate} · {MEETINGS[2].city}</p>
+            <h3 id="otd-title">{MEETINGS[2].ordinal} · {MEETINGS[2].event}</h3>
+            <p id="otd-note">{MEETINGS[2].note}</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="memory-card" id="random-memory-card">
+        <div class="memory-card-head">
+          <span class="memory-badge">抽一张回忆</span>
+          <button type="button" class="btn btn-subtle btn-sm" id="draw-memory-btn">再抽一张 🎲</button>
+        </div>
+        <div class="memory-body" id="draw-memory-body">
+          <img
+            id="draw-img"
+            src={MEETINGS[4].gridWebp}
+            alt={getMeetingCaption(MEETINGS[4])}
+            class="memory-thumb zoomable"
+            loading="lazy"
+            decoding="async"
+            data-full={MEETINGS[4].webp}
+            data-caption={getMeetingCaption(MEETINGS[4])}
+          />
+          <div class="memory-text">
+            <p class="memory-date" id="draw-date">{MEETINGS[4].displayDate} · {MEETINGS[4].city}</p>
+            <h3 id="draw-title">{MEETINGS[4].ordinal} · {MEETINGS[4].event}</h3>
+            <p id="draw-note">{MEETINGS[4].note}</p>
+          </div>
+        </div>
+      </article>
     </div>
   </section>
 
@@ -225,7 +330,7 @@ const frontPolaroid = HERO_POLAROIDS.find((p) => p.role === 'front')!;
     </div>
   </section>
 
-  <!-- Latest Posts -->
+  <!-- Latest Posts (no nested <a> tags so #tags are clickable) -->
   <section class="section reveal">
     <div class="section-head">
       <h2 class="section-title">
@@ -239,21 +344,23 @@ const frontPolaroid = HERO_POLAROIDS.find((p) => p.role === 'front')!;
     <ul class="post-list">
       {latestPosts.map((post) => (
         <li>
-          <a href={`/posts/${post.id}/`} class="post-item">
+          <div class="post-item">
             {(post.data.coverThumb || post.data.cover) && (
-              <img
-                src={post.data.coverThumb || post.data.cover}
-                alt={post.data.title}
-                class="post-thumb"
-                width="76"
-                height="76"
-                loading="lazy"
-                decoding="async"
-              />
+              <a href={`/posts/${post.id}/`} tabindex="-1" aria-hidden="true">
+                <img
+                  src={post.data.coverThumb || post.data.cover}
+                  alt=""
+                  class="post-thumb"
+                  width="76"
+                  height="76"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
             )}
             <div class="post-info">
               <div class="post-title-row">
-                <h3 class="post-title">{post.data.title}</h3>
+                <h3 class="post-title"><a href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
                 <time class="post-date" datetime={post.data.pubDate.toISOString()}>
                   {formatDate(post.data.pubDate)}
                 </time>
@@ -262,16 +369,85 @@ const frontPolaroid = HERO_POLAROIDS.find((p) => p.role === 'front')!;
               {post.data.tags.length > 0 && (
                 <div class="post-tags">
                   {post.data.tags.map((t) => (
-                    <span class="post-tag">#{t}</span>
+                    <a href={`/tags/${encodeURIComponent(t)}/`} class="post-tag">#{t}</a>
                   ))}
                 </div>
               )}
             </div>
-          </a>
+          </div>
         </li>
       ))}
     </ul>
   </section>
 
   <Comments title="留言板" />
+
+  <script is:inline>
+    (() => {
+      const initMemoryDuo = () => {
+        const duo = document.getElementById('memory-duo');
+        if (!duo) return;
+        const list = JSON.parse(duo.getAttribute('data-memories') || '[]');
+        if (!list.length) return;
+
+        // Compute China today's MM-DD and MM
+        const cn = new Date(Date.now() + 8 * 3600 * 1000);
+        const mm = String(cn.getUTCMonth() + 1).padStart(2, '0');
+        const dd = String(cn.getUTCDate()).padStart(2, '0');
+        const md = `${mm}-${dd}`;
+
+        let otd = list.find((m) => m.date.slice(5) === md || (m.altDates || []).some((d) => d.slice(5) === md));
+        let badge = '那年今日';
+        if (!otd) {
+          otd = list.find((m) => m.date.slice(5, 7) === mm || (m.altDates || []).some((d) => d.slice(5, 7) === mm));
+          badge = '那年今月';
+        }
+        if (!otd) {
+          otd = list[0];
+          badge = '初遇回忆';
+        }
+
+        const applyCard = (prefix, m) => {
+          const img = document.getElementById(`${prefix}-img`);
+          const dateEl = document.getElementById(`${prefix}-date`);
+          const titleEl = document.getElementById(`${prefix}-title`);
+          const noteEl = document.getElementById(`${prefix}-note`);
+          if (img) {
+            img.src = m.gridWebp;
+            img.alt = m.caption;
+            img.setAttribute('data-full', m.webp);
+            img.setAttribute('data-caption', m.caption);
+          }
+          if (dateEl) dateEl.textContent = `${m.displayDate} · ${m.city}`;
+          if (titleEl) titleEl.textContent = `${m.ordinal} · ${m.event}`;
+          if (noteEl) noteEl.textContent = m.note;
+        };
+
+        const badgeEl = document.getElementById('otd-badge');
+        if (badgeEl) badgeEl.textContent = badge;
+        applyCard('otd', otd);
+
+        const drawBtn = document.getElementById('draw-memory-btn');
+        const drawBody = document.getElementById('draw-memory-body');
+        if (drawBtn && !drawBtn.dataset.bound) {
+          drawBtn.dataset.bound = '1';
+          let lastN = -1;
+          drawBtn.addEventListener('click', () => {
+            const pool = list.filter((m) => m.n !== lastN);
+            const pick = pool[Math.floor(Math.random() * pool.length)] || list[0];
+            lastN = pick.n;
+            if (drawBody) {
+              drawBody.classList.remove('is-flipping');
+              void drawBody.offsetWidth;
+              drawBody.classList.add('is-flipping');
+            }
+            applyCard('draw', pick);
+          });
+        }
+      };
+
+      initMemoryDuo();
+      document.addEventListener('astro:page-load', initMemoryDuo);
+    })();
+  </script>
 </BaseLayout>

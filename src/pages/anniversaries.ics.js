@@ -1,0 +1,45 @@
+export function GET() {
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//kiraqaq//Anniversaries//ZH-CN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'X-WR-CALNAME:天奇与小黛的纪念日',
+    'X-WR-TIMEZONE:Asia/Shanghai',
+    'BEGIN:VEVENT',
+    'UID:xiaodai-birthday@kiraqaq.github.io',
+    'DTSTAMP:20270101T000000Z',
+    'DTSTART;VALUE=DATE:20260428',
+    'RRULE:FREQ=YEARLY',
+    'SUMMARY:小黛生日 🎂',
+    'DESCRIPTION:闪闪发光的小黛生日快乐！',
+    'BEGIN:VALARM',
+    'TRIGGER:-P1D',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:明天就是小黛生日啦！',
+    'END:VALARM',
+    'END:VEVENT',
+    'BEGIN:VEVENT',
+    'UID:first-met-anniversary@kiraqaq.github.io',
+    'DTSTAMP:20270101T000000Z',
+    'DTSTART;VALUE=DATE:20251018',
+    'RRULE:FREQ=YEARLY',
+    'SUMMARY:天奇与小黛初遇纪念日 ♥',
+    'DESCRIPTION:2025.10.18 哈尔滨初遇纪念日。',
+    'BEGIN:VALARM',
+    'TRIGGER:-P1D',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:明天是初遇纪念日！',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ];
+
+  return new Response(lines.join('\r\n') + '\r\n', {
+    headers: {
+      'Content-Type': 'text/calendar; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="kiraqaq-anniversaries.ics"',
+    },
+  });
+}

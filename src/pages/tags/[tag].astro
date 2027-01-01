@@ -1,0 +1,130 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { GALLERY_ITEMS } from '../../site.config';
+import { IMG_META } from '../../data/lqip';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const tagSet = new Set<string>();
+  for (const post of posts) {
+    for (const t of post.data.tags) tagSet.add(t);
+  }
+  for (const item of GALLERY_ITEMS) {
+    for (const t of item.tags) tagSet.add(t);
+  }
+  return Array.from(tagSet).map((tag) => ({
+    params: { tag },
+    props: { tag },
+  }));
+}
+
+const { tag } = Astro.props;
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .filter((p) => p.data.tags.includes(tag))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const photos = GALLERY_ITEMS.filter((g) => g.tags.includes(tag));
+
+const formatDate = (d: Date) =>
+  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+---
+
+<BaseLayout title={`标签：#${tag}`} description={`包含 #${tag} 的文章与相册照片`}>
+  <header class="page-header">
+    <p class="wrapped-eyebrow"><a href="/tags/">← 全部标签</a></p>
+    <h1 class="page-title">#{tag}</h1>
+    <p class="page-desc">共找到 {posts.length} 篇文章、{photos.length} 张照片。</p>
+  </header>
+
+  {posts.length > 0 && (
+    <section class="section reveal">
+      <div class="section-head">
+        <h2 class="section-title">
+          <span class="section-heart" aria-hidden="true">♡</span>
+          相关文章
+          <span class="section-en">Posts</span>
+        </h2>
+      </div>
+      <ul class="post-list">
+        {posts.map((post) => (
+          <li>
+            <div class="post-item">
+              {(post.data.coverThumb || post.data.cover) && (
+                <a href={`/posts/${post.id}/`} tabindex="-1" aria-hidden="true">
+                  <img
+                    src={post.data.coverThumb || post.data.cover}
+                    alt=""
+                    class="post-thumb"
+                    width="76"
+                    height="76"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              )}
+              <div class="post-info">
+                <div class="post-title-row">
+                  <h3 class="post-title"><a href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+                  <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+                    {formatDate(post.data.pubDate)}
+                  </time>
+                </div>
+                <p class="post-desc">{post.data.description}</p>
+                <div class="post-tags">
+                  {post.data.tags.map((t) => (
+                    <a href={`/tags/${encodeURIComponent(t)}/`} class="post-tag">#{t}</a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {photos.length > 0 && (
+    <section class="section reveal">
+      <div class="section-head">
+        <h2 class="section-title">
+          <span class="section-heart" aria-hidden="true">♡</span>
+          相关照片
+          <span class="section-en">Photos</span>
+        </h2>
+      </div>
+      <div class="gallery-grid">
+        {photos.map((item) => {
+          const meta = IMG_META[item.src];
+          return (
+            <figure
+              class="gallery-item zoomable"
+              role="button"
+              tabindex="0"
+              aria-label={`放大查看：${item.caption}`}
+              data-full={item.webp}
+              data-caption={item.caption}
+            >
+              <picture>
+                <source srcset={item.gridWebp} type="image/webp" />
+                <img
+                  src={item.gridWebp}
+                  alt={item.caption}
+                  width={meta?.w}
+                  height={meta?.h}
+                  loading="lazy"
+                  decoding="async"
+                  style={meta ? `aspect-ratio:${meta.w}/${meta.h};background-image:url(${meta.lqip})` : undefined}
+                />
+              </picture>
+              <figcaption>
+                <span class="gallery-date">{item.date}</span>
+                {item.label}
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  )}
+</BaseLayout>

@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { GALLERY_ITEMS } from '../../site.config';
+
+const posts = await getCollection('posts', ({ data }) => !data.draft);
+const counts = new Map<string, number>();
+
+for (const post of posts) {
+  for (const t of post.data.tags) {
+    counts.set(t, (counts.get(t) ?? 0) + 1);
+  }
+}
+for (const item of GALLERY_ITEMS) {
+  for (const t of item.tags) {
+    counts.set(t, (counts.get(t) ?? 0) + 1);
+  }
+}
+
+const tags = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout title="标签索引" description="按标签聚合查看文章与相册照片">
+  <header class="page-header">
+    <h1 class="page-title">♡ 标签索引</h1>
+    <p class="page-desc">点击任意标签，即可同时翻看相关的文章和拍立得照片。</p>
+  </header>
+
+  <div class="tag-cloud reveal">
+    {tags.map(([tag, count]) => (
+      <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag-cloud-item">
+        <span>#{tag}</span>
+        <span class="tag-cloud-count">{count}</span>
+      </a>
+    ))}
+  </div>
+</BaseLayout>

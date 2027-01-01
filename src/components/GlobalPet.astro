@@ -1,0 +1,192 @@
+---
+import { SITE } from '../site.config';
+---
+
+<div id="global-pet-root" class="global-pet-root" transition:persist="global-pet" data-first-met={SITE.firstMetDate} data-birthday={SITE.birthday}>
+  <button type="button" class="global-pet-reopen" id="global-pet-reopen" aria-label="召唤小黛桌宠" hidden>
+    ♡ 召唤小黛
+  </button>
+
+  <div class="global-pet" id="global-pet" aria-label="页面小黛桌宠">
+    <button type="button" class="global-pet-close" id="global-pet-close" aria-label="收起小黛" title="收起小黛">×</button>
+    <div class="global-pet-bubble" id="global-pet-bubble" role="status" aria-live="polite"></div>
+    <div class="global-pet-fx" id="global-pet-fx" aria-hidden="true"></div>
+    <button type="button" class="global-pet-sprite-btn" id="global-pet-btn" aria-label="点击和小黛互动">
+      <img id="global-pet-img" src="/images/pet/wave.webp" alt="小黛" width="84" height="128" draggable="false" />
+    </button>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const STORAGE_VIS = 'xiaodai-pet-visible';
+    const STORAGE_CLICKS = 'xiaodai-pet-clicks';
+    const FRAMES = {
+      wave: '/images/pet/wave.webp',
+      blink: '/images/pet/blink.webp',
+      sit: '/images/pet/sit.webp',
+      sleep: '/images/pet/sleep.webp',
+      walk1: '/images/pet/walk1.webp',
+      walk2: '/images/pet/walk2.webp',
+      cheer: '/images/pet/cheer.webp',
+    };
+
+    const getChinaDateParts = () => {
+      const cn = new Date(Date.now() + 8 * 3600 * 1000);
+      return {
+        y: cn.getUTCFullYear(),
+        m: cn.getUTCMonth() + 1,
+        d: cn.getUTCDate(),
+      };
+    };
+
+    const calcDays = (dateStr) => {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const startDay = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+      const todayDay = Math.floor((Date.now() + 8 * 3600 * 1000) / 86400000);
+      return Math.max(1, todayDay - startDay + 1);
+    };
+
+    const pickLine = (firstMet, birthday) => {
+      const { m, d } = getChinaDateParts();
+      const md = `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const path = window.location.pathname;
+      const days = calcDays(firstMet);
+
+      if (md === birthday) return ['小黛生日快乐呀！🎂✨', '今天是小黛最闪亮的一天 ♡'];
+      if (md === firstMet.slice(5)) return [`初遇纪念日快乐！第 ${days} 天啦 ♥`, '谢谢你一直陪在我身边~'];
+      if (md === '01-01') return ['新年快乐！2027 也要一起看很多舞台 ✨', `初遇第 ${days} 天啦，新年快乐 ♡`];
+
+      const pool = [
+        `初遇第 ${days} 天啦 ♡`,
+        '今天也要闪闪发光 ✨',
+        '记得喝口水休息一下喔~',
+        '点我一下会有小惊喜吗？',
+      ];
+      if (path.startsWith('/gallery')) pool.push('每一张拍立得都好珍贵呀~', '试试切换切奇图鉴看看！');
+      if (path.startsWith('/2026')) pool.push('2026 一起走过了好多地方呀 ✨', '点下方可以保存年度卡片喔');
+      if (path.startsWith('/map')) pool.push('下一个新城市会是哪里呢？', '哈尔滨→长春→沈阳，满满回忆');
+      if (path.startsWith('/about')) pool.push('这里是我们两个人的小世界 ♡');
+      if (path.startsWith('/tags')) pool.push('按标签翻翻过去的回忆吧~');
+      return pool;
+    };
+
+    const initGlobalPet = () => {
+      const root = document.getElementById('global-pet-root');
+      const pet = document.getElementById('global-pet');
+      const reopen = document.getElementById('global-pet-reopen');
+      const closeBtn = document.getElementById('global-pet-close');
+      const btn = document.getElementById('global-pet-btn');
+      const img = document.getElementById('global-pet-img');
+      const bubble = document.getElementById('global-pet-bubble');
+      const fx = document.getElementById('global-pet-fx');
+      if (!root || !pet || !reopen || !img || !bubble || !fx) return;
+
+      // Hide floating pet on /pet/ playground page so two Xiaodais don't overlap
+      const onPetPage = window.location.pathname.startsWith('/pet');
+      if (onPetPage) {
+        root.style.display = 'none';
+        return;
+      }
+      root.style.display = '';
+
+      const firstMet = root.getAttribute('data-first-met') || '2025-10-18';
+      const birthday = root.getAttribute('data-birthday') || '04-28';
+
+      const applyVis = (visible) => {
+        pet.style.display = visible ? 'flex' : 'none';
+        reopen.hidden = visible;
+      };
+
+      const savedVis = localStorage.getItem(STORAGE_VIS);
+      applyVis(savedVis !== '0');
+
+      const say = (text, ms = 3200) => {
+        bubble.textContent = text;
+        bubble.classList.add('is-visible');
+        if (window.__gpBubbleTimer) clearTimeout(window.__gpBubbleTimer);
+        window.__gpBubbleTimer = setTimeout(() => bubble.classList.remove('is-visible'), ms);
+      };
+
+      const spawnHeart = () => {
+        const el = document.createElement('span');
+        el.className = 'gp-heart';
+        el.textContent = Math.random() > 0.35 ? '♥' : '✦';
+        fx.appendChild(el);
+        setTimeout(() => el.remove(), 950);
+      };
+
+      if (window.__gpBound) return;
+      window.__gpBound = true;
+
+      let pose = 'wave';
+      let lastInteract = Date.now();
+      let cheerUntil = 0;
+
+      const setPose = (next) => {
+        if (!FRAMES[next] || pose === next) return;
+        pose = next;
+        img.src = FRAMES[next];
+      };
+
+      closeBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        localStorage.setItem(STORAGE_VIS, '0');
+        applyVis(false);
+      });
+
+      reopen.addEventListener('click', () => {
+        localStorage.setItem(STORAGE_VIS, '1');
+        applyVis(true);
+        lastInteract = Date.now();
+        setPose('cheer');
+        cheerUntil = Date.now() + 1400;
+        const lines = pickLine(firstMet, birthday);
+        say(lines[0], 3200);
+        spawnHeart();
+      });
+
+      btn?.addEventListener('click', () => {
+        lastInteract = Date.now();
+        const clicks = Number(localStorage.getItem(STORAGE_CLICKS) || '0') + 1;
+        localStorage.setItem(STORAGE_CLICKS, String(clicks));
+        setPose('cheer');
+        cheerUntil = Date.now() + 1600;
+        const lines = pickLine(firstMet, birthday);
+        const line = lines[Math.floor(Math.random() * lines.length)];
+        say(clicks % 5 === 0 ? `${line}（已戳 ${clicks} 次）` : line, 3200);
+        spawnHeart();
+      });
+
+      // Gentle ambient animation loop (blink / sit / sleep)
+      setInterval(() => {
+        if (pet.style.display === 'none') return;
+        const now = Date.now();
+        if (pose === 'cheer' && now > cheerUntil) {
+          setPose('wave');
+        } else if (pose === 'blink' && now > (window.__gpBlinkEnd || 0)) {
+          setPose('wave');
+        } else if (now - lastInteract > 60000 && pose !== 'sleep') {
+          setPose('sleep');
+        } else if (pose === 'wave' && Math.random() < 0.28) {
+          setPose('blink');
+          window.__gpBlinkEnd = now + 150;
+        }
+      }, 900);
+
+      // Show a soft greeting once per session shortly after entering
+      if (!sessionStorage.getItem('xiaodai-gp-greeted') && savedVis !== '0') {
+        sessionStorage.setItem('xiaodai-gp-greeted', '1');
+        setTimeout(() => {
+          if (pet.style.display !== 'none' && !window.location.pathname.startsWith('/pet')) {
+            const lines = pickLine(firstMet, birthday);
+            say(lines[0], 3600);
+          }
+        }, 1200);
+      }
+    };
+
+    initGlobalPet();
+    document.addEventListener('astro:page-load', initGlobalPet);
+  })();
+</script>

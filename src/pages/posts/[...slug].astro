@@ -26,7 +26,11 @@ const formatDate = (d: Date) =>
         {post.data.tags.length > 0 && (
           <>
             <span>·</span>
-            <span>{post.data.tags.join(' / ')}</span>
+            <span class="article-tags">
+              {post.data.tags.map((t) => (
+                <a href={`/tags/${encodeURIComponent(t)}/`} class="post-tag">#{t}</a>
+              ))}
+            </span>
           </>
         )}
       </div>

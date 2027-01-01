@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, PROJECTS } from '../site.config';
+import { getYearStats, getMeetingCaption } from '../data/meetings';
+
+const stats = getYearStats(2026);
+const maxMonthCount = Math.max(1, ...stats.monthly.map((m) => m.count));
+const fav = stats.favorite;
+const serialized = JSON.stringify({
+  year: stats.year,
+  meetings: stats.totalMeetings,
+  cheki: SITE.chekiCount,
+  cities: stats.uniqueCities,
+  km: stats.totalKm,
+  projects: PROJECTS.length,
+  topCity: stats.topCity,
+  topMonth: stats.topMonth,
+  favPhoto: fav.webp,
+  favTitle: `${fav.displayDate} · ${fav.event}`,
+  monthly: stats.monthly.map((m) => m.count),
+});
+---
+
+<BaseLayout title="2026 年度回顾" description="天奇与小黛的 2026 年度回顾：见面次数、月度热力图、跨城里程与最爱拍立得">
+  <header class="page-header">
+    <p class="wrapped-eyebrow">YEAR IN REVIEW · 2026</p>
+    <h1 class="page-title">我们的 2026 年度回顾 ✨</h1>
+    <p class="page-desc">把 2026 年里每一次奔赴、每一场舞台和每一张切，都好好封存进这份年度报告。</p>
+  </header>
+
+  <!-- Big Stats Poster -->
+  <section class="wrapped-hero reveal">
+    <div class="wrapped-stats-grid">
+      <div class="wrapped-stat primary">
+        <span class="wrapped-num">{stats.totalMeetings}</span>
+        <span class="wrapped-label">2026 年见面次数</span>
+      </div>
+      <div class="wrapped-stat">
+        <span class="wrapped-num">{SITE.chekiCount}</span>
+        <span class="wrapped-label">累计切数</span>
+      </div>
+      <div class="wrapped-stat">
+        <span class="wrapped-num">{stats.uniqueCities}</span>
+        <span class="wrapped-label">奔赴城市（{stats.cities.join(' / ')}）</span>
+      </div>
+      <div class="wrapped-stat">
+        <span class="wrapped-num">~{stats.totalKm}</span>
+        <span class="wrapped-label">跨城估算里程 (km)</span>
+      </div>
+      <div class="wrapped-stat">
+        <span class="wrapped-num">{stats.topCity}</span>
+        <span class="wrapped-label">最常去的城市 ({stats.topCityCount}次)</span>
+      </div>
+      <div class="wrapped-stat">
+        <span class="wrapped-num">{PROJECTS.length}</span>
+        <span class="wrapped-label">专属作品上线</span>
+      </div>
+    </div>
+
+    <div class="wrapped-actions">
+      <button type="button" class="btn btn-primary" id="save-wrapped-btn" data-wrapped={serialized}>
+        保存年度卡片为图片 ↓
+      </button>
+      <a href="/map/" class="btn">查看足迹地图 →</a>
+    </div>
+  </section>
+
+  <!-- 12-Month Rose Heatmap -->
+  <section class="section reveal">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="section-heart" aria-hidden="true">♡</span>
+        月度见面热力图
+        <span class="section-en">Monthly Heatmap</span>
+      </h2>
+      <span class="section-more">最多：{stats.topMonth} 月 ({stats.topMonthCount} 次)</span>
+    </div>
+    <div class="heatmap-grid">
+      {stats.monthly.map((m) => {
+        const level = m.count === 0 ? 0 : Math.min(3, Math.ceil((m.count / maxMonthCount) * 3));
+        return (
+          <div class:list={['heatmap-cell', `level-${level}`]} title={m.events.length ? `${m.month}月：${m.events.join('、')}` : `${m.month}月：无记录`}>
+            <span class="hm-month">{m.month}月</span>
+            <span class="hm-count">{m.count > 0 ? `${m.count} 次` : '·'}</span>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- Annual Favorite Cheki -->
+  <section class="section reveal">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="section-heart" aria-hidden="true">♡</span>
+        年度最爱的一张切
+        <span class="section-en">Favorite Cheki</span>
+      </h2>
+    </div>
+    <div class="wrapped-fav-card">
+      <figure
+        class="polaroid-card polaroid-single zoomable"
+        role="button"
+        tabindex="0"
+        data-full={fav.webp}
+        data-caption={getMeetingCaption(fav)}
+      >
+        <picture>
+          <source srcset={fav.gridWebp} type="image/webp" />
+          <img src={fav.photo} alt={getMeetingCaption(fav)} class="polaroid-img" loading="lazy" decoding="async" />
+        </picture>
+        <figcaption class="polaroid-caption">{fav.displayDate} · {fav.event}</figcaption>
+      </figure>
+      <div class="wrapped-fav-copy">
+        <p class="wrapped-fav-date">{fav.displayDate} · {fav.venue}</p>
+        <h3>{fav.event}</h3>
+        <p>{fav.note}</p>
+        <a href="/gallery/" class="btn btn-subtle btn-sm">去相册看更多 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2026 Timeline Strip -->
+  <section class="section reveal">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="section-heart" aria-hidden="true">♡</span>
+        2026 见面回忆轴
+        <span class="section-en">Chronicle</span>
+      </h2>
+    </div>
+    <ol class="timeline">
+      {stats.items.map((m) => (
+        <li class="timeline-item">
+          <div>
+            <span class="timeline-date">{m.displayDate}</span>
+            <span class="timeline-place">· {m.city}</span>
+          </div>
+          <h3 class="timeline-title">{m.ordinal} · {m.event}</h3>
+          <p class="timeline-note">{m.note}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const bindSave = () => {
+        const btn = document.getElementById('save-wrapped-btn');
+        if (!btn || btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', async () => {
+          const origText = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = '正在生成图片…';
+          try {
+            const d = JSON.parse(btn.getAttribute('data-wrapped') || '{}');
+            const W = 1080;
+            const H = 1440;
+            const canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+
+            // Warm pink gradient
+            const grad = ctx.createLinearGradient(0, 0, W, H);
+            grad.addColorStop(0, '#FFF6F8');
+            grad.addColorStop(1, '#FCE3EC');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+
+            // Soft glow
+            ctx.fillStyle = 'rgba(240, 98, 133, 0.14)';
+            ctx.beginPath();
+            ctx.arc(900, 180, 260, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Title
+            ctx.fillStyle = '#BA3052';
+            ctx.font = 'bold 34px "LXGW WenKai", "Microsoft YaHei", sans-serif';
+            ctx.fillText('YEAR IN REVIEW · 2026', 80, 120);
+
+            ctx.fillStyle = '#24191D';
+            ctx.font = 'bold 72px "LXGW WenKai", "Microsoft YaHei", sans-serif';
+            ctx.fillText('我们的 2026 年度回顾', 80, 210);
+
+            ctx.fillStyle = '#6B555D';
+            ctx.font = '30px "LXGW WenKai", "Microsoft YaHei", sans-serif';
+            ctx.fillText('天奇 ♥ 小黛 · 闪闪发光的一年', 80, 268);
+
+            // Stat cards
+            const cards = [
+              { num: `${d.meetings}`, label: '见面次数' },
+              { num: `${d.cheki}`, label: '累计切数' },
+              { num: `${d.cities}`, label: '奔赴城市' },
+              { num: `~${d.km}`, label: '跨城里程 km' },
+              { num: d.topCity, label: '最常去城市' },
+              { num: `${d.topMonth}月`, label: '见面最多月' },
+            ];
+            cards.forEach((c, i) => {
+              const col = i % 2;
+              const row = Math.floor(i / 2);
+              const x = 80 + col * 470;
+              const y = 340 + row * 190;
+              ctx.fillStyle = 'rgba(255,255,255,0.92)';
+              ctx.beginPath();
+              ctx.roundRect(x, y, 450, 160, 24);
+              ctx.fill();
+              ctx.strokeStyle = '#F3DDE3';
+              ctx.lineWidth = 3;
+              ctx.stroke();
+
+              ctx.fillStyle = '#D63F64';
+              ctx.font = 'bold 68px ui-monospace, Consolas, monospace';
+              ctx.fillText(String(c.num), x + 36, y + 92);
+              ctx.fillStyle = '#7E6670';
+              ctx.font = '26px "Microsoft YaHei", sans-serif';
+              ctx.fillText(c.label, x + 36, y + 134);
+            });
+
+            // Mini monthly bar chart
+            ctx.fillStyle = '#24191D';
+            ctx.font = 'bold 30px "Microsoft YaHei", sans-serif';
+            ctx.fillText('月度见面分布', 80, 965);
+            const maxV = Math.max(1, ...(d.monthly || [1]));
+            (d.monthly || []).forEach((cnt, idx) => {
+              const bx = 80 + idx * 78;
+              const bh = Math.round((cnt / maxV) * 160);
+              ctx.fillStyle = cnt > 0 ? '#D63F64' : '#F0DCE2';
+              ctx.beginPath();
+              ctx.roundRect(bx, 1180 - Math.max(16, bh), 52, Math.max(16, bh), 12);
+              ctx.fill();
+              ctx.fillStyle = '#7E6670';
+              ctx.font = '20px "Microsoft YaHei", sans-serif';
+              ctx.fillText(`${idx + 1}`, bx + 18, 1216);
+            });
+
+            // Footer
+            ctx.fillStyle = '#6B555D';
+            ctx.font = '28px "LXGW WenKai", "Microsoft YaHei", sans-serif';
+            ctx.fillText('Made with ♥ by 天奇，for 小黛  ·  kiraqaq.github.io', 80, 1340);
+
+            const link = document.createElement('a');
+            link.download = `xiaodai-${d.year || 2026}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+          } finally {
+            btn.disabled = false;
+            btn.textContent = origText;
+          }
+        });
+      };
+      bindSave();
+      document.addEventListener('astro:page-load', bindSave);
+    })();
+  </script>
+</BaseLayout>
