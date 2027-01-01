@@ -23,6 +23,9 @@
   --accent-soft: rgba(214, 63, 100, 0.09);
   --accent-glow: rgba(240, 98, 133, 0.13);
   --header-bg: rgba(255, 249, 250, 0.92);
+  --splash-veil: rgba(255, 249, 250, 0.78);
+  --surface-glass: rgba(255, 255, 255, 0.82);
+  --header-glass: rgba(255, 249, 250, 0.84);
   --polaroid-bg: #FFFFFF;
   --polaroid-border: rgba(214, 63, 100, 0.12);
   --polaroid-ink: #4A3940;
@@ -53,6 +56,9 @@
   --accent-soft: rgba(240, 98, 133, 0.14);
   --accent-glow: rgba(240, 98, 133, 0.10);
   --header-bg: rgba(18, 16, 20, 0.92);
+  --splash-veil: rgba(18, 16, 20, 0.78);
+  --surface-glass: rgba(26, 22, 27, 0.80);
+  --header-glass: rgba(18, 16, 20, 0.84);
   --polaroid-bg: #F4EFF1;
   --polaroid-border: rgba(255, 255, 255, 0.25);
   --polaroid-ink: #4A3940;
@@ -69,6 +75,7 @@
 
 html {
   scroll-behavior: smooth;
+  background: var(--bg);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -112,15 +119,64 @@ h1, h2, h3, .hero-title, .article-title, .page-title, .polaroid-caption, .cheki-
   font-family: var(--font-display);
 }
 
-/* ---------- Opening Splash Cover ---------- */
+/* ---------- Opening Splash Cover & Fixed Translucent Backdrop ---------- */
+body.has-splash-bg {
+  background: transparent;
+}
+
+body.has-splash-bg::before {
+  display: none;
+}
+
+body.has-splash-bg .main-container,
+body.has-splash-bg .site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+body.has-splash-bg .site-header {
+  background: var(--header-glass);
+}
+
+body.has-splash-bg .hero-stat-card,
+body.has-splash-bg .project-card,
+body.has-splash-bg .post-item,
+body.has-splash-bg .giscus-skeleton,
+body.has-splash-bg .site-footer {
+  background: var(--surface-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.splash-backdrop {
+  position: fixed;
+  inset: 0;
+  min-height: 100lvh;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #0C111C;
+  transform: translate3d(0, 0, 0);
+}
+
+.splash-backdrop-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--splash-veil);
+  opacity: var(--cover-progress, 0);
+  transition: background-color 0.25s ease;
+  will-change: opacity;
+}
+
 .splash-cover {
   position: relative;
+  z-index: 1;
   width: 100%;
   height: 100vh;
   height: 100svh;
   min-height: 520px;
   overflow: hidden;
-  background: #0C111C;
+  background: transparent;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -169,6 +225,7 @@ h1, h2, h3, .hero-title, .article-title, .page-title, .polaroid-caption, .cheki-
   align-items: center;
   gap: 20px;
   text-align: center;
+  opacity: max(0, calc(1 - var(--cover-progress, 0) * 1.15));
 }
 
 .splash-title {

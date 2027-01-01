@@ -12,12 +12,14 @@ interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
+  hasSplashBg?: boolean;
 }
 
 const {
   title = SITE.title,
   description = SITE.description,
   ogImage = '/og/default.jpg',
+  hasSplashBg = false,
 } = Astro.props;
 
 const fullTitle = title === SITE.title ? `${SITE.title} — ${SITE.tagline}` : `${title} · ${SITE.title}`;
@@ -83,7 +85,7 @@ const isActive = (href: string) =>
       })();
     </script>
   </head>
-  <body>
+  <body class:list={[{ 'has-splash-bg': hasSplashBg }]}>
     <slot name="cover" />
     <header class="site-header" id="site-top">
       <div class="header-inner">
@@ -394,6 +396,36 @@ const isActive = (href: string) =>
           });
         };
 
+        const initSplashBackdrop = () => {
+          const update = () => {
+            if (!document.querySelector('.splash-backdrop')) {
+              document.documentElement.style.setProperty('--cover-progress', '0');
+              return;
+            }
+            const span = Math.max(1, window.innerHeight * 0.78);
+            const p = Math.max(0, Math.min(1, window.scrollY / span));
+            document.documentElement.style.setProperty('--cover-progress', p.toFixed(3));
+          };
+
+          update();
+          window.__splashUpdate = update;
+
+          if (!window.__splashScrollBound) {
+            window.__splashScrollBound = true;
+            let ticking = false;
+            const onScrollOrResize = () => {
+              if (ticking) return;
+              ticking = true;
+              requestAnimationFrame(() => {
+                ticking = false;
+                if (typeof window.__splashUpdate === 'function') window.__splashUpdate();
+              });
+            };
+            window.addEventListener('scroll', onScrollOrResize, { passive: true });
+            window.addEventListener('resize', onScrollOrResize, { passive: true });
+          }
+        };
+
         const boot = () => {
           initThemeButton();
           initDaysCounters();
@@ -402,6 +434,7 @@ const isActive = (href: string) =>
           initLightboxTargets();
           initClickHearts();
           initSplashScroll();
+          initSplashBackdrop();
         };
 
         boot();
