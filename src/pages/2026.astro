@@ -25,7 +25,7 @@ const serialized = JSON.stringify({
 <BaseLayout title="2026 年度回顾" description="天奇与小黛的 2026 年度回顾：见面次数、收切统计、双维度月度热力图、高光切与跨城里程">
   <header class="page-header">
     <p class="wrapped-eyebrow">YEAR IN REVIEW · 2026</p>
-    <h1 class="page-title">我们的 2026 年度回顾 ✨</h1>
+    <h1 class="page-title">我们的 2026 <span class="nowrap">年度回顾 ✨</span></h1>
     <p class="page-desc">
       这一年一共线下见面 <strong>{stats.totalMeetings}</strong> 次，收录 <strong>{stats.yearChekis}</strong> 张切（含见面现场 {stats.yearMeetingChekis} · 电切 {stats.yearSoloChekis} · 宿题 {stats.yearShukudaiChekis}）。
     </p>
@@ -36,7 +36,7 @@ const serialized = JSON.stringify({
     <div class="wrapped-stats-grid">
       <div class="wrapped-stat primary">
         <span class="wrapped-num">{stats.totalMeetings}</span>
-        <span class="wrapped-label">2026 年见面次数（严格按见面记录）</span>
+        <span class="wrapped-label" title="严格按见面文章记录统计">2026 年线下见面次数</span>
       </div>
       <div class="wrapped-stat primary">
         <span class="wrapped-num">{stats.yearChekis}</span>
@@ -65,6 +65,7 @@ const serialized = JSON.stringify({
         保存年度卡片为图片 ↓
       </button>
       <a href="/gallery/?tab=cheki" class="btn">浏览电子切册 ({SITE.chekiCount}) →</a>
+      <a href="/collage/" class="btn btn-subtle">制作拍立得拼图 ✦</a>
       <a href="/map/" class="btn btn-subtle">查看足迹地图 →</a>
     </div>
   </section>
@@ -131,7 +132,7 @@ const serialized = JSON.stringify({
             <figcaption>
               <span class="gallery-badge milestone">✦ {c.milestone}</span>
               <strong>{c.displayDate}</strong>
-              <span>{c.label}</span>
+              <span>{c.label}{c.triptych ? '（点开看完整三拼）' : ''}</span>
             </figcaption>
           </figure>
         ))}
@@ -166,7 +167,7 @@ const serialized = JSON.stringify({
         <p class="wrapped-fav-date">{fav.displayDate} · {fav.venue}</p>
         <h3>{fav.event}（当天共 {getMeetingChekiCount(fav.n)} 张切）</h3>
         <p>{fav.note}</p>
-        <a href="/gallery/" class="btn btn-subtle btn-sm">去相册看更多 →</a>
+        <a href={`/gallery/?tab=cheki&meeting=${fav.n}`} class="btn btn-subtle btn-sm">看当天全部切 →</a>
       </div>
     </div>
   </section>

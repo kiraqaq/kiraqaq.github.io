@@ -69,6 +69,8 @@ import { SITE } from '../site.config';
       if (path.startsWith('/map')) pool.push('下一个新城市会是哪里呢？', '哈尔滨→长春→沈阳，满满回忆');
       if (path.startsWith('/about')) pool.push('这里是我们两个人的小世界 ♡');
       if (path.startsWith('/tags')) pool.push('按标签翻翻过去的回忆吧~');
+      if (path.startsWith('/collage')) pool.push('挑几张喜欢的切拼成海报吧 ✨');
+      if (path.startsWith('/guestbook')) pool.push('快来留言墙贴一张拍立得便签吧 ♡');
       return pool;
     };
 
@@ -100,8 +102,13 @@ import { SITE } from '../site.config';
         reopen.hidden = visible;
       };
 
-      const savedVis = localStorage.getItem(STORAGE_VIS);
-      applyVis(savedVis !== '0');
+      const syncDefaultVis = () => {
+        const saved = localStorage.getItem(STORAGE_VIS);
+        const show = saved !== null ? saved !== '0' : window.innerWidth > 640;
+        applyVis(show);
+        return show;
+      };
+      const defaultVisible = syncDefaultVis();
 
       const say = (text, ms = 3200) => {
         bubble.textContent = text;
@@ -120,6 +127,13 @@ import { SITE } from '../site.config';
 
       if (window.__gpBound) return;
       window.__gpBound = true;
+
+      window.addEventListener('resize', () => {
+        if (window.location.pathname.startsWith('/pet')) return;
+        if (localStorage.getItem(STORAGE_VIS) === null) {
+          applyVis(window.innerWidth > 640);
+        }
+      });
 
       let pose = 'wave';
       let lastInteract = Date.now();
@@ -177,7 +191,7 @@ import { SITE } from '../site.config';
       }, 900);
 
       // Show a soft greeting once per session shortly after entering
-      if (!sessionStorage.getItem('xiaodai-gp-greeted') && savedVis !== '0') {
+      if (!sessionStorage.getItem('xiaodai-gp-greeted') && defaultVisible) {
         sessionStorage.setItem('xiaodai-gp-greeted', '1');
         setTimeout(() => {
           if (pet.style.display !== 'none' && !window.location.pathname.startsWith('/pet')) {

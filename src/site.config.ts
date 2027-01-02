@@ -1,6 +1,6 @@
 // 站点全局配置 — 改这里即可自定义昵称、简介、切数、生日、头像、时间线、相册与作品集
 import { MEETINGS } from './data/meetings';
-import { CHEKIS, TOTAL_CHEKI_PIECES } from './data/chekis';
+import { CHEKIS, TOTAL_CHEKI_PIECES, normalizeVenue } from './data/chekis';
 
 // 若有未扫描入电子切册的实体切，可在此填写补充张数；目前按电子切册实算 141 张
 const EXTRA_UNSCANNED_CHEKI = 0;
@@ -148,6 +148,7 @@ export interface GalleryItem {
   pieces?: number;
   milestone?: string | null;
   meetingN?: number | null;
+  venue?: string;
   w?: number;
   h?: number;
   lqip?: string;
@@ -155,12 +156,12 @@ export interface GalleryItem {
 }
 
 const STAGE_ITEMS: GalleryItem[] = [
-  { src: '/images/posts/xiaodai-in-my-eyes/20260425-1.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260425-1.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260425-1-600.webp', caption: '2026.04.25 · 长春乐活 Livehouse · 小黛生日 SP', label: '长春乐活 Livehouse · 小黛生日 SP', date: '2026.04.25', isoDate: '2026-04-25', ym: '2026-04', exactDate: true, category: 'stage', orientation: 'portrait', tags: ['小黛', '摄影', 'Livehouse', '长春'] },
-  { src: '/images/posts/xiaodai-in-my-eyes/20260425-2.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260425-2.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260425-2-600.webp', caption: '2026.04.25 · 长春乐活 Livehouse · 小黛生日 SP', label: '长春乐活 Livehouse · 小黛生日 SP', date: '2026.04.25', isoDate: '2026-04-25', ym: '2026-04', exactDate: true, category: 'stage', orientation: 'portrait', tags: ['小黛', '摄影', 'Livehouse', '长春'] },
-  { src: '/images/posts/xiaodai-in-my-eyes/20260425-3.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260425-3.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260425-3-600.webp', caption: '2026.04.25 · 长春乐活 Livehouse · 小黛生日 SP', label: '长春乐活 Livehouse · 小黛生日 SP', date: '2026.04.25', isoDate: '2026-04-25', ym: '2026-04', exactDate: true, category: 'stage', orientation: 'portrait', tags: ['小黛', '摄影', 'Livehouse', '长春'] },
-  { src: '/images/posts/xiaodai-in-my-eyes/20260314-1.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260314-1.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260314-1-600.webp', caption: '2026.03.14 · 长春乐活 Livehouse', label: '长春乐活 Livehouse', date: '2026.03.14', isoDate: '2026-03-14', ym: '2026-03', exactDate: true, category: 'stage', orientation: 'portrait', tags: ['小黛', '摄影', 'Livehouse', '长春'] },
-  { src: '/images/posts/xiaodai-in-my-eyes/20260314-2.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260314-2.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260314-2-600.webp', caption: '2026.03.14 · 长春乐活 Livehouse', label: '长春乐活 Livehouse', date: '2026.03.14', isoDate: '2026-03-14', ym: '2026-03', exactDate: true, category: 'stage', orientation: 'portrait', tags: ['小黛', '摄影', 'Livehouse', '长春'] },
-  { src: '/images/posts/xiaodai-in-my-eyes/20260314-3.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260314-3.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260314-3-600.webp', caption: '2026.03.14 · 长春乐活 Livehouse', label: '长春乐活 Livehouse', date: '2026.03.14', isoDate: '2026-03-14', ym: '2026-03', exactDate: true, category: 'stage', orientation: 'landscape', landscape: true, tags: ['小黛', '摄影', 'Livehouse', '长春'] },
+  { src: '/images/posts/xiaodai-in-my-eyes/20260425-1.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260425-1.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260425-1-600.webp', caption: '2026.04.25 · 长春乐活 Livehouse · 小黛生日 SP', label: '长春乐活 Livehouse · 小黛生日 SP', date: '2026.04.25', isoDate: '2026-04-25', ym: '2026-04', exactDate: true, category: 'stage', orientation: 'portrait', venue: '长春乐活 Livehouse', tags: ['小黛', '摄影', 'Livehouse', '长春'] },
+  { src: '/images/posts/xiaodai-in-my-eyes/20260425-2.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260425-2.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260425-2-600.webp', caption: '2026.04.25 · 长春乐活 Livehouse · 小黛生日 SP', label: '长春乐活 Livehouse · 小黛生日 SP', date: '2026.04.25', isoDate: '2026-04-25', ym: '2026-04', exactDate: true, category: 'stage', orientation: 'portrait', venue: '长春乐活 Livehouse', tags: ['小黛', '摄影', 'Livehouse', '长春'] },
+  { src: '/images/posts/xiaodai-in-my-eyes/20260425-3.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260425-3.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260425-3-600.webp', caption: '2026.04.25 · 长春乐活 Livehouse · 小黛生日 SP', label: '长春乐活 Livehouse · 小黛生日 SP', date: '2026.04.25', isoDate: '2026-04-25', ym: '2026-04', exactDate: true, category: 'stage', orientation: 'portrait', venue: '长春乐活 Livehouse', tags: ['小黛', '摄影', 'Livehouse', '长春'] },
+  { src: '/images/posts/xiaodai-in-my-eyes/20260314-1.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260314-1.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260314-1-600.webp', caption: '2026.03.14 · 长春乐活 Livehouse', label: '长春乐活 Livehouse', date: '2026.03.14', isoDate: '2026-03-14', ym: '2026-03', exactDate: true, category: 'stage', orientation: 'portrait', venue: '长春乐活 Livehouse', tags: ['小黛', '摄影', 'Livehouse', '长春'] },
+  { src: '/images/posts/xiaodai-in-my-eyes/20260314-2.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260314-2.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260314-2-600.webp', caption: '2026.03.14 · 长春乐活 Livehouse', label: '长春乐活 Livehouse', date: '2026.03.14', isoDate: '2026-03-14', ym: '2026-03', exactDate: true, category: 'stage', orientation: 'portrait', venue: '长春乐活 Livehouse', tags: ['小黛', '摄影', 'Livehouse', '长春'] },
+  { src: '/images/posts/xiaodai-in-my-eyes/20260314-3.jpg', webp: '/images/posts/xiaodai-in-my-eyes/20260314-3.webp', gridWebp: '/images/posts/xiaodai-in-my-eyes/20260314-3-600.webp', caption: '2026.03.14 · 长春乐活 Livehouse', label: '长春乐活 Livehouse', date: '2026.03.14', isoDate: '2026-03-14', ym: '2026-03', exactDate: true, category: 'stage', orientation: 'landscape', landscape: true, venue: '长春乐活 Livehouse', tags: ['小黛', '摄影', 'Livehouse', '长春'] },
 ];
 
 const CHEKI_GALLERY_ITEMS: GalleryItem[] = [...CHEKIS]
@@ -183,6 +184,7 @@ const CHEKI_GALLERY_ITEMS: GalleryItem[] = [...CHEKIS]
     pieces: c.pieces,
     milestone: c.milestone,
     meetingN: c.meetingN,
+    venue: normalizeVenue(c.venue, c.kind),
     w: c.w,
     h: c.h,
     lqip: c.lqip,
@@ -190,13 +192,13 @@ const CHEKI_GALLERY_ITEMS: GalleryItem[] = [...CHEKIS]
   }));
 
 const MEMORY_ITEMS: GalleryItem[] = [
-  { src: '/images/posts/memories-with-xiaodai/01.jpg', webp: '/images/posts/memories-with-xiaodai/01.webp', gridWebp: '/images/posts/memories-with-xiaodai/01-600.webp', caption: '小黛的第一个易拉宝合影', label: '小黛的第一个易拉宝合影', date: '回忆', isoDate: '', ym: '', exactDate: false, category: 'memory', orientation: 'portrait', tags: ['小黛', '回忆'] },
-  { src: '/images/posts/memories-with-xiaodai/02.jpg', webp: '/images/posts/memories-with-xiaodai/02.webp', gridWebp: '/images/posts/memories-with-xiaodai/02-600.webp', caption: '小黛的第一个易拉宝', label: '小黛的第一个易拉宝', date: '回忆', isoDate: '', ym: '', exactDate: false, category: 'memory', orientation: 'portrait', tags: ['小黛', '回忆'] },
-  { src: '/images/posts/memories-with-xiaodai/04.jpg', webp: '/images/posts/memories-with-xiaodai/04.webp', gridWebp: '/images/posts/memories-with-xiaodai/04-600.webp', caption: '4.25小黛生日sp', label: '小黛生日 SP', date: '2026.04.25', isoDate: '2026-04-25', ym: '2026-04', exactDate: true, category: 'memory', orientation: 'landscape', landscape: true, tags: ['小黛', '回忆', 'Livehouse'] },
-  { src: '/images/posts/memories-with-xiaodai/05.jpg', webp: '/images/posts/memories-with-xiaodai/05.webp', gridWebp: '/images/posts/memories-with-xiaodai/05-600.webp', caption: '和小黛的人生四格', label: '和小黛的人生四格', date: '回忆', isoDate: '', ym: '', exactDate: false, category: 'memory', orientation: 'portrait', tags: ['小黛', '回忆'] },
-  { src: '/images/posts/memories-with-xiaodai/07.jpg', webp: '/images/posts/memories-with-xiaodai/07.webp', gridWebp: '/images/posts/memories-with-xiaodai/07-600.webp', caption: '送小黛的白桔梗', label: '送小黛的白桔梗', date: '回忆', isoDate: '', ym: '', exactDate: false, category: 'memory', orientation: 'portrait', tags: ['小黛', '回忆'] },
-  { src: '/images/posts/memories-with-xiaodai/08.jpg', webp: '/images/posts/memories-with-xiaodai/08.webp', gridWebp: '/images/posts/memories-with-xiaodai/08-600.webp', caption: '10.25易拉宝', label: '空绘出道易拉宝', date: '2026.10.25', isoDate: '2026-10-25', ym: '2026-10', exactDate: true, category: 'memory', orientation: 'portrait', tags: ['小黛', '回忆'] },
-  { src: '/images/posts/memories-with-xiaodai/09.jpg', webp: '/images/posts/memories-with-xiaodai/09.webp', gridWebp: '/images/posts/memories-with-xiaodai/09-600.webp', caption: '10.25空绘出道易拉宝合影', label: '空绘出道易拉宝合影', date: '2026.10.25', isoDate: '2026-10-25', ym: '2026-10', exactDate: true, category: 'memory', orientation: 'landscape', landscape: true, tags: ['小黛', '回忆'] },
+  { src: '/images/posts/memories-with-xiaodai/01.jpg', webp: '/images/posts/memories-with-xiaodai/01.webp', gridWebp: '/images/posts/memories-with-xiaodai/01-600.webp', caption: '小黛的第一个易拉宝合影', label: '小黛的第一个易拉宝合影', date: '回忆', isoDate: '', ym: '', exactDate: false, category: 'memory', orientation: 'portrait', venue: '', tags: ['小黛', '回忆'] },
+  { src: '/images/posts/memories-with-xiaodai/02.jpg', webp: '/images/posts/memories-with-xiaodai/02.webp', gridWebp: '/images/posts/memories-with-xiaodai/02-600.webp', caption: '小黛的第一个易拉宝', label: '小黛的第一个易拉宝', date: '回忆', isoDate: '', ym: '', exactDate: false, category: 'memory', orientation: 'portrait', venue: '', tags: ['小黛', '回忆'] },
+  { src: '/images/posts/memories-with-xiaodai/04.jpg', webp: '/images/posts/memories-with-xiaodai/04.webp', gridWebp: '/images/posts/memories-with-xiaodai/04-600.webp', caption: '4.25小黛生日sp', label: '小黛生日 SP', date: '2026.04.25', isoDate: '2026-04-25', ym: '2026-04', exactDate: true, category: 'memory', orientation: 'landscape', landscape: true, venue: '', tags: ['小黛', '回忆', 'Livehouse'] },
+  { src: '/images/posts/memories-with-xiaodai/05.jpg', webp: '/images/posts/memories-with-xiaodai/05.webp', gridWebp: '/images/posts/memories-with-xiaodai/05-600.webp', caption: '和小黛的人生四格', label: '和小黛的人生四格', date: '回忆', isoDate: '', ym: '', exactDate: false, category: 'memory', orientation: 'portrait', venue: '', tags: ['小黛', '回忆'] },
+  { src: '/images/posts/memories-with-xiaodai/07.jpg', webp: '/images/posts/memories-with-xiaodai/07.webp', gridWebp: '/images/posts/memories-with-xiaodai/07-600.webp', caption: '送小黛的白桔梗', label: '送小黛的白桔梗', date: '回忆', isoDate: '', ym: '', exactDate: false, category: 'memory', orientation: 'portrait', venue: '', tags: ['小黛', '回忆'] },
+  { src: '/images/posts/memories-with-xiaodai/08.jpg', webp: '/images/posts/memories-with-xiaodai/08.webp', gridWebp: '/images/posts/memories-with-xiaodai/08-600.webp', caption: '10.25易拉宝', label: '空绘出道易拉宝', date: '2026.10.25', isoDate: '2026-10-25', ym: '2026-10', exactDate: true, category: 'memory', orientation: 'portrait', venue: '', tags: ['小黛', '回忆'] },
+  { src: '/images/posts/memories-with-xiaodai/09.jpg', webp: '/images/posts/memories-with-xiaodai/09.webp', gridWebp: '/images/posts/memories-with-xiaodai/09-600.webp', caption: '10.25空绘出道易拉宝合影', label: '空绘出道易拉宝合影', date: '2026.10.25', isoDate: '2026-10-25', ym: '2026-10', exactDate: true, category: 'memory', orientation: 'landscape', landscape: true, venue: '', tags: ['小黛', '回忆'] },
 ];
 
 export const GALLERY_ITEMS: GalleryItem[] = [

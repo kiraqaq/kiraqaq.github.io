@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Comments from '../components/Comments.astro';
+import { SITE } from '../site.config';
+---
+
+<BaseLayout title="拍立得留言墙" description="天奇与小黛的独立软木板留言墙，聚合全站拍立得与便利贴留言">
+  <header class="page-header">
+    <p class="wrapped-eyebrow">GUESTBOOK · NOTE WALL</p>
+    <h1 class="page-title">♡ 拍立得留言墙</h1>
+    <p class="page-desc">
+      聚合了留言墙、首页与关于页的全部拍立得便签。登录 GitHub 即可免费贴一张新便签（支持图片与 Markdown）。
+    </p>
+  </header>
+
+  <Comments title="拍立得留言墙" wide hideHeading aggregateTerms={['guestbook', 'index', 'about']} />
+
+  <section class="guestbook-guides reveal" aria-label="继续逛逛">
+    <a href="/gallery/?tab=cheki&mode=book" class="guestbook-guide-card">
+      <span class="guide-icon" aria-hidden="true">📖</span>
+      <div>
+        <strong>翻阅电子切册 ({SITE.chekiCount} 张)</strong>
+        <p>切换到手账翻页模式，一张张看过去的拍立得。</p>
+      </div>
+    </a>
+    <a href="/collage/" class="guestbook-guide-card">
+      <span class="guide-icon" aria-hidden="true">✦</span>
+      <div>
+        <strong>拍立得拼图工坊</strong>
+        <p>选 4 张或 9 张切，一键生成高清手账纪念海报。</p>
+      </div>
+    </a>
+  </section>
+</BaseLayout>

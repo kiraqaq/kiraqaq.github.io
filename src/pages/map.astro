@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { MEETINGS, CITY_INFO, getCityStats, getMeetingCaption } from '../data/meetings';
-import { getMeetingChekiCount } from '../data/chekis';
+import { getMeetingChekiCount, getVenueStats } from '../data/chekis';
 
 const cityStats = getCityStats();
+const venueStats = getVenueStats().slice(0, 8);
 const routePoints = MEETINGS.map((m) => {
   const c = CITY_INFO[m.city];
   return `${c.svgX},${c.svgY}`;
@@ -19,6 +20,8 @@ const mapPayload = JSON.stringify(
       0
     ),
     meetings: MEETINGS.filter((m) => m.city === info.name).map((m) => ({
+      n: m.n,
+      isoDate: m.date,
       ordinal: m.ordinal,
       displayDate: m.displayDate,
       venue: m.venue,
@@ -89,7 +92,7 @@ const mapPayload = JSON.stringify(
         <!-- Province labels -->
         <g class="map-prov-labels" font-size="13" fill="#9E7E89" font-family="LXGW WenKai, Microsoft YaHei, sans-serif">
           <text x="320" y="150">黑龙江</text>
-          <text x="415" y="320">吉林</text>
+          <text x="438" y="346">吉林</text>
           <text x="220" y="428">辽宁</text>
         </g>
 
@@ -136,6 +139,34 @@ const mapPayload = JSON.stringify(
     </aside>
   </div>
 
+  <!-- Historical Venues Cards -->
+  <section class="section reveal" aria-label="常去场馆">
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="section-heart" aria-hidden="true">♡</span>
+        常去场馆
+        <span class="section-en">Historical Venues</span>
+      </h2>
+      <a href="/gallery/?tab=cheki" class="section-more">打开电子切册 →</a>
+    </div>
+    <div class="venue-cards-grid">
+      {venueStats.map((v) => (
+        <a href={`/gallery/?tab=cheki&venue=${encodeURIComponent(v.venue)}`} class="venue-card">
+          <div class="venue-card-thumb" style={v.coverLqip ? `background-image:url(${v.coverLqip})` : undefined}>
+            <img src={v.coverWebp} alt={v.venue} loading="lazy" decoding="async" />
+          </div>
+          <div class="venue-card-body">
+            <span class="venue-city-pill">{v.city}</span>
+            <h3 class="venue-card-name">{v.venue}</h3>
+            <p class="venue-card-meta">
+              {v.meetingCount > 0 ? `${v.meetingCount} 次见面 · ${v.chekiPieces} 张切` : `${v.chekiPieces} 张电切`}
+            </p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
   <script is:inline>
     (() => {
       const initMap = () => {
@@ -180,16 +211,28 @@ const mapPayload = JSON.stringify(
             img.setAttribute('data-caption', m.caption);
             const info = document.createElement('div');
             info.className = 'map-memory-info';
+            const metaRow = document.createElement('div');
+            metaRow.className = 'map-memory-meta-row';
             const date = document.createElement('span');
             date.className = 'map-memory-date';
-            date.textContent = `${m.displayDate} · 共 ${m.chekiCount} 张现场切`;
+            date.textContent = m.displayDate;
+            const cntBadge = document.createElement('span');
+            cntBadge.className = 'map-memory-cnt-badge';
+            cntBadge.textContent = `${m.chekiCount} 张现场切`;
+            metaRow.appendChild(date);
+            metaRow.appendChild(cntBadge);
             const title = document.createElement('h3');
             title.textContent = `${m.ordinal} · ${m.event}`;
             const note = document.createElement('p');
             note.textContent = m.note;
-            info.appendChild(date);
+            const link = document.createElement('a');
+            link.className = 'map-cheki-link';
+            link.href = `/gallery/?tab=cheki&meeting=${m.n}`;
+            link.textContent = `查看当天 ${m.chekiCount} 张切 →`;
+            info.appendChild(metaRow);
             info.appendChild(title);
             info.appendChild(note);
+            info.appendChild(link);
             card.appendChild(img);
             card.appendChild(info);
             listEl.appendChild(card);

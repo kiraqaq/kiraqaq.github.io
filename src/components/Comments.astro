@@ -3,20 +3,36 @@ import { GISCUS, ANALYTICS, SITE } from '../site.config';
 
 interface Props {
   title?: string;
+  wide?: boolean;
+  hideHeading?: boolean;
+  aggregateTerms?: string[];
 }
 
-const { title = '留言墙' } = Astro.props;
+const {
+  title = '留言墙',
+  wide = false,
+  hideHeading = false,
+  aggregateTerms = [],
+} = Astro.props;
+const aggregateAttr = aggregateTerms.length > 0 ? aggregateTerms.join(',') : '';
 ---
 
 <section class="section comments-section reveal" id="comments" aria-label={title}>
-  <div class="section-head">
-    <h2 class="section-title">
-      <span class="section-heart" aria-hidden="true">♡</span>
-      {title}
-      <span class="section-en">Note Wall</span>
-    </h2>
-    <span class="note-wall-badge" id="note-wall-count">正在读取留言…</span>
-  </div>
+  {!hideHeading && (
+    <div class="section-head">
+      <h2 class="section-title">
+        <span class="section-heart" aria-hidden="true">♡</span>
+        {title}
+        <span class="section-en">Note Wall</span>
+      </h2>
+      <div class="note-wall-head-tools">
+        <span class="note-wall-badge" id="note-wall-count">正在读取留言…</span>
+        {!wide && (
+          <a href="/guestbook/" class="note-wall-full-link">独立墙 ↗</a>
+        )}
+      </div>
+    </div>
+  )}
 
   <div
     class="note-wall-shell"
@@ -27,9 +43,13 @@ const { title = '留言墙' } = Astro.props;
     data-category={GISCUS.category}
     data-category-id={GISCUS.categoryId}
     data-owner-avatar={SITE.avatarSquare}
+    data-aggregate-terms={aggregateAttr}
   >
     <div class="note-wall-toolbar">
       <div class="note-wall-toolbar-left">
+        {hideHeading && (
+          <span class="note-wall-badge" id="note-wall-count">正在读取留言…</span>
+        )}
         <button type="button" class="btn btn-subtle btn-sm" id="note-wall-refresh" title="刷新留言墙">
           ↻ 刷新
         </button>
@@ -71,7 +91,7 @@ const { title = '留言墙' } = Astro.props;
     </div>
 
     <!-- Scrapbook Polaroid & Sticky-Note Wall Board -->
-    <div class="note-wall-board" id="note-wall-board">
+    <div class:list={['note-wall-board', { 'is-wide': wide }]} id="note-wall-board">
       <div class="note-wall-loading" id="note-wall-loading" aria-hidden="true">
         <div class="wall-note is-polaroid note-skeleton"></div>
         <div class="wall-note is-sticky tint-pink note-skeleton"></div>
@@ -259,10 +279,20 @@ const { title = '留言墙' } = Astro.props;
       // Footer
       const foot = document.createElement('div');
       foot.className = 'wall-note-foot';
+      const footLeft = document.createElement('span');
+      footLeft.className = 'wall-note-foot-left';
       const reacts = document.createElement('span');
       reacts.className = 'wall-note-reacts';
       const hearts = Number(c.heartCount || 0) + Number(c.upvoteCount || 0);
       reacts.textContent = hearts > 0 ? `♥ ${hearts}` : '♡ 留言';
+      footLeft.appendChild(reacts);
+
+      if (c.__sourceLabel) {
+        const srcTag = document.createElement('span');
+        srcTag.className = 'wall-note-source';
+        srcTag.textContent = `来自 ${c.__sourceLabel}`;
+        footLeft.appendChild(srcTag);
+      }
 
       const replyBtn = document.createElement('button');
       replyBtn.type = 'button';
@@ -270,7 +300,7 @@ const { title = '留言墙' } = Astro.props;
       replyBtn.textContent = '回复 ↗';
       replyBtn.addEventListener('click', openDrawer);
 
-      foot.appendChild(reacts);
+      foot.appendChild(footLeft);
       foot.appendChild(replyBtn);
       card.appendChild(foot);
 
@@ -354,6 +384,15 @@ const { title = '留言墙' } = Astro.props;
       const category = shell.getAttribute('data-category') || 'General';
       const categoryId = shell.getAttribute('data-category-id') || '';
       const ownerAvatar = shell.getAttribute('data-owner-avatar') || '/images/avatar-square.jpg';
+      const aggregateRaw = shell.getAttribute('data-aggregate-terms') || '';
+      const aggregateTerms = aggregateRaw
+        ? aggregateRaw.split(',').map((s) => s.trim()).filter(Boolean)
+        : [];
+      const TERM_LABELS = {
+        guestbook: '留言墙',
+        index: '首页',
+        about: '关于页',
+      };
       const term = getTerm();
 
       let giscusMounted = false;
@@ -403,17 +442,43 @@ const { title = '留言墙' } = Astro.props;
       const loadComments = async (fresh = false) => {
         if (countBadge && fresh) countBadge.textContent = '刷新中…';
         try {
-          const url = `${apiBase}/api/comments?term=${encodeURIComponent(term)}${fresh ? '&fresh=1' : ''}`;
-          const res = await fetch(url, { mode: 'cors' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
+          const termsToFetch = aggregateTerms.length > 0 ? aggregateTerms : [term];
+          const results = await Promise.all(
+            termsToFetch.map(async (t) => {
+              const url = `${apiBase}/api/comments?term=${encodeURIComponent(t)}${fresh ? '&fresh=1' : ''}`;
+              const res = await fetch(url, { mode: 'cors' });
+              if (!res.ok) return { term: t, data: null };
+              const data = await res.json();
+              return { term: t, data };
+            })
+          );
 
-          if (ghLink && data.discussionUrl && isSafeUrl(data.discussionUrl)) {
-            ghLink.href = data.discussionUrl;
+          const ownResult = results.find((r) => r.term === term) || results[0];
+          if (ghLink && ownResult?.data?.discussionUrl && isSafeUrl(ownResult.data.discussionUrl)) {
+            ghLink.href = ownResult.data.discussionUrl;
           }
 
-          const comments = Array.isArray(data.comments) ? data.comments : [];
-          lastKnownTotal = Number(data.totalCount || comments.length);
+          const seenIds = new Set();
+          const comments = [];
+          results.forEach((r) => {
+            const list = Array.isArray(r.data?.comments) ? r.data.comments : [];
+            list.forEach((c) => {
+              const key = c.id || `${r.term}:${c.createdAt}:${c.author?.login || ''}`;
+              if (seenIds.has(key)) return;
+              seenIds.add(key);
+              const copy = { ...c };
+              if (aggregateTerms.length > 1 && r.term !== term) {
+                copy.__sourceLabel = TERM_LABELS[r.term] || r.term;
+              }
+              comments.push(copy);
+            });
+          });
+
+          if (aggregateTerms.length > 1) {
+            comments.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+          }
+
+          lastKnownTotal = comments.length;
 
           grid.innerHTML = '';
           if (comments.length === 0) {

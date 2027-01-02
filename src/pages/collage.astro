@@ -1,0 +1,577 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+import { CHEKIS } from '../data/chekis';
+
+const pickerItems = [...CHEKIS]
+  .reverse()
+  .map((c) => ({
+    id: c.id,
+    title: c.title,
+    label: c.label,
+    displayDate: c.displayDate,
+    venue: c.venue,
+    kind: c.kind,
+    gridWebp: c.gridWebp,
+    webp: c.webp,
+    milestone: c.milestone || '',
+    triptych: c.triptych,
+    landscape: c.landscape,
+  }));
+
+const pickerJson = JSON.stringify(pickerItems);
+---
+
+<BaseLayout title="拍立得拼图工坊" description="从电子切册中任选 3、4 或 9 张拍立得，一键生成可保存分享的高清手账海报">
+  <header class="page-header">
+    <p class="wrapped-eyebrow">POLAROID STUDIO · COLLAGE</p>
+    <h1 class="page-title">♡ 拍立得拼图工坊</h1>
+    <p class="page-desc">从 {SITE.chekiCount} 张电子切册里挑几张喜欢的，配上手账底纸与标题，纯浏览器一键生成高清纪念海报（不上传任何数据）。</p>
+  </header>
+
+  <div class="collage-workspace reveal" id="collage-workspace" data-items={pickerJson}>
+    <!-- Left: Live Canvas Preview & Export Controls -->
+    <div class="collage-left">
+      <div class="collage-preview-stage">
+        <canvas id="collage-canvas" width="1200" height="1560" aria-label="拍立得拼图实时预览"></canvas>
+      </div>
+
+      <div class="collage-controls-card">
+        <div class="collage-control-row">
+          <span class="collage-ctrl-label">海报版式</span>
+          <div class="collage-seg" role="group" aria-label="选择版式">
+            <button type="button" class="collage-seg-btn active" data-layout="2x2">四宫格 2×2</button>
+            <button type="button" class="collage-seg-btn" data-layout="3x3">九宫格 3×3</button>
+            <button type="button" class="collage-seg-btn" data-layout="1x3">三联横幅 1×3</button>
+          </div>
+        </div>
+
+        <div class="collage-control-row">
+          <span class="collage-ctrl-label">底纸主题</span>
+          <div class="collage-themes" role="group" aria-label="选择底纸主题">
+            <button type="button" class="collage-theme-btn active" data-theme="rose">
+              <span class="swatch swatch-rose"></span>玫瑰暖纸
+            </button>
+            <button type="button" class="collage-theme-btn" data-theme="cream">
+              <span class="swatch swatch-cream"></span>奶油棉纸
+            </button>
+            <button type="button" class="collage-theme-btn" data-theme="sakura">
+              <span class="swatch swatch-sakura"></span>樱花格子
+            </button>
+            <button type="button" class="collage-theme-btn" data-theme="night">
+              <span class="swatch swatch-night"></span>星夜暗调
+            </button>
+          </div>
+        </div>
+
+        <div class="collage-inputs-grid">
+          <label class="collage-input-group">
+            <span class="collage-ctrl-label">主标题</span>
+            <input type="text" id="collage-title-input" maxlength="28" value="天奇 ♥ 小黛 · 拍立得纪念" />
+          </label>
+          <label class="collage-input-group">
+            <span class="collage-ctrl-label">副标题</span>
+            <input type="text" id="collage-sub-input" maxlength="40" value="2025.10 — 2026.12 · 我们的电子切册" />
+          </label>
+        </div>
+
+        <div class="collage-toggles">
+          <label class="collage-check"><input type="checkbox" id="collage-opt-tape" checked /> 和纸胶带</label>
+          <label class="collage-check"><input type="checkbox" id="collage-opt-date" checked /> 相纸底部日期</label>
+          <label class="collage-check"><input type="checkbox" id="collage-opt-tilt" checked /> 手账轻微倾斜</label>
+        </div>
+
+        <div class="collage-export-row">
+          <button type="button" class="btn btn-primary" id="collage-export-btn">下载高清 PNG 海报 ↓</button>
+          <span class="collage-status" id="collage-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Selected Queue & Cheki Picker -->
+    <aside class="collage-right" aria-label="选择电子切">
+      <div class="collage-selected-card">
+        <div class="collage-selected-head">
+          <strong>已选 <span id="collage-selected-count">4</span> / <span id="collage-max-count">4</span> 张</strong>
+          <div class="collage-quick-btns">
+            <button type="button" class="btn btn-subtle btn-sm" id="collage-random-btn">随机帮我挑 🎲</button>
+            <button type="button" class="btn btn-subtle btn-sm" id="collage-highlight-btn">高光纪念 ✨</button>
+            <button type="button" class="btn btn-subtle btn-sm" id="collage-clear-btn">清空</button>
+          </div>
+        </div>
+        <div class="collage-selected-strip" id="collage-selected-strip"></div>
+      </div>
+
+      <div class="collage-picker-card">
+        <div class="collage-picker-tools">
+          <div class="collage-picker-cats" role="tablist" aria-label="筛选电子切分类">
+            <button type="button" class="filter-subpill collage-cat-btn active" data-cat="all">全部</button>
+            <button type="button" class="filter-subpill collage-cat-btn" data-cat="meeting">见面现场</button>
+            <button type="button" class="filter-subpill collage-cat-btn" data-cat="solo">电切</button>
+            <button type="button" class="filter-subpill collage-cat-btn" data-cat="shukudai">宿题/御守</button>
+          </div>
+          <input type="search" id="collage-search-input" class="collage-search-input" placeholder="按日期、场馆或标题筛选…" autocomplete="off" />
+        </div>
+        <div class="collage-picker-grid" id="collage-picker-grid"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const LAYOUTS = {
+        '2x2': { w: 1200, h: 1560, cols: 2, rows: 2, max: 4, top: 235, bottom: 105, side: 80, gapX: 52, gapY: 44 },
+        '3x3': { w: 1440, h: 1860, cols: 3, rows: 3, max: 9, top: 250, bottom: 110, side: 74, gapX: 38, gapY: 36 },
+        '1x3': { w: 1680, h: 980, cols: 3, rows: 1, max: 3, top: 225, bottom: 100, side: 76, gapX: 46, gapY: 0 },
+      };
+
+      const THEMES = {
+        rose: { bg1: '#FFF6F8', bg2: '#FBE1EB', dot: 'rgba(214,63,100,0.09)', ink: '#2B1B21', sub: '#7C5D68', accent: '#D63F64', polaroid: '#FFFFFF', border: '#F0D9E0', grid: false },
+        cream: { bg1: '#FFFDF8', bg2: '#F7EFE2', dot: 'rgba(160,120,80,0.09)', ink: '#32261C', sub: '#7F6B58', accent: '#C66A5A', polaroid: '#FFFFFF', border: '#E8DAC8', grid: false },
+        sakura: { bg1: '#FFF7FA', bg2: '#FDE8F0', dot: 'rgba(232,120,152,0.14)', ink: '#3A1F2B', sub: '#8C6273', accent: '#D94B77', polaroid: '#FFFFFF', border: '#F5CBD9', grid: true },
+        night: { bg1: '#1A151D', bg2: '#271E2B', dot: 'rgba(255,180,205,0.10)', ink: '#FFF4F7', sub: '#C7AEB8', accent: '#FF85A5', polaroid: '#FBF7F8', border: '#4A3844', grid: false },
+      };
+
+      const TILTS = [-0.032, 0.024, 0.018, -0.026, 0.02, -0.018, 0.028, -0.022, 0.015];
+      const TAPE_COLORS = ['rgba(244,167,185,0.72)', 'rgba(249,216,156,0.74)', 'rgba(195,215,244,0.72)', 'rgba(202,232,208,0.74)'];
+
+      const loadImage = (src) =>
+        new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+
+      const initCollage = () => {
+        const root = document.getElementById('collage-workspace');
+        const canvas = document.getElementById('collage-canvas');
+        const pickerGrid = document.getElementById('collage-picker-grid');
+        const selectedStrip = document.getElementById('collage-selected-strip');
+        const selCountEl = document.getElementById('collage-selected-count');
+        const maxCountEl = document.getElementById('collage-max-count');
+        const titleInput = document.getElementById('collage-title-input');
+        const subInput = document.getElementById('collage-sub-input');
+        const tapeOpt = document.getElementById('collage-opt-tape');
+        const dateOpt = document.getElementById('collage-opt-date');
+        const tiltOpt = document.getElementById('collage-opt-tilt');
+        const searchInput = document.getElementById('collage-search-input');
+        const exportBtn = document.getElementById('collage-export-btn');
+        const statusEl = document.getElementById('collage-status');
+        if (!root || !canvas || !pickerGrid || !selectedStrip) return;
+        if (root.dataset.bound) return;
+        root.dataset.bound = '1';
+
+        const allItems = JSON.parse(root.getAttribute('data-items') || '[]');
+        const itemMap = new Map(allItems.map((i) => [i.id, i]));
+        const imgCache = new Map();
+
+        let layoutKey = '2x2';
+        let themeKey = 'rose';
+        let activeCat = 'all';
+        let searchQuery = '';
+        let renderSeq = 0;
+
+        const pickHighlights = (count) => {
+          const preferred = allItems.filter((i) => !i.triptych && (i.milestone || i.id === 'm01' || i.id === 'm05' || i.id === 'm12' || i.id === 'm03'));
+          const pool = [...preferred, ...allItems.filter((i) => !i.triptych && !preferred.includes(i))];
+          return pool.slice(0, count).map((i) => i.id);
+        };
+
+        let selectedIds = pickHighlights(4);
+
+        const getImgCached = async (src) => {
+          if (imgCache.has(src)) return imgCache.get(src);
+          const loaded = await loadImage(src);
+          if (loaded) imgCache.set(src, loaded);
+          return loaded;
+        };
+
+        const drawPoster = async (hiRes = false) => {
+          const seq = ++renderSeq;
+          const cfg = LAYOUTS[layoutKey];
+          const theme = THEMES[themeKey];
+          canvas.width = cfg.w;
+          canvas.height = cfg.h;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          if (hiRes && document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+
+          // Background gradient
+          const grad = ctx.createLinearGradient(0, 0, cfg.w, cfg.h);
+          grad.addColorStop(0, theme.bg1);
+          grad.addColorStop(1, theme.bg2);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, cfg.w, cfg.h);
+
+          // Decorative dots or sakura grid
+          if (theme.grid) {
+            ctx.strokeStyle = theme.dot;
+            ctx.lineWidth = 2;
+            const step = 48;
+            for (let x = step; x < cfg.w; x += step) {
+              ctx.beginPath();
+              ctx.moveTo(x, 0);
+              ctx.lineTo(x, cfg.h);
+              ctx.stroke();
+            }
+            for (let y = step; y < cfg.h; y += step) {
+              ctx.beginPath();
+              ctx.moveTo(0, y);
+              ctx.lineTo(cfg.w, y);
+              ctx.stroke();
+            }
+          } else {
+            ctx.fillStyle = theme.dot;
+            for (let y = 36; y < cfg.h; y += 44) {
+              for (let x = 36; x < cfg.w; x += 44) {
+                ctx.beginPath();
+                ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+
+          // Header glow circle
+          ctx.fillStyle = themeKey === 'night' ? 'rgba(255,133,165,0.12)' : 'rgba(240,98,133,0.10)';
+          ctx.beginPath();
+          ctx.arc(cfg.w - 140, 120, 210, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Title & Subtitle
+          const title = (titleInput?.value || '天奇 ♥ 小黛 · 拍立得纪念').trim();
+          const sub = (subInput?.value || '').trim();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = theme.accent;
+          ctx.font = 'bold 20px ui-monospace, Consolas, monospace';
+          ctx.fillText('POLAROID SCRAPBOOK · CHEKI COLLAGE', cfg.w / 2, 76);
+
+          ctx.fillStyle = theme.ink;
+          ctx.font = 'bold 54px "LXGW WenKai", "Microsoft YaHei", sans-serif';
+          ctx.fillText(title, cfg.w / 2, 144);
+
+          if (sub) {
+            ctx.fillStyle = theme.sub;
+            ctx.font = '26px "LXGW WenKai", "Microsoft YaHei", sans-serif';
+            ctx.fillText(sub, cfg.w / 2, 192);
+          }
+
+          const availW = cfg.w - cfg.side * 2 - cfg.gapX * (cfg.cols - 1);
+          const availH = cfg.h - cfg.top - cfg.bottom - cfg.gapY * (cfg.rows - 1);
+          const cardW = availW / cfg.cols;
+          const cardH = availH / cfg.rows;
+          const showTape = Boolean(tapeOpt?.checked);
+          const showDate = Boolean(dateOpt?.checked);
+          const doTilt = Boolean(tiltOpt?.checked);
+
+          // Preload selected images
+          const picked = selectedIds.slice(0, cfg.max).map((id) => itemMap.get(id)).filter(Boolean);
+          const imgs = await Promise.all(picked.map((it) => getImgCached(hiRes ? it.webp : it.gridWebp)));
+          if (seq !== renderSeq) return;
+
+          for (let i = 0; i < cfg.max; i++) {
+            const col = i % cfg.cols;
+            const row = Math.floor(i / cfg.cols);
+            const cx = cfg.side + col * (cardW + cfg.gapX) + cardW / 2;
+            const cy = cfg.top + row * (cardH + cfg.gapY) + cardH / 2;
+            const item = picked[i];
+            const img = imgs[i];
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            if (doTilt) ctx.rotate(TILTS[i % TILTS.length]);
+
+            // Polaroid shadow & frame
+            ctx.shadowColor = themeKey === 'night' ? 'rgba(0,0,0,0.45)' : 'rgba(110,46,72,0.16)';
+            ctx.shadowBlur = 24;
+            ctx.shadowOffsetY = 10;
+            ctx.fillStyle = theme.polaroid;
+            ctx.beginPath();
+            ctx.roundRect(-cardW / 2, -cardH / 2, cardW, cardH, 10);
+            ctx.fill();
+
+            ctx.shadowColor = 'transparent';
+            ctx.strokeStyle = theme.border;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            const pad = Math.max(12, Math.round(cardW * 0.04));
+            const capH = showDate ? Math.max(40, Math.round(cardH * 0.115)) : pad;
+            const imgBoxX = -cardW / 2 + pad;
+            const imgBoxY = -cardH / 2 + pad;
+            const imgBoxW = cardW - pad * 2;
+            const imgBoxH = cardH - pad - capH;
+
+            ctx.fillStyle = themeKey === 'night' ? '#EAE1E5' : '#F6EEF1';
+            ctx.fillRect(imgBoxX, imgBoxY, imgBoxW, imgBoxH);
+
+            if (item && img) {
+              // Fit image cleanly inside box without cropping signatures
+              const scale = Math.min(imgBoxW / img.width, imgBoxH / img.height);
+              const dw = img.width * scale;
+              const dh = img.height * scale;
+              ctx.drawImage(img, imgBoxX + (imgBoxW - dw) / 2, imgBoxY + (imgBoxH - dh) / 2, dw, dh);
+            } else {
+              ctx.fillStyle = '#B89AA5';
+              ctx.font = 'bold 26px "LXGW WenKai", "Microsoft YaHei", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('♡ 待选照片', 0, -6);
+            }
+
+            if (showDate && item) {
+              ctx.fillStyle = '#5B404A';
+              ctx.textAlign = 'center';
+              const fontSize = cfg.cols === 3 && cfg.rows === 3 ? 20 : 24;
+              ctx.font = `bold ${fontSize}px "LXGW WenKai", "Microsoft YaHei", sans-serif`;
+              const capText = item.milestone ? `${item.displayDate} · ${item.milestone}` : item.displayDate;
+              ctx.fillText(capText, 0, cardH / 2 - Math.round(capH * 0.34));
+            }
+
+            if (showTape) {
+              ctx.save();
+              ctx.translate(0, -cardH / 2 + 2);
+              ctx.rotate((i % 2 === 0 ? -1 : 1) * 0.045);
+              ctx.fillStyle = TAPE_COLORS[i % TAPE_COLORS.length];
+              const tw = Math.round(cardW * 0.28);
+              const th = 22;
+              ctx.fillRect(-tw / 2, -th / 2, tw, th);
+              ctx.restore();
+            }
+
+            ctx.restore();
+          }
+
+          // Footer watermark
+          ctx.textAlign = 'center';
+          ctx.fillStyle = theme.sub;
+          ctx.font = '24px "LXGW WenKai", "Microsoft YaHei", sans-serif';
+          ctx.fillText('Made with ♥ by 天奇，for 小黛  ·  kiraqaq.github.io', cfg.w / 2, cfg.h - 40);
+        };
+
+        const renderSelectedStrip = () => {
+          const max = LAYOUTS[layoutKey].max;
+          if (selCountEl) selCountEl.textContent = String(selectedIds.length);
+          if (maxCountEl) maxCountEl.textContent = String(max);
+
+          selectedStrip.innerHTML = '';
+          if (selectedIds.length === 0) {
+            const p = document.createElement('p');
+            p.className = 'collage-empty-sel';
+            p.textContent = '从下方点击切奇加入海报（最多 ' + max + ' 张）';
+            selectedStrip.appendChild(p);
+            return;
+          }
+
+          selectedIds.forEach((id, idx) => {
+            const item = itemMap.get(id);
+            if (!item) return;
+            const chip = document.createElement('div');
+            chip.className = 'collage-sel-chip';
+
+            const img = document.createElement('img');
+            img.src = item.gridWebp;
+            img.alt = item.title;
+
+            const idxBadge = document.createElement('span');
+            idxBadge.className = 'collage-sel-idx';
+            idxBadge.textContent = String(idx + 1);
+
+            const ctrls = document.createElement('div');
+            ctrls.className = 'collage-sel-ctrls';
+            if (idx > 0) {
+              const lBtn = document.createElement('button');
+              lBtn.type = 'button';
+              lBtn.textContent = '‹';
+              lBtn.title = '前移';
+              lBtn.addEventListener('click', () => {
+                [selectedIds[idx - 1], selectedIds[idx]] = [selectedIds[idx], selectedIds[idx - 1]];
+                syncAll();
+              });
+              ctrls.appendChild(lBtn);
+            }
+            if (idx < selectedIds.length - 1) {
+              const rBtn = document.createElement('button');
+              rBtn.type = 'button';
+              rBtn.textContent = '›';
+              rBtn.title = '后移';
+              rBtn.addEventListener('click', () => {
+                [selectedIds[idx + 1], selectedIds[idx]] = [selectedIds[idx], selectedIds[idx + 1]];
+                syncAll();
+              });
+              ctrls.appendChild(rBtn);
+            }
+            const rmBtn = document.createElement('button');
+            rmBtn.type = 'button';
+            rmBtn.textContent = '×';
+            rmBtn.title = '移除';
+            rmBtn.addEventListener('click', () => {
+              selectedIds = selectedIds.filter((x) => x !== id);
+              syncAll();
+            });
+            ctrls.appendChild(rmBtn);
+
+            chip.appendChild(img);
+            chip.appendChild(idxBadge);
+            chip.appendChild(ctrls);
+            selectedStrip.appendChild(chip);
+          });
+        };
+
+        const renderPicker = () => {
+          const q = searchQuery.trim().toLowerCase();
+          const filtered = allItems.filter((it) => {
+            if (activeCat !== 'all' && it.kind !== activeCat) return false;
+            if (!q) return true;
+            return (
+              it.displayDate.toLowerCase().includes(q) ||
+              it.venue.toLowerCase().includes(q) ||
+              it.label.toLowerCase().includes(q) ||
+              it.title.toLowerCase().includes(q) ||
+              it.milestone.toLowerCase().includes(q)
+            );
+          });
+
+          pickerGrid.innerHTML = '';
+          filtered.forEach((it) => {
+            const selIdx = selectedIds.indexOf(it.id);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `collage-pick-item${selIdx >= 0 ? ' is-selected' : ''}`;
+            btn.title = it.title;
+
+            const img = document.createElement('img');
+            img.src = it.gridWebp;
+            img.alt = it.title;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+
+            const cap = document.createElement('span');
+            cap.className = 'collage-pick-date';
+            cap.textContent = it.displayDate;
+
+            btn.appendChild(img);
+            btn.appendChild(cap);
+
+            if (selIdx >= 0) {
+              const badge = document.createElement('span');
+              badge.className = 'collage-pick-badge';
+              badge.textContent = String(selIdx + 1);
+              btn.appendChild(badge);
+            }
+
+            btn.addEventListener('click', () => {
+              const max = LAYOUTS[layoutKey].max;
+              if (selectedIds.includes(it.id)) {
+                selectedIds = selectedIds.filter((x) => x !== it.id);
+                if (statusEl) statusEl.textContent = '';
+              } else if (selectedIds.length < max) {
+                selectedIds.push(it.id);
+                if (statusEl) statusEl.textContent = '';
+              } else {
+                if (statusEl) statusEl.textContent = `当前版式最多选 ${max} 张，请先移除一张~`;
+                return;
+              }
+              syncAll();
+            });
+
+            pickerGrid.appendChild(btn);
+          });
+        };
+
+        const syncAll = () => {
+          renderSelectedStrip();
+          renderPicker();
+          drawPoster(false);
+        };
+
+        root.querySelectorAll('.collage-seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            layoutKey = btn.getAttribute('data-layout') || '2x2';
+            root.querySelectorAll('.collage-seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            const max = LAYOUTS[layoutKey].max;
+            if (selectedIds.length > max) selectedIds = selectedIds.slice(0, max);
+            if (statusEl) statusEl.textContent = '';
+            syncAll();
+          });
+        });
+
+        root.querySelectorAll('.collage-theme-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            themeKey = btn.getAttribute('data-theme') || 'rose';
+            root.querySelectorAll('.collage-theme-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            drawPoster(false);
+          });
+        });
+
+        root.querySelectorAll('.collage-cat-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeCat = btn.getAttribute('data-cat') || 'all';
+            root.querySelectorAll('.collage-cat-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            renderPicker();
+          });
+        });
+
+        searchInput?.addEventListener('input', () => {
+          searchQuery = searchInput.value || '';
+          renderPicker();
+        });
+
+        [titleInput, subInput].forEach((el) => el?.addEventListener('input', () => drawPoster(false)));
+        [tapeOpt, dateOpt, tiltOpt].forEach((el) => el?.addEventListener('change', () => drawPoster(false)));
+
+        document.getElementById('collage-random-btn')?.addEventListener('click', () => {
+          const max = LAYOUTS[layoutKey].max;
+          const pool = allItems.filter((i) => !i.triptych);
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          selectedIds = pool.slice(0, max).map((i) => i.id);
+          if (statusEl) statusEl.textContent = '已随机挑好一组 ✨';
+          syncAll();
+        });
+
+        document.getElementById('collage-highlight-btn')?.addEventListener('click', () => {
+          selectedIds = pickHighlights(LAYOUTS[layoutKey].max);
+          if (statusEl) statusEl.textContent = '已填入纪念高光切 ♡';
+          syncAll();
+        });
+
+        document.getElementById('collage-clear-btn')?.addEventListener('click', () => {
+          selectedIds = [];
+          if (statusEl) statusEl.textContent = '';
+          syncAll();
+        });
+
+        exportBtn?.addEventListener('click', async () => {
+          const orig = exportBtn.textContent;
+          exportBtn.disabled = true;
+          exportBtn.textContent = '正在渲染高清海报…';
+          if (statusEl) statusEl.textContent = '正在加载原图并合成 PNG…';
+          try {
+            await drawPoster(true);
+            const link = document.createElement('a');
+            link.download = `xiaodai-collage-${layoutKey}-${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            if (statusEl) statusEl.textContent = '海报已开始下载 ♡';
+          } catch {
+            if (statusEl) statusEl.textContent = '导出失败，请重试';
+          } finally {
+            exportBtn.disabled = false;
+            exportBtn.textContent = orig;
+          }
+        });
+
+        syncAll();
+      };
+
+      initCollage();
+      document.addEventListener('astro:page-load', initCollage);
+    })();
+  </script>
+</BaseLayout>

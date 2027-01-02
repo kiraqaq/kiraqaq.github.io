@@ -24,6 +24,11 @@ export async function GET() {
 
   const items = [
     // Core pages
+    { title: '拍立得拼图工坊', url: '/collage/', type: '互动', text: '拼图 海报 四宫格 九宫格 三联 导出 PNG 拍立得 手账' },
+    { title: '拍立得留言墙', url: '/guestbook/', type: '留言墙', text: '留言板 软木板 便签 拍立得 访客 聚合 评论' },
+    { title: '长春乐活 Livehouse', url: `/gallery/?tab=cheki&venue=${encodeURIComponent('长春乐活 Livehouse')}`, type: '场馆', text: '场馆 长春 乐活 生日SP 现场切' },
+    { title: '长春新音浪', url: `/gallery/?tab=cheki&venue=${encodeURIComponent('长春新音浪')}`, type: '场馆', text: '场馆 长春 新音浪 好崩溃出道 电切' },
+    { title: '沈阳 DOlive house', url: `/gallery/?tab=cheki&venue=${encodeURIComponent('沈阳 DOlive house')}`, type: '场馆', text: '场馆 沈阳 DOlive 远征 现场切' },
     { title: '首页', url: '/', type: '页面', text: `天奇与小黛的二人世界 倒计时 那年今日 抽一张回忆 ${SITE.chekiCount} 张切` },
     { title: '2026 年度回顾', url: '/2026/', type: '年度回顾', text: '我们的 2026 热力图 里程 跨城 见面 切数 百切纪念 三拼' },
     { title: '足迹地图', url: '/map/', type: '足迹', text: '东北三省 哈尔滨 长春 沈阳 12 次见面路线 地图' },

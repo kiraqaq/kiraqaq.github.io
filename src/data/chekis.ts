@@ -40,6 +40,89 @@ export function getMeetingChekiCount(n: number): number {
   return CHEKIS.filter((c) => c.meetingN === n).reduce((sum, c) => sum + c.pieces, 0);
 }
 
+export function normalizeVenue(venue: string, kind?: ChekiKind): string {
+  if (kind === 'shukudai') return '宿题 & 御守';
+  const v = (venue || '').trim();
+  if (!v) return '其他';
+  if (v.startsWith('长春乐活 Livehouse')) return '长春乐活 Livehouse';
+  if (v === '长春新音浪') return '长春新音浪';
+  if (v === '长春音浪') return '长春音浪';
+  if (v === '沈阳 DOlive house') return '沈阳 DOlive house';
+  if (v === '长春国营') return '长春国营';
+  if (v === '长春木西有戏') return '长春木西有戏';
+  if (v === '长春运动会') return '长春运动会';
+  if (v === '长春 OFF 会') return '长春 OFF 会';
+  if (v === '沈阳银河系') return '沈阳银河系';
+  if (v === '北京') return '北京';
+  if (v === '哈尔滨北青' || v === '哈尔滨') return '哈尔滨';
+  if (v.includes('漫展')) return '漫展合集';
+  if (v === '沈阳') return '沈阳其他';
+  if (v === '长春') return '长春其他';
+  return v;
+}
+
+export interface VenueStat {
+  venue: string;
+  city: string;
+  chekiPieces: number;
+  meetingCount: number;
+  coverWebp: string;
+  coverLqip: string;
+}
+
+const EXCLUDED_VENUES = new Set(['宿题 & 御守', '长春其他', '沈阳其他', '漫展合集', '其他']);
+
+export function getVenueStats(): VenueStat[] {
+  const venueMap = new Map<
+    string,
+    { venue: string; city: string; chekiPieces: number; meetingCount: number; coverWebp: string; coverLqip: string; coverPriority: number }
+  >();
+
+  for (const c of CHEKIS) {
+    const venue = normalizeVenue(c.venue, c.kind);
+    if (EXCLUDED_VENUES.has(venue)) continue;
+    const city = c.city === '宿题' || c.city === '周边' ? venue.slice(0, 2) : c.city;
+    const existing = venueMap.get(venue);
+    const priority = !c.triptych && !c.landscape ? 2 : !c.triptych ? 1 : 0;
+    if (existing) {
+      existing.chekiPieces += c.pieces;
+      if (priority >= existing.coverPriority) {
+        existing.coverWebp = c.gridWebp;
+        existing.coverLqip = c.lqip;
+        existing.coverPriority = priority;
+      }
+    } else {
+      venueMap.set(venue, {
+        venue,
+        city,
+        chekiPieces: c.pieces,
+        meetingCount: 0,
+        coverWebp: c.gridWebp,
+        coverLqip: c.lqip,
+        coverPriority: priority,
+      });
+    }
+  }
+
+  for (const m of MEETINGS) {
+    const venue = normalizeVenue(m.venue);
+    const existing = venueMap.get(venue);
+    if (existing) {
+      existing.meetingCount += 1;
+    }
+  }
+
+  return Array.from(venueMap.values())
+    .sort((a, b) => {
+      const aHas = a.meetingCount > 0 ? 1 : 0;
+      const bHas = b.meetingCount > 0 ? 1 : 0;
+      if (aHas !== bHas) return bHas - aHas;
+      if (b.chekiPieces !== a.chekiPieces) return b.chekiPieces - a.chekiPieces;
+      return b.meetingCount - a.meetingCount;
+    })
+    .map(({ coverPriority: _p, ...rest }) => rest);
+}
+
 export function getChekiBreakdown() {
   let meeting = 0;
   let solo = 0;

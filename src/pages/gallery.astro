@@ -134,6 +134,26 @@ const periodMetaJson = JSON.stringify({
 const exactDaysList = Array.from(dayMap.values()).sort((a, b) => b.day.localeCompare(a.day));
 const exactDaysJson = JSON.stringify(exactDaysList);
 
+// Venue filter stats (all vs cheki-only)
+const venueCountMap = new Map<string, { venue: string; allCount: number; chekiCount: number }>();
+for (const item of GALLERY_ITEMS) {
+  const v = (item.venue || '').trim();
+  if (!v) continue;
+  const isCheki = isChekiCat(item.category);
+  const existing = venueCountMap.get(v);
+  if (existing) {
+    existing.allCount += 1;
+    if (isCheki) existing.chekiCount += 1;
+  } else {
+    venueCountMap.set(v, { venue: v, allCount: 1, chekiCount: isCheki ? 1 : 0 });
+  }
+}
+const venueList = Array.from(venueCountMap.values()).sort((a, b) => b.chekiCount - a.chekiCount || b.allCount - a.allCount);
+const venueMetaJson = JSON.stringify(venueList);
+const meetingsLookupJson = JSON.stringify(
+  Object.fromEntries(MEETINGS.map((m) => [String(m.n), `${m.ordinal} · ${m.event} (${m.displayDate})`]))
+);
+
 const cityStats = getCityStats();
 const quarterStats = getChekiQuarterStats();
 const maxQuarter = Math.max(1, ...quarterStats.map((q) => q.chekis));
@@ -179,10 +199,10 @@ const INITIAL_LIMIT = 36;
       全部相册
     </button>
     <button type="button" class="filter-pill view-tab" data-view="cheki" role="tab" aria-selected="false">
-      电子切册 ({SITE.chekiCount}张)
+      电子切册 ({SITE.chekiCount})
     </button>
     <button type="button" class="filter-pill view-tab" data-view="dex" role="tab" aria-selected="false">
-      切奇图鉴 &amp; 统计
+      图鉴 &amp; 统计
     </button>
   </div>
 
@@ -193,86 +213,146 @@ const INITIAL_LIMIT = 36;
         <strong>♡ 电子切册 · 仅收录拍立得切奇</strong>
         <p>共 <strong>{SITE.chekiCount}</strong> 张切（{chekiCardsCount} 条卡片记录，含三拼合集计 3 张）· 不含舞台摄影与日常回忆</p>
       </div>
-      <span class="cheki-book-pill">CHEKIBOOK</span>
+      <div class="cheki-book-actions">
+        <div class="cheki-mode-toggle" role="group" aria-label="切册阅读模式">
+          <button type="button" class="cheki-mode-btn active" data-book-mode="grid" aria-pressed="true">展陈网格</button>
+          <button type="button" class="cheki-mode-btn" data-book-mode="book" aria-pressed="false">翻页手账 📖</button>
+        </div>
+        <a href="/collage/" class="btn btn-subtle btn-sm">拼图工坊 ✦</a>
+      </div>
     </div>
 
-    <div class="filter-bar" role="tablist" aria-label="相册分类筛选">
-      {filters.map((f, idx) => (
-        <button
-          type="button"
-          class:list={['filter-pill', 'gallery-filter-pill', { active: idx === 0 }]}
-          data-filter={f.key}
-          data-label-all={f.label}
-          data-label-cheki={f.chekiLabel}
-          data-non-cheki={f.nonChekiOnly ? '1' : '0'}
-          role="tab"
-          aria-selected={idx === 0 ? 'true' : 'false'}
-        >
-          {f.label}
-        </button>
-      ))}
+    <!-- Active meeting filter indicator chip -->
+    <div class="gallery-meeting-chip" id="gallery-meeting-chip" data-meetings={meetingsLookupJson} hidden>
+      <span id="gallery-meeting-chip-text"></span>
+      <button type="button" id="gallery-meeting-chip-clear" aria-label="清除见面筛选">×</button>
     </div>
 
-    <div class="filter-subbar" role="tablist" aria-label="版式筛选">
-      {orientFilters.map((f, idx) => (
-        <button
-          type="button"
-          class:list={['filter-subpill', 'orient-filter-pill', { active: idx === 0 }]}
-          data-orient={f.key}
-          data-label-all={f.label}
-          data-label-cheki={f.chekiLabel}
-          role="tab"
-          aria-selected={idx === 0 ? 'true' : 'false'}
-        >
-          {f.label}
-        </button>
-      ))}
+    <!-- Mobile collapsible filter bar header -->
+    <div class="gallery-filter-mobile-bar">
+      <button
+        type="button"
+        id="gallery-filter-toggle"
+        class="gallery-filter-toggle"
+        aria-expanded="false"
+        aria-controls="gallery-filters-wrap"
+      >
+        筛选与排序 <span id="gallery-filter-badge" class="filter-active-badge" hidden>0</span> <span class="toggle-caret" aria-hidden="true">▾</span>
+      </button>
+      <span id="gallery-mobile-count" class="date-match-count">共 {allItemsCount} 项</span>
+      <button type="button" id="gallery-mobile-reset" class="date-reset-btn" hidden>重置</button>
     </div>
 
-    <!-- Date Selector Bar -->
-    <div class="date-filter-bar" aria-label="日期筛选与排序">
-      <div class="date-select-group">
-        <label for="gallery-period-select" class="date-select-label">时间</label>
-        <select id="gallery-period-select" class="date-select" data-periods={periodMetaJson} aria-label="按年份或月份筛选">
-          <option value="all">全部时间 ({allItemsCount})</option>
-          {yearsList.map((y) => (
-            <option value={`y:${y.year}`}>{y.year} 全年 ({y.allCount})</option>
-          ))}
-          {monthsByYear.map((grp) => (
-            <optgroup label={`${grp.year} 年月份`}>
-              {grp.months.map((mo) => (
-                <option value={`m:${mo.ym}`}>{mo.allLabel}</option>
-              ))}
-            </optgroup>
-          ))}
-          {undatedCount > 0 && <option value="undated">未标日期回忆 ({undatedCount})</option>}
-        </select>
+    <div class="gallery-filters-wrap" id="gallery-filters-wrap">
+      <div class="filter-bar" role="tablist" aria-label="相册分类筛选">
+        {filters.map((f, idx) => (
+          <button
+            type="button"
+            class:list={['filter-pill', 'gallery-filter-pill', { active: idx === 0 }]}
+            data-filter={f.key}
+            data-label-all={f.label}
+            data-label-cheki={f.chekiLabel}
+            data-non-cheki={f.nonChekiOnly ? '1' : '0'}
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+          >
+            {f.label}
+          </button>
+        ))}
       </div>
 
-      <div class="date-select-group">
-        <label for="gallery-day-select" class="date-select-label">日期</label>
-        <select id="gallery-day-select" class="date-select" data-days={exactDaysJson} aria-label="按具体日期筛选">
-          <option value="all">全部具体日期 ({exactDaysList.length} 天)</option>
-          {exactDaysList.map((d) => (
-            <option value={d.day}>
-              {d.day.replaceAll('-', '.')}{d.hint ? ` · ${d.hint}` : ''} ({d.allCount})
-            </option>
-          ))}
-        </select>
+      <div class="filter-subbar" role="tablist" aria-label="版式筛选">
+        {orientFilters.map((f, idx) => (
+          <button
+            type="button"
+            class:list={['filter-subpill', 'orient-filter-pill', { active: idx === 0 }]}
+            data-orient={f.key}
+            data-label-all={f.label}
+            data-label-cheki={f.chekiLabel}
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+          >
+            {f.label}
+          </button>
+        ))}
       </div>
 
-      <button type="button" id="gallery-sort-btn" class="date-sort-btn" aria-label="切换时间排序">
-        最新优先 ↓
-      </button>
+      <!-- Date & Venue Selector Bar -->
+      <div class="date-filter-bar" aria-label="日期与场馆筛选及排序">
+        <div class="date-select-group">
+          <label for="gallery-period-select" class="date-select-label">时间</label>
+          <select id="gallery-period-select" class="date-select" data-periods={periodMetaJson} aria-label="按年份或月份筛选">
+            <option value="all">全部时间 ({allItemsCount})</option>
+            {yearsList.map((y) => (
+              <option value={`y:${y.year}`}>{y.year} 全年 ({y.allCount})</option>
+            ))}
+            {monthsByYear.map((grp) => (
+              <optgroup label={`${grp.year} 年月份`}>
+                {grp.months.map((mo) => (
+                  <option value={`m:${mo.ym}`}>{mo.allLabel}</option>
+                ))}
+              </optgroup>
+            ))}
+            {undatedCount > 0 && <option value="undated">未标日期回忆 ({undatedCount})</option>}
+          </select>
+        </div>
 
-      <span id="gallery-match-count" class="date-match-count" aria-live="polite">
-        共 {allItemsCount} 项
-      </span>
+        <div class="date-select-group">
+          <label for="gallery-day-select" class="date-select-label">日期</label>
+          <select id="gallery-day-select" class="date-select" data-days={exactDaysJson} aria-label="按具体日期筛选">
+            <option value="all">全部具体日期 ({exactDaysList.length} 天)</option>
+            {exactDaysList.map((d) => (
+              <option value={d.day}>
+                {d.day.replaceAll('-', '.')}{d.hint ? ` · ${d.hint}` : ''} ({d.allCount})
+              </option>
+            ))}
+          </select>
+        </div>
 
-      <button type="button" id="gallery-reset-btn" class="date-reset-btn" hidden>
-        重置筛选
-      </button>
+        <div class="date-select-group">
+          <label for="gallery-venue-select" class="date-select-label">场馆</label>
+          <select id="gallery-venue-select" class="date-select" data-venues={venueMetaJson} aria-label="按场馆或地点筛选">
+            <option value="all">全部场馆 ({venueList.length})</option>
+            {venueList.map((v) => (
+              <option value={v.venue}>{v.venue} ({v.allCount})</option>
+            ))}
+          </select>
+        </div>
+
+        <button type="button" id="gallery-sort-btn" class="date-sort-btn" aria-label="切换时间排序">
+          最新优先 ↓
+        </button>
+
+        <span id="gallery-match-count" class="date-match-count" aria-live="polite">
+          共 {allItemsCount} 项
+        </span>
+
+        <button type="button" id="gallery-reset-btn" class="date-reset-btn" hidden>
+          重置筛选
+        </button>
+      </div>
     </div>
+
+    <!-- Flipbook Binder Mode (Cheki Book) -->
+    <section id="cheki-flipbook" class="cheki-flipbook" aria-label="电子切册翻页手账模式" hidden>
+      <div class="flipbook-book" id="flipbook-book">
+        <div class="flipbook-page left" id="flipbook-page-left"></div>
+        <div class="flipbook-spine" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="flipbook-page right" id="flipbook-page-right"></div>
+      </div>
+      <div class="flipbook-controls">
+        <button type="button" class="btn btn-subtle btn-sm flipbook-nav-btn" id="flipbook-prev" aria-label="上一页">← 上一页</button>
+        <div class="flipbook-progress">
+          <span class="flipbook-page-info" id="flipbook-page-info">第 1 / 1 页</span>
+          <input type="range" id="flipbook-scrubber" class="flipbook-scrubber" min="0" max="0" value="0" aria-label="拖动翻页进度" />
+          <span class="flipbook-date-range" id="flipbook-date-range"></span>
+        </div>
+        <button type="button" class="btn btn-subtle btn-sm flipbook-nav-btn" id="flipbook-next" aria-label="下一页">下一页 →</button>
+      </div>
+      <p class="flipbook-hint">支持左右方向键或触屏滑动翻页 · 点击任意拍立得查看大图</p>
+    </section>
 
     <div class="gallery-grid" id="gallery-grid">
       {GALLERY_ITEMS.map((item, idx) => {
@@ -303,6 +383,12 @@ const INITIAL_LIMIT = 36;
             data-ym={item.ym || 'undated'}
             data-day={item.exactDate && item.isoDate ? item.isoDate : ''}
             data-sort-date={item.isoDate || '0000-00-00'}
+            data-venue={item.venue || ''}
+            data-meeting={item.meetingN ? String(item.meetingN) : ''}
+            data-display-date={item.date}
+            data-label={item.label}
+            data-milestone={item.milestone || ''}
+            data-grid-webp={item.gridWebp}
             data-orig-idx={idx}
             data-full={item.webp}
             data-caption={item.caption}
@@ -372,19 +458,28 @@ const INITIAL_LIMIT = 36;
           >
             <span class="dex-num">#{String(m.n).padStart(2, '0')}</span>
             <span class="dex-cheki-badge">{count} 张切</span>
-            <picture>
-              <source srcset={m.gridWebp} type="image/webp" />
-              <img
-                src={m.gridWebp}
-                alt={getMeetingCaption(m)}
-                width={meta?.w}
-                height={meta?.h}
-                loading="lazy"
-                decoding="async"
-              />
-            </picture>
-            <figcaption>
-              <strong>{m.city}</strong> · {m.displayDate.slice(0, 10)}
+            <div class="dex-thumb-box" style={meta?.lqip ? `background-image:url(${meta.lqip})` : undefined}>
+              <picture>
+                <source srcset={m.gridWebp} type="image/webp" />
+                <img
+                  src={m.gridWebp}
+                  alt={getMeetingCaption(m)}
+                  width={meta?.w}
+                  height={meta?.h}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <figcaption class="dex-caption-row">
+              <span><strong>{m.city}</strong> · {m.displayDate.slice(0, 10)}</span>
+              <a
+                href={`/gallery/?tab=cheki&meeting=${m.n}`}
+                class="dex-jump-link"
+                onclick="event.stopPropagation()"
+              >
+                看当天 →
+              </a>
             </figcaption>
           </figure>
         );
@@ -495,33 +590,195 @@ const INITIAL_LIMIT = 36;
         const chekiBanner = document.getElementById('cheki-book-banner');
         const tabs = document.querySelectorAll('.view-tab');
         if (!grid || !masonry || !dex) return;
+        if (grid.dataset.galleryInit === '1') return;
+        grid.dataset.galleryInit = '1';
 
         const pills = document.querySelectorAll('.gallery-filter-pill');
         const orientPills = document.querySelectorAll('.orient-filter-pill');
         const periodSelect = document.getElementById('gallery-period-select');
         const daySelect = document.getElementById('gallery-day-select');
+        const venueSelect = document.getElementById('gallery-venue-select');
         const sortBtn = document.getElementById('gallery-sort-btn');
         const matchCountEl = document.getElementById('gallery-match-count');
+        const mobileCountEl = document.getElementById('gallery-mobile-count');
         const resetBtn = document.getElementById('gallery-reset-btn');
+        const mobileResetBtn = document.getElementById('gallery-mobile-reset');
+        const filterToggleBtn = document.getElementById('gallery-filter-toggle');
+        const filtersWrap = document.getElementById('gallery-filters-wrap');
+        const filterBadgeEl = document.getElementById('gallery-filter-badge');
+        const meetingChip = document.getElementById('gallery-meeting-chip');
+        const meetingChipText = document.getElementById('gallery-meeting-chip-text');
+        const meetingChipClear = document.getElementById('gallery-meeting-chip-clear');
         const emptyBox = document.getElementById('gallery-empty');
         const emptyResetBtn = document.getElementById('gallery-empty-reset');
         const moreWrap = document.getElementById('gallery-more-wrap');
         const loadMoreBtn = document.getElementById('gallery-load-more');
         const showAllBtn = document.getElementById('gallery-show-all');
 
+        // Flipbook elements
+        const bookModeBtns = document.querySelectorAll('.cheki-mode-btn');
+        const flipbookEl = document.getElementById('cheki-flipbook');
+        const flipbookBookEl = document.getElementById('flipbook-book');
+        const flipLeftEl = document.getElementById('flipbook-page-left');
+        const flipRightEl = document.getElementById('flipbook-page-right');
+        const flipPrevBtn = document.getElementById('flipbook-prev');
+        const flipNextBtn = document.getElementById('flipbook-next');
+        const flipInfoEl = document.getElementById('flipbook-page-info');
+        const flipRangeEl = document.getElementById('flipbook-date-range');
+        const flipScrubber = document.getElementById('flipbook-scrubber');
+
         const cards = Array.from(grid.querySelectorAll('.gallery-item'));
         const allDays = JSON.parse(daySelect?.getAttribute('data-days') || '[]');
         const periodMeta = JSON.parse(periodSelect?.getAttribute('data-periods') || '{}');
+        const allVenues = JSON.parse(venueSelect?.getAttribute('data-venues') || '[]');
+        const meetingsLookup = JSON.parse(meetingChip?.getAttribute('data-meetings') || '{}');
 
         let activeView = 'masonry'; // 'masonry' | 'cheki' | 'dex'
+        let bookMode = 'grid'; // 'grid' | 'book'
         let activeCat = 'all';
         let activeOrient = 'all';
         let activePeriod = 'all';
         let activeDay = 'all';
+        let activeVenue = 'all';
+        let activeMeeting = '';
         let sortOrder = 'desc';
         let visibleLimit = PAGE_STEP;
+        let currentMatched = [];
+        let flipPage = 0;
 
         const isChekiOnly = () => activeView === 'cheki';
+        const getFlipPerSpread = () => (window.innerWidth <= 640 ? 2 : 4);
+
+        const rebuildVenueOptions = () => {
+          if (!venueSelect) return;
+          const prev = activeVenue;
+          const cheki = isChekiOnly();
+          const valid = allVenues.filter((v) => (cheki ? v.chekiCount > 0 : v.allCount > 0));
+          venueSelect.innerHTML = '';
+          const optAll = document.createElement('option');
+          optAll.value = 'all';
+          optAll.textContent = `全部场馆 (${valid.length})`;
+          venueSelect.appendChild(optAll);
+          valid.forEach((v) => {
+            const opt = document.createElement('option');
+            opt.value = v.venue;
+            opt.textContent = `${v.venue} (${cheki ? v.chekiCount : v.allCount})`;
+            venueSelect.appendChild(opt);
+          });
+          if (valid.some((v) => v.venue === prev)) {
+            venueSelect.value = prev;
+            activeVenue = prev;
+          } else {
+            venueSelect.value = 'all';
+            activeVenue = 'all';
+          }
+        };
+
+        const renderFlipbookSlot = (card) => {
+          const slot = document.createElement('figure');
+          slot.className = 'flipbook-slot zoomable';
+          slot.setAttribute('role', 'button');
+          slot.setAttribute('tabindex', '0');
+          slot.setAttribute('data-full', card.getAttribute('data-full') || '');
+          slot.setAttribute('data-caption', card.getAttribute('data-caption') || '');
+          slot.setAttribute('aria-label', `放大查看：${card.getAttribute('data-caption') || ''}`);
+
+          const imgWrap = document.createElement('div');
+          imgWrap.className = 'flipbook-slot-media';
+          const img = document.createElement('img');
+          img.src = card.getAttribute('data-grid-webp') || card.getAttribute('data-full') || '';
+          img.alt = card.getAttribute('data-caption') || '';
+          img.loading = 'eager';
+          img.decoding = 'async';
+          imgWrap.appendChild(img);
+
+          const cap = document.createElement('figcaption');
+          cap.className = 'flipbook-slot-cap';
+          const meta = document.createElement('div');
+          meta.className = 'flipbook-slot-meta';
+          const dateSpan = document.createElement('span');
+          dateSpan.className = 'flipbook-slot-date';
+          dateSpan.textContent = card.getAttribute('data-display-date') || '';
+          meta.appendChild(dateSpan);
+
+          const ms = card.getAttribute('data-milestone') || '';
+          if (ms) {
+            const b = document.createElement('span');
+            b.className = 'gallery-badge milestone';
+            b.textContent = `✦ ${ms}`;
+            meta.appendChild(b);
+          }
+          const lbl = document.createElement('p');
+          lbl.className = 'flipbook-slot-label';
+          lbl.textContent = card.getAttribute('data-label') || '';
+
+          cap.appendChild(meta);
+          cap.appendChild(lbl);
+          slot.appendChild(imgWrap);
+          slot.appendChild(cap);
+          return slot;
+        };
+
+        const renderFlipbook = () => {
+          if (!flipbookEl || !flipLeftEl || !flipRightEl) return;
+          const showFlip = isChekiOnly() && bookMode === 'book' && currentMatched.length > 0;
+          flipbookEl.hidden = !showFlip;
+          grid.hidden = isChekiOnly() && bookMode === 'book';
+          if (isChekiOnly() && bookMode === 'book' && moreWrap) moreWrap.hidden = true;
+          if (!showFlip) return;
+
+          const perSpread = getFlipPerSpread();
+          const totalSpreads = Math.max(1, Math.ceil(currentMatched.length / perSpread));
+          if (flipPage >= totalSpreads) flipPage = totalSpreads - 1;
+          if (flipPage < 0) flipPage = 0;
+
+          const start = flipPage * perSpread;
+          const slice = currentMatched.slice(start, start + perSpread);
+          const mid = perSpread === 2 ? 1 : 2;
+          const leftItems = slice.slice(0, mid);
+          const rightItems = slice.slice(mid);
+
+          flipLeftEl.innerHTML = '';
+          flipRightEl.innerHTML = '';
+          leftItems.forEach((c) => flipLeftEl.appendChild(renderFlipbookSlot(c)));
+          if (rightItems.length > 0) {
+            rightItems.forEach((c) => flipRightEl.appendChild(renderFlipbookSlot(c)));
+            flipRightEl.classList.remove('is-empty');
+          } else {
+            const empty = document.createElement('div');
+            empty.className = 'flipbook-empty-page';
+            empty.textContent = '♡ 留给下一次见面';
+            flipRightEl.appendChild(empty);
+            flipRightEl.classList.add('is-empty');
+          }
+
+          if (flipInfoEl) flipInfoEl.textContent = `第 ${flipPage + 1} / ${totalSpreads} 页`;
+          if (flipRangeEl) {
+            const firstDate = slice[0]?.getAttribute('data-display-date') || '';
+            const lastDate = slice[slice.length - 1]?.getAttribute('data-display-date') || '';
+            flipRangeEl.textContent = firstDate && lastDate && firstDate !== lastDate
+              ? `${firstDate} — ${lastDate}`
+              : firstDate;
+          }
+          if (flipScrubber) {
+            flipScrubber.max = String(Math.max(0, totalSpreads - 1));
+            flipScrubber.value = String(flipPage);
+          }
+          if (flipPrevBtn) flipPrevBtn.disabled = flipPage <= 0;
+          if (flipNextBtn) flipNextBtn.disabled = flipPage >= totalSpreads - 1;
+
+          document.dispatchEvent(new CustomEvent('lightbox:refresh'));
+        };
+
+        window.__galleryFlipStep = (delta) => {
+          if (!flipbookEl || flipbookEl.hidden) return;
+          const perSpread = getFlipPerSpread();
+          const totalSpreads = Math.max(1, Math.ceil(currentMatched.length / perSpread));
+          const next = Math.max(0, Math.min(totalSpreads - 1, flipPage + delta));
+          if (next === flipPage) return;
+          flipPage = next;
+          renderFlipbook();
+        };
 
         const rebuildPeriodOptions = () => {
           if (!periodSelect || !periodMeta.years) return;
@@ -638,6 +895,17 @@ const INITIAL_LIMIT = 36;
 
           rebuildPeriodOptions();
           rebuildDayOptions();
+          rebuildVenueOptions();
+
+          bookModeBtns.forEach((btn) => {
+            const on = btn.getAttribute('data-book-mode') === bookMode;
+            btn.classList.toggle('active', on);
+            btn.setAttribute('aria-pressed', String(on));
+          });
+          if (!cheki) {
+            grid.hidden = false;
+            if (flipbookEl) flipbookEl.hidden = true;
+          }
         };
 
         const sortCards = () => {
@@ -678,31 +946,60 @@ const INITIAL_LIMIT = 36;
               periodOk = card.getAttribute('data-ym') === 'undated';
             }
             const dayOk = activeDay === 'all' || card.getAttribute('data-day') === activeDay;
-            const ok = modeOk && catOk && oriOk && periodOk && dayOk;
+            const venueOk = activeVenue === 'all' || card.getAttribute('data-venue') === activeVenue;
+            const meetingOk = !activeMeeting || card.getAttribute('data-meeting') === activeMeeting;
+            const ok = modeOk && catOk && oriOk && periodOk && dayOk && venueOk && meetingOk;
             if (ok) matched.push(card);
             card.classList.add('is-hidden');
           });
+
+          currentMatched = matched;
 
           matched.slice(0, visibleLimit).forEach((card) => {
             card.classList.remove('is-hidden');
           });
 
           const remain = matched.length - Math.min(matched.length, visibleLimit);
-          if (moreWrap) moreWrap.hidden = remain <= 0;
+          if (moreWrap) moreWrap.hidden = (isChekiOnly() && bookMode === 'book') || remain <= 0;
           if (loadMoreBtn) loadMoreBtn.textContent = `展开更多（剩余 ${remain} 项）`;
           if (showAllBtn) showAllBtn.textContent = `展开全部 (${matched.length})`;
           if (matchCountEl) matchCountEl.textContent = `共 ${matched.length} 项`;
+          if (mobileCountEl) mobileCountEl.textContent = `共 ${matched.length} 项`;
           if (emptyBox) emptyBox.hidden = matched.length > 0;
 
-          const hasFilter =
-            activeCat !== 'all' ||
-            activeOrient !== 'all' ||
-            activePeriod !== 'all' ||
-            activeDay !== 'all' ||
-            sortOrder !== 'desc';
-          if (resetBtn) resetBtn.hidden = !hasFilter;
+          if (meetingChip && meetingChipText) {
+            if (activeMeeting) {
+              meetingChipText.textContent = `见面筛选：${meetingsLookup[activeMeeting] || `#${activeMeeting}`}`;
+              meetingChip.hidden = false;
+            } else {
+              meetingChip.hidden = true;
+            }
+          }
 
-          document.dispatchEvent(new CustomEvent('lightbox:refresh'));
+          const activeCount = [
+            activeCat !== 'all',
+            activeOrient !== 'all',
+            activePeriod !== 'all',
+            activeDay !== 'all',
+            activeVenue !== 'all',
+            Boolean(activeMeeting),
+            sortOrder !== 'desc',
+          ].filter(Boolean).length;
+
+          if (filterBadgeEl) {
+            filterBadgeEl.textContent = String(activeCount);
+            filterBadgeEl.hidden = activeCount === 0;
+          }
+          if (resetBtn) resetBtn.hidden = activeCount === 0;
+          if (mobileResetBtn) mobileResetBtn.hidden = activeCount === 0;
+
+          if (isChekiOnly() && bookMode === 'book') {
+            renderFlipbook();
+          } else {
+            grid.hidden = false;
+            if (flipbookEl) flipbookEl.hidden = true;
+            document.dispatchEvent(new CustomEvent('lightbox:refresh'));
+          }
         };
 
         const switchView = (view) => {
@@ -730,8 +1027,11 @@ const INITIAL_LIMIT = 36;
           activeOrient = 'all';
           activePeriod = 'all';
           activeDay = 'all';
+          activeVenue = 'all';
+          activeMeeting = '';
           sortOrder = 'desc';
           visibleLimit = PAGE_STEP;
+          flipPage = 0;
 
           orientPills.forEach((p, idx) => {
             p.classList.toggle('active', idx === 0);
@@ -796,7 +1096,95 @@ const INITIAL_LIMIT = 36;
           daySelect.addEventListener('change', () => {
             activeDay = daySelect.value || 'all';
             visibleLimit = PAGE_STEP;
+            flipPage = 0;
             applyFilter();
+          });
+        }
+
+        if (venueSelect && !venueSelect.dataset.bound) {
+          venueSelect.dataset.bound = '1';
+          venueSelect.addEventListener('change', () => {
+            activeVenue = venueSelect.value || 'all';
+            visibleLimit = PAGE_STEP;
+            flipPage = 0;
+            applyFilter();
+          });
+        }
+
+        if (meetingChipClear && !meetingChipClear.dataset.bound) {
+          meetingChipClear.dataset.bound = '1';
+          meetingChipClear.addEventListener('click', () => {
+            activeMeeting = '';
+            visibleLimit = PAGE_STEP;
+            flipPage = 0;
+            applyFilter();
+          });
+        }
+
+        if (filterToggleBtn && filtersWrap && !filterToggleBtn.dataset.bound) {
+          filterToggleBtn.dataset.bound = '1';
+          filterToggleBtn.addEventListener('click', () => {
+            const nextOpen = !filtersWrap.classList.contains('is-open');
+            filtersWrap.classList.toggle('is-open', nextOpen);
+            filterToggleBtn.setAttribute('aria-expanded', String(nextOpen));
+          });
+        }
+
+        if (mobileResetBtn && !mobileResetBtn.dataset.bound) {
+          mobileResetBtn.dataset.bound = '1';
+          mobileResetBtn.addEventListener('click', resetAll);
+        }
+
+        bookModeBtns.forEach((btn) => {
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = '1';
+          btn.addEventListener('click', () => {
+            bookMode = btn.getAttribute('data-book-mode') || 'grid';
+            flipPage = 0;
+            syncModeUI();
+            applyFilter();
+          });
+        });
+
+        if (flipPrevBtn && !flipPrevBtn.dataset.bound) {
+          flipPrevBtn.dataset.bound = '1';
+          flipPrevBtn.addEventListener('click', () => window.__galleryFlipStep(-1));
+        }
+        if (flipNextBtn && !flipNextBtn.dataset.bound) {
+          flipNextBtn.dataset.bound = '1';
+          flipNextBtn.addEventListener('click', () => window.__galleryFlipStep(1));
+        }
+        if (flipScrubber && !flipScrubber.dataset.bound) {
+          flipScrubber.dataset.bound = '1';
+          flipScrubber.addEventListener('input', () => {
+            flipPage = Number(flipScrubber.value || 0);
+            renderFlipbook();
+          });
+        }
+
+        if (flipbookBookEl && !flipbookBookEl.dataset.swipeBound) {
+          flipbookBookEl.dataset.swipeBound = '1';
+          let touchStartX = 0;
+          flipbookBookEl.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0]?.clientX || 0;
+          }, { passive: true });
+          flipbookBookEl.addEventListener('touchend', (e) => {
+            const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
+            if (Math.abs(dx) > 45) {
+              window.__galleryFlipStep(dx < 0 ? 1 : -1);
+            }
+          }, { passive: true });
+        }
+
+        if (!window.__galleryFlipKeyBound) {
+          window.__galleryFlipKeyBound = true;
+          document.addEventListener('keydown', (e) => {
+            const box = document.getElementById('photo-lightbox');
+            if (box && box.classList.contains('open')) return;
+            const tag = e.target && e.target.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (e.key === 'ArrowLeft') window.__galleryFlipStep?.(-1);
+            if (e.key === 'ArrowRight') window.__galleryFlipStep?.(1);
           });
         }
 
@@ -835,15 +1223,22 @@ const INITIAL_LIMIT = 36;
           });
         }
 
-        // Apply optional URL query params (?tab=cheki|dex & ?date=YYYY-MM-DD / ?month=YYYY-MM / ?year=YYYY)
+        // Apply optional URL query params (?tab=cheki|dex & ?mode=book & ?venue=... & ?meeting=N & ?date=YYYY-MM-DD / ?month=YYYY-MM / ?year=YYYY)
         const params = new URLSearchParams(window.location.search);
         const qTab = params.get('tab');
         if (qTab === 'cheki' || qTab === 'dex') {
           activeView = qTab;
         }
+        const qMode = params.get('mode');
+        if (qMode === 'book') {
+          bookMode = 'book';
+          activeView = 'cheki';
+        }
         const qYear = params.get('year');
         const qMonth = params.get('month');
         const qDate = params.get('date');
+        const qVenue = params.get('venue');
+        const qMeeting = params.get('meeting');
 
         if (activeView === 'dex') {
           switchView('dex');
@@ -863,6 +1258,13 @@ const INITIAL_LIMIT = 36;
         if (qDate && daySelect && Array.from(daySelect.options).some((o) => o.value === qDate)) {
           activeDay = qDate;
           daySelect.value = qDate;
+        }
+        if (qVenue && venueSelect && Array.from(venueSelect.options).some((o) => o.value === qVenue)) {
+          activeVenue = qVenue;
+          venueSelect.value = qVenue;
+        }
+        if (qMeeting && meetingsLookup[qMeeting]) {
+          activeMeeting = qMeeting;
         }
 
         tabs.forEach((t) => {
